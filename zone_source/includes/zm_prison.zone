@@ -145,3 +145,6 @@ material,mc/mtl_t6_wpn_zmb_blundergat_armor
 material,mc/mtl_t6_wpn_zmb_blundergat_armor_ember
 
 camo,camo_blundergat
+// TranZit/Die Rise/Buried Pack-a-Punch camo painting the same parts as MOTD
+camo,camo_m1911
+camo,camo_vzoom_80s

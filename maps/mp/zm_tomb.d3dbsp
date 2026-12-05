@@ -5039,16 +5039,16 @@
 {
 "targetname" "pf2204_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_bouncing_betty_world"
-"angles" "90 270 0"
-"origin" "1204 4362.75 -292"
+"model" "t6_wpn_claymore_world"
+"angles" "0 270 0"
+"origin" "1204 4364.75 -296"
 "script_vector" "0 -90 0"
 "guid" "A44E7A85"
 }
 {
 "target" "pf2204_auto37"
 "targetname" "claymore_purchase"
-"zombie_weapon_upgrade" "bouncingbetty_zm"
+"zombie_weapon_upgrade" "claymore_zm"
 "classname" "script_struct"
 "origin" "1197 4364.75 -289"
 "angles" "0 180 0"
@@ -5108,7 +5108,7 @@
 {
 "origin" "2439 5356 -308"
 "angles" "0 270 0"
-"model" "t6_wpn_ar_saritch_world"
+"model" "t6_wpn_ar_m14_world"
 "classname" "script_struct"
 "targetname" "pf2208_auto37"
 "guid" "7004ED06"
@@ -5118,7 +5118,7 @@
 "origin" "2439 5356 -308"
 "angles" "0 270 0"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "saritch_zm"
+"zombie_weapon_upgrade" "m14_zm"
 "targetname" "weapon_upgrade"
 "target" "pf2208_auto37"
 "guid" "C15AD568"
@@ -5126,16 +5126,16 @@
 {
 "targetname" "pf2209_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_bouncing_betty_world"
-"angles" "90 90 0"
-"origin" "-2848 -67.75 304"
+"model" "t6_wpn_claymore_world"
+"angles" "0 90 0"
+"origin" "-2848 -69.75 300"
 "script_vector" "0 -90 0"
 "guid" "A44E7A85"
 }
 {
 "target" "pf2209_auto37"
 "targetname" "claymore_purchase"
-"zombie_weapon_upgrade" "bouncingbetty_zm"
+"zombie_weapon_upgrade" "claymore_zm"
 "classname" "script_struct"
 "origin" "-2841 -69.75 307"
 "angles" "0 1.00179e-005 0"
@@ -5178,7 +5178,7 @@
 {
 "origin" "2301 2860 -216"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "frag_grenade_zm"
+"zombie_weapon_upgrade" "sticky_grenade_zm"
 "targetname" "weapon_upgrade"
 "target" "pf2212_auto37"
 "angles" "0 90 0"
@@ -5196,7 +5196,7 @@
 "angles" "0 1.00179e-005 0"
 "origin" "708.5 2628.75 -171"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "vector_zm"
+"zombie_weapon_upgrade" "ak74u_zm"
 "targetname" "weapon_upgrade"
 "target" "pf2213_auto37"
 "guid" "5018227C"
@@ -5204,7 +5204,7 @@
 {
 "targetname" "pf2213_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_smg_vector_world"
+"model" "t6_wpn_smg_ak74u_world"
 "angles" "0 1.00179e-005 0"
 "origin" "708.5 2628.75 -171"
 "guid" "FCC3AFC8"
@@ -5247,7 +5247,7 @@
 "angles" "0 90 0"
 "origin" "11187.8 -8379.5 -358"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "vector_zm"
+"zombie_weapon_upgrade" "ak74u_zm"
 "targetname" "weapon_upgrade"
 "target" "pf2216_auto37"
 "guid" "5018227C"
@@ -5255,7 +5255,7 @@
 {
 "targetname" "pf2216_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_smg_vector_world"
+"model" "t6_wpn_smg_ak74u_world"
 "angles" "0 90 0"
 "origin" "11187.8 -8379.5 -358"
 "guid" "FCC3AFC8"
@@ -5264,7 +5264,7 @@
 "angles" "0 270 0"
 "origin" "-335 131.5 378"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "vector_zm"
+"zombie_weapon_upgrade" "ak74u_zm"
 "targetname" "weapon_upgrade"
 "target" "pf2217_auto37"
 "guid" "5018227C"
@@ -5272,7 +5272,7 @@
 {
 "targetname" "pf2217_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_smg_vector_world"
+"model" "t6_wpn_smg_ak74u_world"
 "angles" "0 270 0"
 "origin" "-335 131.5 378"
 "guid" "FCC3AFC8"
@@ -5348,16 +5348,16 @@
 {
 "targetname" "pf2222_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_bouncing_betty_world"
-"angles" "90 270 0"
-"origin" "2360 471 169"
+"model" "t6_wpn_claymore_world"
+"angles" "0 270 0"
+"origin" "2360 473 165"
 "script_vector" "0 -90 0"
 "guid" "A44E7A85"
 }
 {
 "target" "pf2222_auto37"
 "targetname" "claymore_purchase"
-"zombie_weapon_upgrade" "bouncingbetty_zm"
+"zombie_weapon_upgrade" "claymore_zm"
 "classname" "script_struct"
 "origin" "2353 473 172"
 "angles" "0 180 0"
@@ -5383,7 +5383,7 @@
 {
 "origin" "803.157 -2885.94 104"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "frag_grenade_zm"
+"zombie_weapon_upgrade" "sticky_grenade_zm"
 "targetname" "weapon_upgrade"
 "target" "pf2224_auto37"
 "angles" "0 15 0"
@@ -28851,6 +28851,24 @@
 "guid" "CA767065"
 }
 {
+"origin" "10273.3 -8004.93 -675.46"
+"model" "t6_wpn_zmb_staff_revive_part"
+"targetname" "elemental_staff_fire_lower_staff"
+"classname" "script_struct"
+"angles" "289.403 1.20414 -1.13576"
+"script_noteworthy" "elemental_staff_piece"
+"guid" "A9A147B3"
+}
+{
+"origin" "-145.6 429.94 205.01"
+"model" "t6_wpn_zmb_staff_stem_bolt_part"
+"targetname" "elemental_staff_lightning_middle_staff"
+"classname" "script_struct"
+"angles" "289.006 1.84221 -1.74181"
+"script_noteworthy" "elemental_staff_piece"
+"guid" "AC0C1372"
+}
+{
 "origin" "10103.9 -7670 -406.87"
 "model" "t6_wpn_zmb_staff_crystal_bolt_part"
 "targetname" "elemental_staff_lightning_gem"
@@ -28900,6 +28918,14 @@
 "guid" "064C7D7C"
 }
 {
+"origin" "10412 -7816 -669"
+"model" "t6_wpn_zmb_staff_tip_water_world"
+"targetname" "elemental_staff_water_upper_staff"
+"classname" "script_struct"
+"script_noteworthy" "elemental_staff_piece"
+"guid" "415F5FCB"
+}
+{
 "origin" "10575.9 -7670 -408.87"
 "model" "t6_wpn_zmb_staff_crystal_water_part"
 "targetname" "elemental_staff_water_gem"
@@ -28911,91 +28937,29 @@
 {
 "angles" "4.6633 357.803 -29.3818"
 "origin" "-5705.32 -6715.59 193.55"
+"model" "t6_wpn_zmb_staff_revive_part"
+"targetname" "elemental_staff_air_lower_staff"
+"classname" "script_struct"
+"script_noteworthy" "elemental_staff_piece"
+"guid" "B379816A"
+}
+{
+"origin" "-6757.03 -6714.05 192.5"
 "model" "t6_wpn_zmb_staff_tip_air_world"
 "targetname" "elemental_staff_air_upper_staff"
 "classname" "script_struct"
 "script_noteworthy" "elemental_staff_piece"
 "angles" "81.4 270 6.75558e-007"
-"guid" "B379816A"
-}
-{
-"origin" "-6757.03 -6714.05 192.5"
-"model" "t6_wpn_zmb_staff_stem_air_part"
-"targetname" "elemental_staff_air_middle_staff"
-"classname" "script_struct"
-"script_noteworthy" "elemental_staff_piece"
 "guid" "0663AFFA"
 }
 {
 "angles" "357.706 178.709 176.689"
 "origin" "-6218.67 -6719.51 193.66"
-"model" "t6_wpn_zmb_staff_revive_part"
-"targetname" "elemental_staff_air_lower_staff"
+"model" "t6_wpn_zmb_staff_stem_air_part"
+"targetname" "elemental_staff_air_middle_staff"
 "classname" "script_struct"
 "script_noteworthy" "elemental_staff_piece"
 "guid" "D1BF3B21"
-}
-{
-"origin" "10412 -7816 -669"
-"model" "t6_wpn_zmb_staff_tip_water_world"
-"targetname" "elemental_staff_water_upper_staff"
-"classname" "script_struct"
-"script_noteworthy" "elemental_staff_piece"
-"guid" "415F5FCB"
-}
-{
-"angles" "286.8 0 0"
-"script_noteworthy" "elemental_staff_piece"
-"classname" "script_struct"
-"targetname" "elemental_staff_water_middle_staff"
-"model" "t6_wpn_zmb_staff_stem_water_part"
-"origin" "10452 -7816 -669"
-"guid" "6DBFF961"
-}
-{
-"script_noteworthy" "elemental_staff_piece"
-"origin" "10478.7 -7816.07 -670.95"
-"model" "t6_wpn_zmb_staff_revive_part"
-"targetname" "elemental_staff_water_lower_staff"
-"classname" "script_struct"
-"angles" "66.8 312.8 -5.21332e-005"
-"guid" "AF511839"
-}
-{
-"classname" "script_struct"
-"targetname" "elemental_staff_lightning_upper_staff"
-"model" "t6_wpn_zmb_staff_tip_lightning_world"
-"origin" "59.05 -2763.67 403.76"
-"script_noteworthy" "elemental_staff_piece"
-"angles" "0 40 0"
-"guid" "9046FB56"
-}
-{
-"origin" "-145.6 429.94 205.01"
-"model" "t6_wpn_zmb_staff_stem_bolt_part"
-"targetname" "elemental_staff_lightning_middle_staff"
-"classname" "script_struct"
-"angles" "289.006 1.84221 -1.74181"
-"script_noteworthy" "elemental_staff_piece"
-"guid" "AC0C1372"
-}
-{
-"script_noteworthy" "elemental_staff_piece"
-"classname" "script_struct"
-"targetname" "elemental_staff_lightning_lower_staff"
-"model" "t6_wpn_zmb_staff_revive_part"
-"origin" "2284.22 3029.51 -112.45"
-"angles" "90 180 -180"
-"guid" "3C5C31DF"
-}
-{
-"script_noteworthy" "elemental_staff_piece"
-"origin" "1310.41 -3563.92 231.76"
-"model" "t6_wpn_zmb_staff_tip_fire_world"
-"targetname" "elemental_staff_fire_upper_staff"
-"classname" "script_struct"
-"angles" "0 180 0"
-"guid" "EE00E93D"
 }
 {
 "script_noteworthy" "elemental_staff_piece"
@@ -29007,13 +28971,40 @@
 "guid" "2A671A38"
 }
 {
-"origin" "10273.3 -8004.93 -675.46"
-"model" "t6_wpn_zmb_staff_revive_part"
-"targetname" "elemental_staff_fire_lower_staff"
-"classname" "script_struct"
-"angles" "289.403 1.20414 -1.13576"
 "script_noteworthy" "elemental_staff_piece"
-"guid" "A9A147B3"
+"classname" "script_struct"
+"targetname" "elemental_staff_lightning_upper_staff"
+"model" "t6_wpn_zmb_staff_tip_lightning_world"
+"origin" "2284.22 3029.51 -112.45"
+"angles" "0 40 0"
+"guid" "3C5C31DF"
+}
+{
+"script_noteworthy" "elemental_staff_piece"
+"origin" "10478.7 -7816.07 -670.95"
+"model" "t6_wpn_zmb_staff_revive_part"
+"targetname" "elemental_staff_water_lower_staff"
+"classname" "script_struct"
+"angles" "66.8 312.8 -5.21332e-005"
+"guid" "AF511839"
+}
+{
+"angles" "286.8 0 0"
+"script_noteworthy" "elemental_staff_piece"
+"classname" "script_struct"
+"targetname" "elemental_staff_water_middle_staff"
+"model" "t6_wpn_zmb_staff_stem_water_part"
+"origin" "10452 -7816 -669"
+"guid" "6DBFF961"
+}
+{
+"classname" "script_struct"
+"targetname" "elemental_staff_lightning_lower_staff"
+"model" "t6_wpn_zmb_staff_revive_part"
+"origin" "59.05 -2763.67 403.76"
+"script_noteworthy" "elemental_staff_piece"
+"angles" "90 180 -180"
+"guid" "9046FB56"
 }
 {
 "classname" "script_model"
@@ -29050,6 +29041,15 @@
 "script_noteworthy" "craftable_staff_model"
 "angles" "345 133.2 0"
 "guid" "853FF942"
+}
+{
+"script_noteworthy" "elemental_staff_piece"
+"origin" "1310.41 -3563.92 231.76"
+"model" "t6_wpn_zmb_staff_tip_fire_world"
+"targetname" "elemental_staff_fire_upper_staff"
+"classname" "script_struct"
+"angles" "0 180 0"
+"guid" "EE00E93D"
 }
 {
 "classname" "script_struct"
@@ -32851,7 +32851,7 @@
 "guid" "34A981B3"
 }
 {
-"script_string" "zclassic_perks_tomb zstandard_perks_church zgrief_perks_church"
+"script_string" "disabled_zclassic_perks_tomb zstandard_perks_church zgrief_perks_church"
 "origin" "165 -2417 302"
 "model" "zombie_vending_doubletap2"
 "classname" "script_struct"
@@ -32866,9 +32866,10 @@
 "angles" "0 -210 0"
 "script_noteworthy" "specialty_flakjacket"
 "targetname" "zm_perk_machine"
+"script_string" "disabled"
 }
 {
-"script_string" "zclassic_perks_tomb zstandard_perks_trenches zgrief_perks_trenches"
+"script_string" "disabled_zclassic_perks_tomb zstandard_perks_trenches zgrief_perks_trenches"
 "origin" "-543 3728 -296"
 "model" "p6_zm_al_vending_ads_on"
 "classname" "script_struct"
@@ -32883,6 +32884,7 @@
 "angles" "0 -120 0"
 "script_noteworthy" "specialty_grenadepulldeath"
 "targetname" "zm_perk_machine"
+"script_string" "disabled"
 }
 {
 "script_string" "p6_zm_tm_wallbuy_five_seven"

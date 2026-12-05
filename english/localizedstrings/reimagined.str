@@ -237,6 +237,9 @@ LANG_ENGLISH        "Time: "
 REFERENCE           ZOMBIE_HUD_VOTE_TIME
 LANG_ENGLISH        "Vote Time: "
 
+REFERENCE           ZM_HIGHRISE_KEY_REQUIRED
+LANG_ENGLISH        "You need the elevator key"
+
 REFERENCE           ZM_TRANSIT_BUS_DEPART_TIME
 LANG_ENGLISH        "Bus departs in: "
 
@@ -1356,6 +1359,9 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Turbine [Cost: &&1]"
 REFERENCE           ZOMBIE_EQUIP_RIOTSHIELD_PICKUP_HINT_STRING
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Zombie Shield"
 
+REFERENCE           ZOMBIE_EQUIP_RIOTSHIELD_PORT_HOWTO
+LANG_ENGLISH        "Press ^3[{+actionslot 1}]^7 to equip Zombie Shield"
+
 REFERENCE           ZOMBIE_BUILD_RIOT
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Zombie Shield"
 
@@ -1566,11 +1572,20 @@ LANG_ENGLISH        "Will be available from the Mystery Box later"
 REFERENCE           ZOMBIE_BANK_WITHDRAW_PROMPT
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to withdraw &&1"
 
-REFERENCE           ZOMBIE_NAVCARD_USE
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to insert Navcard [Cost: &&1]"
+// navcard insert messages
+REFERENCE           ZM_NAVCARD_WRONG
+LANG_ENGLISH        "Incorrect Navcard"
 
+REFERENCE           ZM_NAVCARD_NONE
+LANG_ENGLISH        "You do not have a Navcard"
+
+// Pack-a-Punch keeps the vanilla prompt; weapons with attachment swap only show the swap
+REFERENCE           ZM_PACKAPUNCH_SWAP_ATTACHMENT
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 for Attachment Swap [Cost: &&1]"
+
+// no cost (the key is consumed, like vanilla)
 REFERENCE           ZM_HIGHRISE_BUILD_KEYS
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to insert elevator key [Cost: &&1]"
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to insert elevator key"
 
 REFERENCE           ZM_HIGHRISE_ELEVATOR_ON_THE_WAY
 LANG_ENGLISH        "The elevator is on the way"
@@ -1581,7 +1596,67 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 to lock elevator"
 REFERENCE           ZM_HIGHRISE_UNLOCK_ELEVATOR
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to unlock elevator"
 
-REFERENCE           ZM_BURIED_CANDY_GV
+// classic mode uses the vanilla ZM_BURIED_CANDY_GV prompt; the paid Arthur in other modes uses its own key
+REFERENCE           ZM_BURIED_CANDY_GV_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to give Candy [Cost: &&1]"
+
+// shared buildable parts (TranZit, Die Rise and Buried)
+
+REFERENCE           ZMUI_SHARED_BUILDABLES
+LANG_ENGLISH        "BUILDABLES"
+
+REFERENCE           ZM_SHARED_CATEGORY_QUEST_ITEMS
+LANG_ENGLISH        "Quest Items"
+
+REFERENCE           ZM_SHARED_CATEGORY_BUILDABLES
+LANG_ENGLISH        "Buildables"
+
+REFERENCE           ZM_SHARED_CATEGORY_EQUIPMENT
+LANG_ENGLISH        "Equipment"
+
+REFERENCE           ZM_SHARED_CATEGORY_RECIPES
+LANG_ENGLISH        "Recipes"
+
+REFERENCE           ZM_SHARED_CATEGORY_TRAPS
+LANG_ENGLISH        "Traps"
+
+REFERENCE           ZM_SHARED_BUILDABLE_BOOZE_CANDY
+LANG_ENGLISH        "Booze & Candy"
+
+REFERENCE           ZM_SHARED_BUILDABLE_TURBINE
+LANG_ENGLISH        "Turbine"
+
+REFERENCE           ZM_SHARED_BUILDABLE_TURRET
+LANG_ENGLISH        "Turret"
+
+REFERENCE           ZM_SHARED_BUILDABLE_ELECTRIC_TRAP
+LANG_ENGLISH        "Electric Trap"
+
+REFERENCE           ZM_SHARED_BUILDABLE_JETGUN
+LANG_ENGLISH        "Jet Gun"
+
+REFERENCE           ZM_SHARED_BUILDABLE_BUS
+LANG_ENGLISH        "Bus"
+
+REFERENCE           ZM_SHARED_BUILDABLE_SQ_COMMON
+LANG_ENGLISH        "NAV Table"
+
+REFERENCE           ZM_SHARED_BUILDABLE_SPRINGPAD
+LANG_ENGLISH        "Trample Steam"
+
+REFERENCE           ZM_SHARED_BUILDABLE_SLIPGUN
+LANG_ENGLISH        "Sliquifier"
+
+REFERENCE           ZM_SHARED_BUILDABLE_ELEVATOR_KEY
+LANG_ENGLISH        "Key"
+
+REFERENCE           ZM_SHARED_BUILDABLE_SUBWOOFER
+LANG_ENGLISH        "Subsurface Resonator"
+
+REFERENCE           ZM_SHARED_BUILDABLE_HEADCHOPPER
+LANG_ENGLISH        "Head Chopper"
+
+REFERENCE           ZM_SHARED_BUILDABLE_CHANGE
+LANG_ENGLISH        "Press ^3[{+actionslot 1}]^7 or ^3[{+actionslot 2}]^7 to change buildable"
 
 ENDMARKER

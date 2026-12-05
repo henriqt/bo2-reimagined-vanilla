@@ -7,6 +7,7 @@
 include,dependencies/camo_materials
 include,dependencies/outline_techniquesets
 
+include,includes/craftables_hud
 include,includes/zm_tomb
 include,includes/zm_buried
 include,includes/zm_prison

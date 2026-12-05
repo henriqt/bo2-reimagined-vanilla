@@ -11714,6 +11714,15 @@
 "guid" "D9663C8A"
 }
 {
+"angles" "0 1.00179e-005 0"
+"script_noteworthy" "870mcs_zm"
+"targetname" "chalk_p6_zm_bu_chalk"
+"origin" "-805 -470.7 341"
+"classname" "script_struct"
+"model" "p6_zm_bu_chalk"
+"guid" "688A8E97"
+}
+{
 "angles" "0 2.50448e-006 0"
 "script_noteworthy" "an94_zm"
 "targetname" "chalk_p6_zm_bu_chalk"
@@ -11923,7 +11932,7 @@
 }
 {
 "angles" "0 2.50448e-006 0"
-"script_noteworthy" "vector_zm"
+"script_noteworthy" "ak74u_zm"
 "targetname" "chalk_p6_zm_bu_chalk"
 "origin" "-460 -1260.2 59"
 "classname" "script_struct"
@@ -24198,7 +24207,7 @@
 "angles" "0 90 0"
 "origin" "-2352 -743 1418"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "ballista_zm"
+"zombie_weapon_upgrade" "rottweil72_zm"
 "targetname" "weapon_upgrade"
 "target" "pf732_auto37"
 "guid" "F0390DB3"
@@ -24208,7 +24217,7 @@
 "org_model" "_prefabs/mp/zm_core/spawnable_weapon_dynamic.map"
 "targetname" "pf732_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_sniper_ballista_world"
+"model" "t6_wpn_shotty_olympia_world"
 "angles" "0 90 0"
 "origin" "-2352 -743 1418"
 "guid" "6D2A1B25"
@@ -24370,7 +24379,7 @@
 "script_noteworthy" "zclassic_processing"
 "origin" "-2936.25 -826.85 1418"
 "angles" "0 1.00179e-005 0"
-"model" "t6_wpn_ar_saritch_world"
+"model" "t6_wpn_ar_m14_world"
 "classname" "script_struct"
 "targetname" "pf737_auto37"
 "guid" "7004ED06"
@@ -24382,7 +24391,7 @@
 "origin" "-2936.25 -826.85 1418"
 "angles" "0 1.00179e-005 0"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "saritch_zm"
+"zombie_weapon_upgrade" "m14_zm"
 "targetname" "weapon_upgrade"
 "target" "pf737_auto37"
 "guid" "C15AD568"
@@ -24488,7 +24497,7 @@
 "angles" "0 270 0"
 "origin" "1.1 1201.9 68"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "insas_zm"
+"zombie_weapon_upgrade" "mp5k_zm"
 "targetname" "weapon_upgrade"
 "target" "pf743_auto37"
 "guid" "F0390DB3"
@@ -24499,7 +24508,7 @@
 "script_noteworthy" "zclassic_processing, zstandard_street, zgrief_street"
 "targetname" "pf743_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_smg_msmc_world"
+"model" "t6_wpn_smg_mp5_world"
 "angles" "0 270 0"
 "origin" "1.1 1201.9 68"
 "guid" "6D2A1B25"
@@ -24552,7 +24561,7 @@
 "script_location" "street"
 "origin" "675.25 -1119.5 117"
 "angles" "0 1.00179e-005 0"
-"model" "t6_wpn_ar_sig556_world"
+"model" "t6_wpn_ar_m16a2_world"
 "classname" "script_struct"
 "targetname" "pf747_auto37"
 "guid" "45A420E3"
@@ -24563,7 +24572,7 @@
 "origin" "675.25 -1119.5 117"
 "angles" "0 1.00179e-005 0"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "sig556_zm"
+"zombie_weapon_upgrade" "m16_zm"
 "targetname" "weapon_upgrade"
 "target" "pf747_auto37"
 "guid" "FF59A3C9"
@@ -24597,7 +24606,7 @@
 "org_model" "_prefabs/mp/zm_core/spawnable_weapon_dynamic.map"
 "origin" "609.5 772.75 54"
 "angles" "0 270 0"
-"model" "t6_wpn_ar_saritch_world"
+"model" "t6_wpn_ar_m14_world"
 "classname" "script_struct"
 "targetname" "pf742_auto37"
 "guid" "7004ED06"
@@ -24610,7 +24619,7 @@
 "origin" "609.5 772.75 54"
 "angles" "0 270 0"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "saritch_zm"
+"zombie_weapon_upgrade" "m14_zm"
 "targetname" "weapon_upgrade"
 "target" "pf742_auto37"
 "guid" "C15AD568"
@@ -33789,6 +33798,7 @@
 "guid" "F2DE7BAA"
 }
 {
+"script_noteworthy" "zdisabled_reimagined"
 "angles" "0 0 0"
 "origin" "599 -374 205"
 "classname" "script_struct"
@@ -33812,7 +33822,7 @@
 "angles" "0 270 0"
 "script_noteworthy" "specialty_flakjacket"
 "targetname" "zm_perk_machine"
-"script_string" " zclassic_perks_processing"
+"script_string" " disabled_zclassic_perks_processing"
 }
 {
 "origin" "3414 856 54"
@@ -33821,7 +33831,7 @@
 "angles" "0 90 0"
 "script_noteworthy" "specialty_deadshot"
 "targetname" "zm_perk_machine"
-"script_string" " zclassic_perks_processing"
+"script_string" " disabled_zclassic_perks_processing"
 }
 {
 "origin" "-182 -360 144"
@@ -33830,5 +33840,5 @@
 "angles" "0 90 0"
 "script_noteworthy" "specialty_scavenger"
 "targetname" "zm_perk_machine"
-"script_string" " zclassic_perks_processing"
+"script_string" " disabled_zclassic_perks_processing"
 }

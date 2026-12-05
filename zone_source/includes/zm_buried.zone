@@ -1036,6 +1036,8 @@ xmodel,t6_wpn_zmb_raygun_view
 xmodel,t6_wpn_zmb_raygun_view_upg
 xmodel,t6_wpn_zmb_raygun_world
 xmodel,t6_wpn_zmb_raygun_world_upg
+weapon,ray_gun_zm
+weapon,ray_gun_upgraded_zm
 
 xmodel,t6_wpn_zmb_monkey_bomb_view
 xmodel,t6_wpn_zmb_monkey_bomb_world
@@ -1078,6 +1080,8 @@ material,mc/mtl_t6_wpn_zmb_chopper
 camo,camo_rnma
 camo,camo_slowgun
 camo,camo_vzoom_svu
+// TranZit/Die Rise/Buried Pack-a-Punch camo painting the same parts as MOTD
+camo,camo_ballistic_knife_80s
 
 script,maps/mp/gametypes_zm/zgrief.gsc
 script,maps/mp/gametypes_zm/zmeat.gsc
@@ -1094,3 +1098,4 @@ menulist,ui_mp/hud_zgrief.txt
 rawfile,rumble/quadrotor_fly
 rawfile,rumble/quadrotor_fly_h.rmb
 rawfile,rumble/quadrotor_fly_l.rmb
+material,menu_mp_weapons_m14

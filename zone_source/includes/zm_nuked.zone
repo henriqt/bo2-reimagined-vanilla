@@ -3,6 +3,10 @@
 weapon,hk416_zm
 weapon,hk416_upgraded_zm
 
+// M14 from the Nuketown patch: the Die Rise, Nuketown and MOTD patches updated its wallbuy icon,
+// the TranZit patch didn't, so TranZit and its Survival/Grief maps use the same icon as the other maps
+weapon,m14_zm
+
 image,,~-gzombie_eye
 material,mc/mtl_nazi_hellhound_eyes
 material,mc/mtl_zombie_wolf

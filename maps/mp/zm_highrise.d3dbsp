@@ -2192,7 +2192,7 @@
 {
 "origin" "2095.5 1662.5 3454"
 "angles" "0 180 0"
-"model" "t6_wpn_ar_saritch_world"
+"model" "t6_wpn_ar_m14_world"
 "classname" "script_struct"
 "targetname" "pf1481_auto37"
 "guid" "7004ED06"
@@ -2202,7 +2202,7 @@
 "origin" "2095.5 1662.5 3454"
 "angles" "0 180 0"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "saritch_zm"
+"zombie_weapon_upgrade" "m14_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1481_auto37"
 "guid" "C15AD568"
@@ -2211,7 +2211,7 @@
 "angles" "0 90 0"
 "origin" "1745 1412 3458"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "ballista_zm"
+"zombie_weapon_upgrade" "rottweil72_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1482_auto37"
 "guid" "F0390DB3"
@@ -2219,7 +2219,7 @@
 {
 "targetname" "pf1482_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_sniper_ballista_world"
+"model" "t6_wpn_shotty_olympia_world"
 "angles" "0 90 0"
 "origin" "1745 1412 3458"
 "guid" "6D2A1B25"
@@ -2245,7 +2245,7 @@
 "angles" "0 239.8 0"
 "origin" "1611.98 47.9501 2765"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "insas_zm"
+"zombie_weapon_upgrade" "mp5k_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1484_auto37"
 "guid" "F0390DB3"
@@ -2253,7 +2253,7 @@
 {
 "targetname" "pf1484_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_smg_msmc_world"
+"model" "t6_wpn_smg_mp5_world"
 "angles" "0 239.8 0"
 "origin" "1611.98 47.9501 2765"
 "guid" "6D2A1B25"
@@ -2328,9 +2328,9 @@
 }
 {
 "angles" "0 330.4 0"
-"origin" "2889.91 741.777 1182"
+"origin" "2860.91 758.777 1182"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "vector_zm"
+"zombie_weapon_upgrade" "ak74u_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1489_auto37"
 "guid" "5018227C"
@@ -2338,9 +2338,9 @@
 {
 "targetname" "pf1489_auto37"
 "classname" "script_struct"
-"model" "t6_wpn_smg_vector_world"
+"model" "t6_wpn_smg_ak74u_world"
 "angles" "0 330.4 0"
-"origin" "2889.91 741.777 1182"
+"origin" "2860.91 758.777 1182"
 "guid" "FCC3AFC8"
 }
 {
@@ -2361,18 +2361,18 @@
 "guid" "D1EECB49"
 }
 {
-"origin" "3243.01 2247.25 3015.99"
-"angles" "359.991 270.201 -168.2"
-"model" "t6_wpn_ar_sig556_world"
+"origin" "3236.01 2247.25 3015.99"
+"angles" "359.991 270.201 -177.4"
+"model" "t6_wpn_ar_m16a2_world"
 "classname" "script_struct"
 "targetname" "pf1491_auto37"
 "guid" "45A420E3"
 }
 {
-"origin" "3243.01 2247.25 3015.99"
-"angles" "359.991 270.201 -168.2"
+"origin" "3236.01 2247.25 3015.99"
+"angles" "359.991 270.201 -177.4"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "sig556_zm"
+"zombie_weapon_upgrade" "m16_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1491_auto37"
 "guid" "FF59A3C9"
@@ -25606,19 +25606,19 @@
 "guid" "879DA4D5"
 }
 {
-"origin" "2793 1867 1413"
-"angles" "-12 0 180"
+"origin" "1943.97 529.653 1127.29"
+"angles" "0 331.293 0"
 "targetname" "treasure_chest_use"
 "zombie_cost" "950"
 "classname" "script_struct"
-"script_noteworthy" "orange_level3_chest"
-"guid" "871F4146"
+"script_noteworthy" "blue_level5_chest"
+"guid" "871F4150"
 }
 {
-"origin" "2793 1867 1543"
-"script_noteworthy" "orange_level3_chest_zbarrier"
+"origin" "1943.97 529.653 1127.29"
+"script_noteworthy" "blue_level5_chest_zbarrier"
 "type" "zmcore_MagicBox"
-"angles" "-12 0 180"
+"angles" "0 61.293 0"
 "barrieranimtime" "0"
 "showalternatemodel" "0"
 "showupgradedmodel" "0"
@@ -25639,7 +25639,7 @@
 "zbarriertearanim5" "o_zombie_magic_box_weapon_dual_rise"
 "zbarrierboardanim5" "o_zombie_magic_box_teddy_rise"
 "classname" "zbarrier_zmcore_MagicBox"
-"guid" "879DA4D6"
+"guid" "879DA4E0"
 }
 {
 "fxanim_wait" ".25"
@@ -31515,7 +31515,7 @@
 "angles" "180 -90 -12"
 "script_noteworthy" "specialty_longersprint"
 "targetname" "zm_perk_machine"
-"script_string" "zclassic_perks_rooftop"
+"script_string" "disabled_zclassic_perks_rooftop"
 }
 {
 "origin" "2036 1336 1456"
@@ -31531,7 +31531,7 @@
 "angles" "0 330 0"
 "origin" "2316 -507 2940"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "ballista_zm"
+"zombie_weapon_upgrade" "rottweil72_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1482_auto38"
 }
@@ -31539,7 +31539,7 @@
 "script_noteworthy" "zstandard_dragon_rooftop,zgrief_dragon_rooftop"
 "targetname" "pf1482_auto38"
 "classname" "script_struct"
-"model" "t6_wpn_sniper_ballista_world"
+"model" "t6_wpn_shotty_olympia_world"
 "angles" "0 330 0"
 "origin" "2316 -507 2940"
 }
@@ -31548,7 +31548,7 @@
 "angles" "0 60 0"
 "origin" "2678 -61 2764"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "sig556_zm"
+"zombie_weapon_upgrade" "m16_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1482_auto39"
 }
@@ -31556,7 +31556,7 @@
 "script_noteworthy" "zstandard_dragon_rooftop,zgrief_dragon_rooftop"
 "targetname" "pf1482_auto39"
 "classname" "script_struct"
-"model" "t6_wpn_ar_sig556_world"
+"model" "t6_wpn_ar_m16a2_world"
 "angles" "0 60 0"
 "origin" "2678 -61 2764"
 }
@@ -31565,7 +31565,7 @@
 "angles" "0 150 0"
 "origin" "2195 540 1356"
 "classname" "script_struct"
-"zombie_weapon_upgrade" "saritch_zm"
+"zombie_weapon_upgrade" "m14_zm"
 "targetname" "weapon_upgrade"
 "target" "pf1482_auto40"
 }
@@ -31573,7 +31573,7 @@
 "script_noteworthy" "zstandard_sweatshop,zgrief_sweatshop"
 "targetname" "pf1482_auto40"
 "classname" "script_struct"
-"model" "t6_wpn_ar_saritch_world"
+"model" "t6_wpn_ar_m14_world"
 "angles" "0 150 0"
 "origin" "2195 540 1356"
 }
