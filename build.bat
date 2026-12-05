@@ -305,6 +305,6 @@ pwsh -Command "Compress-Archive -Force -Path attachmentunique,images,maps,script
 
 if %ERRORLEVEL% neq 0 pause & exit
 
-for %%f in (ff,iwd,sabs,sabl,json) do xcopy /i /y *.%%f ..\zm_reimagined
+for %%f in (ff,iwd,sabs,sabl,json) do xcopy /i /y *.%%f ..\zm_reimagined_vanilla
 
 del *.iwd
