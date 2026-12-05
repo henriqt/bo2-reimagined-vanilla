@@ -17,27 +17,13 @@ init()
 	level.screecher_cleanup = ::transit_screecher_cleanup;
 	level.screecher_init_done = ::screecher_init_done;
 	level.portals = [];
-
-	lights = getstructarray("screecher_escape", "targetname");
-	lights = array_randomize(lights);
-
-	for (i = 0; i < lights.size; i++)
-	{
-		dest_ind = i + 1;
-
-		if (dest_ind >= lights.size)
-		{
-			dest_ind = 0;
-		}
-
-		lights[i].dest_light = lights[dest_ind];
-	}
 }
 
 screecher_init_done()
 {
 	self endon("death");
 
+	// Reimagined 150 health kept
 	self.maxhealth = 150;
 	self.health = self.maxhealth;
 
@@ -54,52 +40,36 @@ screecher_init_done()
 	}
 }
 
-player_wait_land()
-{
-	self endon("disconnect");
-
-	while (!self isonground())
-	{
-		wait 0.1;
-	}
-
-	if (level.portals.size > 0)
-	{
-		remove_portal = undefined;
-
-		foreach (portal in level.portals)
-		{
-			dist_sq = distance2dsquared(self.origin, portal.origin);
-
-			if (dist_sq < 4096)
-			{
-				remove_portal = portal;
-				break;
-			}
-		}
-
-		if (isdefined(remove_portal))
-		{
-			portal portal_use(self);
-			wait 0.5;
-		}
-	}
-}
-
-portal_use(player)
-{
-	player playsoundtoplayer("zmb_screecher_portal_warp_2d", player);
-	self thread teleport_player(player);
-	playsoundatposition("zmb_screecher_portal_end", self.hole.origin);
-}
+// lamp portals disappear again after use (vanilla); Reimagined kept them active
 
 teleport_player(player)
 {
-	if (isdefined(self.dest_light))
+	// random destination on every use, avoiding lamps near other players (vanilla)
+	lights = getstructarray("screecher_escape", "targetname");
+	lights = array_randomize(lights);
+	dest_light = undefined;
+
+	foreach (light in lights)
 	{
-		playsoundatposition("zmb_screecher_portal_arrive", self.dest_light.origin);
+		if (light == self)
+		{
+			continue;
+		}
+
+		if (light other_players_close_to_light(player))
+		{
+			continue;
+		}
+
+		dest_light = light;
+		break;
+	}
+
+	if (isdefined(dest_light))
+	{
+		playsoundatposition("zmb_screecher_portal_arrive", dest_light.origin);
 		player maps\mp\zombies\_zm_gump::player_teleport_blackscreen_on();
-		player setorigin(self.dest_light.origin);
+		player setorigin(dest_light.origin);
 		player notify("used_screecher_hole");
 		player maps\mp\zombies\_zm_stats::increment_client_stat("screecher_teleporters_used", 0);
 		player maps\mp\zombies\_zm_stats::increment_player_stat("screecher_teleporters_used");

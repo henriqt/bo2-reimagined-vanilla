@@ -4,14 +4,11 @@
 main()
 {
 	replaceFunc(clientscripts\mp\zm_highrise::init_gamemodes, scripts\zm\replaced\zm_highrise::init_gamemodes);
-
-	level._effect["screecher_vortex"] = loadfx("maps/zombie/fx_zmb_screecher_vortex");
 }
 
 init()
 {
 	hide_static_models();
-	teleporters_fx();
 }
 
 hide_static_models()

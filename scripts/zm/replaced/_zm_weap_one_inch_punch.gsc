@@ -58,7 +58,6 @@ one_inch_punch_melee_attack()
 
 	if (!self hasweapon("equip_dieseldrone_zm"))
 	{
-		self setactionslot(2, "weapon", "held_" + punch_weapon);
 	}
 
 	self waittill_any("fake_death", "death", "player_downed", "weapon_change_complete");
@@ -112,12 +111,18 @@ monitor_melee_swipe()
 			continue;
 		}
 
-		range_mod = 1.5;
+		// vanilla One Inch Punch range (less damage farther away, Wind has double range)
+		range_mod = 1;
 		self thread set_oneinchpunch_impact_client_field();
 		v_punch_effect_fwd = anglestoforward(self getplayerangles());
 		v_punch_yaw = get2dyaw((0, 0, 0), v_punch_effect_fwd);
 
-		range_dist = getDvarInt("player_meleeRange") * range_mod;
+		if (isdefined(self.b_punch_upgraded) && self.b_punch_upgraded && isdefined(self.str_punch_element) && self.str_punch_element == "air")
+		{
+			range_mod *= 2;
+		}
+
+		range_dist = 100;
 		a_zombies = getaispeciesarray(level.zombie_team, "all");
 		a_zombies = arraycombine(a_zombies, get_players(getotherteam(self.team)), 0, 0);
 		a_zombies = get_array_of_closest(self.origin, a_zombies, undefined, undefined, range_dist);
@@ -129,11 +134,17 @@ monitor_melee_swipe()
 				continue;
 			}
 
-			if (self is_player_facing(zombie, v_punch_yaw) || is_true(zombie.one_inch_punch_damage))
+			if ((self is_player_facing(zombie, v_punch_yaw) && distancesquared(self.origin, zombie.origin) <= 4096 * range_mod) || is_true(zombie.one_inch_punch_damage))
 			{
 				zombie.one_inch_punch_damage = undefined;
 				self thread zombie_punch_damage(zombie, 1);
 				continue;
+			}
+
+			// vanilla: half damage when farther away
+			if (self is_player_facing(zombie, v_punch_yaw))
+			{
+				self thread zombie_punch_damage(zombie, 0.5);
 			}
 		}
 	}
@@ -157,11 +168,12 @@ zombie_punch_damage(ai_zombie, n_mod)
 	{
 		if (isdefined(self.b_punch_upgraded) && self.b_punch_upgraded)
 		{
-			n_base_damage = 10000;
+			// vanilla One Inch Punch damage
+			n_base_damage = 11275;
 		}
 		else
 		{
-			n_base_damage = 2500;
+			n_base_damage = 2250;
 		}
 
 		n_damage = int(n_base_damage * n_mod);
@@ -232,12 +244,10 @@ zombie_punch_damage(ai_zombie, n_mod)
 						case "lightning":
 							ai_zombie thread maps\mp\zombies\_zm_weap_staff_lightning::stun_zombie();
 							break;
-
-						case "air":
-							ai_zombie thread air_knockdown_zombie(self);
-							break;
 					}
 				}
+
+				self maps\mp\zombies\_zm_score::player_add_points("damage_light");
 			}
 		}
 

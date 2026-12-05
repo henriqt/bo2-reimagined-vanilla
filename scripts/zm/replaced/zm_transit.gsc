@@ -552,3 +552,47 @@ sndplaymusicegg_get_time_for_song(song)
 
 	return 0;
 }
+
+// Jet Gun is a weapon (like the Sliquifier), no longer included as equipment
+include_equipment_for_level()
+{
+	level.equipment_turret_needs_power = 1;
+	level.equipment_etrap_needs_power = 1;
+	include_equipment("riotshield_zm");
+	include_equipment("equip_turbine_zm");
+	include_equipment("equip_turret_zm");
+	include_equipment("equip_electrictrap_zm");
+	level.equipment_planted = ::equipment_planted;
+	level.equipment_safe_to_drop = ::equipment_safe_to_drop;
+	level.check_force_deploy_origin = ::use_safe_spawn_on_bus;
+	level.explode_overheated_jetgun = 1;
+	level.exploding_jetgun_fx = level._effect["lava_burning"];
+}
+
+// Jet Gun is a weapon (like the Sliquifier), no longer registered as equipment
+offhand_weapon_overrride()
+{
+	register_lethal_grenade_for_level("frag_grenade_zm");
+	level.zombie_lethal_grenade_player_init = "frag_grenade_zm";
+	register_lethal_grenade_for_level("sticky_grenade_zm");
+	register_tactical_grenade_for_level("cymbal_monkey_zm");
+	register_tactical_grenade_for_level("emp_grenade_zm");
+	level.zombie_tactical_grenade_player_init = undefined;
+	level.grenade_safe_to_throw = ::grenade_safe_to_throw;
+	level.grenade_safe_to_bounce = ::grenade_safe_to_bounce;
+	level.grenade_planted = ::grenade_planted;
+	level.knife_planted = ::knife_planted;
+	register_placeable_mine_for_level("claymore_zm");
+	level.zombie_placeable_mine_player_init = undefined;
+	level.claymore_safe_to_plant = ::claymore_safe_to_plant;
+	level.claymore_planted = ::claymore_planted;
+	register_melee_weapon_for_level("knife_zm");
+	register_melee_weapon_for_level("bowie_knife_zm");
+	register_melee_weapon_for_level("tazer_knuckles_zm");
+	level.zombie_melee_weapon_player_init = "knife_zm";
+	register_equipment_for_level("riotshield_zm");
+	register_equipment_for_level("equip_turbine_zm");
+	register_equipment_for_level("equip_turret_zm");
+	register_equipment_for_level("equip_electrictrap_zm");
+	level.zombie_equipment_player_init = undefined;
+}

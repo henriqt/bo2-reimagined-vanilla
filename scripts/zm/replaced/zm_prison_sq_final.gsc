@@ -36,6 +36,12 @@ stage_one()
 	}
 
 	level waittill_multiple("nixie_tube_trigger_1", "nixie_tube_trigger_2", "nixie_tube_trigger_3");
+	// the 4 final codes must be entered on the tubes again (vanilla)
+	level thread nixie_final_codes(386);
+	level thread nixie_final_codes(481);
+	level thread nixie_final_codes(101);
+	level thread nixie_final_codes(872);
+	level waittill_multiple("nixie_final_" + 386, "nixie_final_" + 481, "nixie_final_" + 101, "nixie_final_" + 872);
 	nixie_tube_off();
 
 	m_nixie_tube = getent("nixie_tube_1", "targetname");

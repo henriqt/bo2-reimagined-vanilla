@@ -14,7 +14,8 @@ set_global_stat(stat_name, value)
 		return;
 	}
 
-	if (issubstr(tolower(stat_name), "sq_") || issubstr(tolower(stat_name), "navcard_"))
+	// NAV cards are saved between matches again (Reimagined reset "navcard_")
+	if (issubstr(tolower(stat_name), "sq_"))
 	{
 		value = 0;
 	}

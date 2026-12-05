@@ -111,7 +111,8 @@ powerup_drop(drop_point)
 
 	powerup_chance = 2;
 
-	if (rand_drop >= powerup_chance)
+	// vanilla 3% powerup drop chance per kill (Reimagined used 2%)
+	if (rand_drop > powerup_chance)
 	{
 		if (!level.zombie_vars["zombie_drop_item"])
 		{
@@ -195,7 +196,8 @@ powerup_timeout()
 
 	wait(wait_time);
 
-	for (i = 0; i < 60; i++)
+	// vanilla blink time for powerups on the ground (Reimagined left them about 3.5 s longer)
+	for (i = 0; i < 40; i++)
 	{
 		if (i % 2)
 		{
@@ -222,7 +224,7 @@ powerup_timeout()
 			continue;
 		}
 
-		if (i < 35)
+		if (i < 25)
 		{
 			wait 0.25;
 			continue;
@@ -590,6 +592,12 @@ full_ammo_powerup(drop_item, player)
 		primary_weapons = players[i] getweaponslist(1);
 
 		players[i] notify("zmb_max_ammo");
+
+		// in multiplayer modes Max Ammo gives back a broken shield
+		if (is_encounter())
+		{
+			players[i] scripts\zm\zencounter\zencounter_reimagined::restore_broken_shield();
+		}
 		players[i] notify("zmb_lost_knife");
 		players[i] notify("zmb_disable_claymore_prompt");
 		players[i] notify("zmb_disable_spikemore_prompt");
@@ -877,6 +885,9 @@ nuke_powerup(drop_item, player_team)
 
 	for (i = 0; i < zombies_nuked.size; i++)
 	{
+		// Nuke kills zombies one at a time (vanilla)
+		wait(randomfloatrange(0.1, 0.7));
+
 		if (!isdefined(zombies_nuked[i]))
 		{
 			continue;
@@ -976,7 +987,8 @@ insta_kill_powerup(drop_item, player)
 
 	if (level.zombie_vars[team]["zombie_powerup_insta_kill_on"])
 	{
-		level.zombie_vars[team]["zombie_powerup_insta_kill_time"] += time;
+		// another Insta-Kill resets the timer to 30 s (vanilla); Reimagined added to it
+		level.zombie_vars[team]["zombie_powerup_insta_kill_time"] = time;
 		return;
 	}
 
@@ -1062,7 +1074,8 @@ double_points_powerup(drop_item, player)
 
 	if (level.zombie_vars[team]["zombie_powerup_point_doubler_on"])
 	{
-		level.zombie_vars[team]["zombie_powerup_point_doubler_time"] += time;
+		// another Double Points resets the timer to 30 s (vanilla); Reimagined added to it
+		level.zombie_vars[team]["zombie_powerup_point_doubler_time"] = time;
 		return;
 	}
 

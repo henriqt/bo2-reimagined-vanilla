@@ -99,14 +99,14 @@ init_fx()
 	if (!(isdefined(level._uses_default_wallbuy_fx) && !level._uses_default_wallbuy_fx))
 	{
 		level._effect["870mcs_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_870mcs");
-		level._effect["vector_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_ak74u");
+		level._effect["ak74u_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_ak74u");
 		level._effect["beretta93r_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_berreta93r");
 		level._effect["bowie_knife_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_bowie");
 		level._effect["claymore_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_claymore");
-		level._effect["saritch_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m14");
-		level._effect["sig556_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m16");
-		level._effect["insas_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_mp5k");
-		level._effect["ballista_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_olympia");
+		level._effect["m14_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m14");
+		level._effect["m16_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m16");
+		level._effect["mp5k_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_mp5k");
+		level._effect["rottweil72_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_olympia");
 	}
 
 	if (!(isdefined(level._uses_sticky_grenades) && !level._uses_sticky_grenades))
@@ -232,7 +232,14 @@ round_spawning()
 
 	player_num = get_players().size;
 
-	max += int((player_num * 0.5) * level.zombie_vars["zombie_ai_per_player"] * multiplier);
+	if (player_num == 1)
+	{
+		max += int(0.5 * level.zombie_vars["zombie_ai_per_player"] * multiplier);
+	}
+	else
+	{
+		max += int((player_num - 1) * level.zombie_vars["zombie_ai_per_player"] * multiplier);
+	}
 
 	if (!isdefined(level.max_zombie_func))
 	{
@@ -721,17 +728,10 @@ spectators_respawn()
 ai_calculate_health(round_number)
 {
 	level.zombie_health = level.zombie_vars["zombie_health_start"];
-	max_health = 100000;
 	i = 2;
 
 	while (i <= round_number)
 	{
-		if (level.zombie_health > max_health)
-		{
-			level.zombie_health = max_health;
-			return;
-		}
-
 		if (i >= 10)
 		{
 			old_health = level.zombie_health;
@@ -1193,6 +1193,7 @@ check_for_team_change()
 
 last_stand_pistol_rank_init()
 {
+	// vanilla last stand pistol order (Tac-45 listed with the M1911)
 	level.pistol_values = [];
 	level.pistol_values[level.pistol_values.size] = "fnp45_zm";
 	level.pistol_values[level.pistol_values.size] = "m1911_zm";
@@ -1211,6 +1212,10 @@ last_stand_pistol_rank_init()
 	level.pistol_values[level.pistol_values.size] = "cz75dw_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "kard_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "fiveseven_upgraded_zm";
+	level.pistol_value_solo_replace_below = level.pistol_values.size - 1;
+	level.pistol_values[level.pistol_values.size] = "fnp45_upgraded_zm";
+	level.pistol_values[level.pistol_values.size] = "m1911_upgraded_zm";
+	level.pistol_values[level.pistol_values.size] = "c96_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "beretta93r_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "beretta93r_extclip_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "fivesevendw_upgraded_zm";
@@ -1218,14 +1223,10 @@ last_stand_pistol_rank_init()
 	level.pistol_values[level.pistol_values.size] = "python_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "judge_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "ray_gun_zm";
-	level.pistol_values[level.pistol_values.size] = "ray_gun_upgraded_zm";
-	level.pistol_value_solo_replace_below = level.pistol_values.size - 1;
-	level.pistol_values[level.pistol_values.size] = "fnp45_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "m1911_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "c96_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "raygun_mark2_zm";
-	level.pistol_values[level.pistol_values.size] = "raygun_mark2_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "freezegun_zm";
+	level.pistol_values[level.pistol_values.size] = "ray_gun_upgraded_zm";
+	level.pistol_values[level.pistol_values.size] = "raygun_mark2_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "freezegun_upgraded_zm";
 	level.pistol_values[level.pistol_values.size] = "microwavegundw_zm";
 	level.pistol_values[level.pistol_values.size] = "microwavegundw_upgraded_zm";
@@ -1353,41 +1354,7 @@ take_additionalprimaryweapon()
 	dw_name = weaponDualWieldWeaponName(name);
 	alt_name = weaponAltWeaponName(name);
 
-	clip_missing = weaponClipSize(name) - self.additionalprimaryweapon_data["clip"];
-
-	if (clip_missing > self.additionalprimaryweapon_data["stock"])
-	{
-		clip_missing = self.additionalprimaryweapon_data["stock"];
-	}
-
-	self.additionalprimaryweapon_data["clip"] += clip_missing;
-	self.additionalprimaryweapon_data["stock"] -= clip_missing;
-
-	if (dw_name != "none")
-	{
-		clip_dualwield_missing = weaponClipSize(dw_name) - self.additionalprimaryweapon_data["lh_clip"];
-
-		if (clip_dualwield_missing > self.additionalprimaryweapon_data["stock"])
-		{
-			clip_dualwield_missing = self.additionalprimaryweapon_data["stock"];
-		}
-
-		self.additionalprimaryweapon_data["lh_clip"] += clip_dualwield_missing;
-		self.additionalprimaryweapon_data["stock"] -= clip_dualwield_missing;
-	}
-
-	if (alt_name != "none")
-	{
-		clip_alt_missing = weaponClipSize(alt_name) - self.additionalprimaryweapon_data["alt_clip"];
-
-		if (clip_alt_missing > self.additionalprimaryweapon_data["alt_stock"])
-		{
-			clip_alt_missing = self.additionalprimaryweapon_data["alt_stock"];
-		}
-
-		self.additionalprimaryweapon_data["alt_clip"] += clip_alt_missing;
-		self.additionalprimaryweapon_data["alt_stock"] -= clip_alt_missing;
-	}
+	// the Mule Kick weapon comes back with the exact ammo it had when lost
 
 	self takeweapon(weapon_to_take);
 
@@ -1516,8 +1483,15 @@ actor_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon, 
 		return 0;
 	}
 
+	// Arthur still takes no damage, but reacts to shots/explosions/knife like vanilla
+	// (vanilla calls his actor_damage_func, which picks the reaction and always returns 0)
 	if (is_true(self.is_sloth))
 	{
+		if (isdefined(attacker) && isplayer(attacker) && isdefined(meansofdeath) && meansofdeath != "" && isdefined(self.actor_damage_func))
+		{
+			self [[self.actor_damage_func]](inflictor, attacker, damage, flags, meansofdeath, weapon, vpoint, vdir, shitloc, psoffsettime, boneindex);
+		}
+
 		return 0;
 	}
 
@@ -1582,33 +1556,6 @@ actor_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon, 
 		damage = self scale_damage(damage, 600);
 	}
 
-	if (weapon == "willy_pete_zm")
-	{
-		self.no_gib = 1;
-		self.guts_explosion = 1;
-		damage = self scale_damage(damage);
-	}
-
-	if (weapon == "tower_trap_zm")
-	{
-		damage = self scale_damage(damage);
-	}
-
-	if (weapon == "tower_trap_upgraded_zm")
-	{
-		damage = self scale_damage(damage, 200);
-	}
-
-	if (weapon == "quadrotorturret_zm")
-	{
-		damage = self scale_damage(damage, 6000);
-	}
-
-	if (weapon == "quadrotorturret_upgraded_zm")
-	{
-		damage = self scale_damage(damage, 10000);
-	}
-
 	if (!isplayer(attacker) && !isplayer(self))
 	{
 		return damage;
@@ -1650,26 +1597,6 @@ actor_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon, 
 		attacker thread maps\mp\gametypes_zm\_weapons::checkhit(weapon);
 	}
 
-	if (weapon == "blundergat_zm")
-	{
-		final_damage = self scale_damage(final_damage, 500);
-	}
-
-	if (weapon == "blundergat_upgraded_zm")
-	{
-		final_damage = self scale_damage(final_damage, 1000);
-	}
-
-	if (weapon == "blundersplat_explosive_dart_zm")
-	{
-		final_damage = self scale_damage(final_damage, 4000);
-	}
-
-	if (weapon == "blundersplat_explosive_dart_upgraded_zm")
-	{
-		final_damage = self scale_damage(final_damage, 8000);
-	}
-
 	if (issubstr(weapon, "metalstorm") && final_damage > 0)
 	{
 		if (issubstr(weapon, "upgraded"))
@@ -1684,8 +1611,6 @@ actor_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon, 
 					final_damage = int(final_damage * 1.5);
 				}
 			}
-
-			final_damage = self scale_damage(final_damage, 10000);
 		}
 		else
 		{
@@ -1699,61 +1624,27 @@ actor_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon, 
 					final_damage = int(final_damage * 1.5);
 				}
 			}
-
-			final_damage = self scale_damage(final_damage, 5000);
 		}
-	}
-
-	if (weapon == "titus6_explosive_dart_zm")
-	{
-		final_damage = self scale_damage(final_damage, 3000);
-	}
-
-	if (weapon == "titus6_explosive_dart_upgraded_zm")
-	{
-		final_damage = self scale_damage(final_damage, 6000);
-	}
-
-	if (weapon == "mk_titus6_zm")
-	{
-		final_damage = self scale_damage(final_damage, 1000);
-	}
-
-	if (weapon == "mk_titus6_upgraded_zm")
-	{
-		final_damage = self scale_damage(final_damage, 2000);
-	}
-
-	if (weapon == "staff_revive_zm")
-	{
-		final_damage = self scale_damage(final_damage);
 	}
 
 	if (isplayer(attacker))
 	{
-		if (attacker HasPerk("specialty_rof"))
+		// Rebalance: Double Tap 2.0 keeps the vanilla double shot and fire rate,
+		// but each bullet deals 80% damage; Deadshot adds +25% on headshots. Both on a headshot = vanilla Double Tap damage (0.8 * 1.25 = 1)
+		if (meansofdeath == "MOD_PISTOL_BULLET" || meansofdeath == "MOD_RIFLE_BULLET")
 		{
-			if (meansofdeath == "MOD_PISTOL_BULLET" || meansofdeath == "MOD_RIFLE_BULLET")
+			if (!issubstr(weapon, "metalstorm"))
 			{
-				if (!issubstr(weapon, "metalstorm"))
+				if (attacker hasperk("specialty_rof"))
 				{
-					final_damage *= 1.5;
+					final_damage *= 0.8;
 				}
-			}
-		}
 
-		if (attacker HasPerk("specialty_deadshot"))
-		{
-			if (is_headshot(weapon, shitloc, meansofdeath))
-			{
-				if (meansofdeath == "MOD_PISTOL_BULLET" || meansofdeath == "MOD_RIFLE_BULLET")
+				if (attacker hasperk("specialty_deadshot") && is_headshot(weapon, shitloc, meansofdeath))
 				{
-					if (!isSubStr(weaponClass(weapon), "spread") || maps\mp\zombies\_zm_weapons::get_base_weapon_name(weapon, 1) == "ksg_zm")
+					if (!issubstr(weaponclass(weapon), "spread") || maps\mp\zombies\_zm_weapons::get_base_weapon_name(weapon, 1) == "ksg_zm")
 					{
-						if (!issubstr(weapon, "metalstorm"))
-						{
-							final_damage *= 2;
-						}
+						final_damage *= 1.25;
 					}
 				}
 			}
@@ -2219,6 +2110,15 @@ callback_playerdamage(einflictor, eattacker, idamage, idflags, smeansofdeath, sw
 
 player_damage_override(einflictor, eattacker, idamage, idflags, smeansofdeath, sweapon, vpoint, vdir, shitloc, psoffsettime)
 {
+	// test mode god/noclip: the player takes no damage, but without the game's invulnerability
+	// (with it the game skips fall damage and the PhD Flopper dive explosion never happens)
+	debug_protected = is_true(self.debug_god) || is_true(self.debug_barriers_off);
+
+	if (debug_protected && smeansofdeath != "MOD_FALLING")
+	{
+		return 0;
+	}
+
 	if (isdefined(eattacker) && isplayer(eattacker) && (is_true(self.is_zombie) || is_true(eattacker.is_zombie)))
 	{
 		if (!self maps\mp\zombies\_zm_laststand::player_is_in_laststand() && !is_true(self.enemy_death_detection_damage))
@@ -2403,6 +2303,12 @@ player_damage_override(einflictor, eattacker, idamage, idflags, smeansofdeath, s
 		}
 	}
 
+	// test mode: after the PhD explosion, the fall deals no damage either
+	if (debug_protected)
+	{
+		return 0;
+	}
+
 	if (smeansofdeath == "MOD_PROJECTILE" || smeansofdeath == "MOD_PROJECTILE_SPLASH" || smeansofdeath == "MOD_GRENADE" || smeansofdeath == "MOD_GRENADE_SPLASH")
 	{
 		if (self hasperk("specialty_flakjacket"))
@@ -2550,7 +2456,7 @@ player_damage_override(einflictor, eattacker, idamage, idflags, smeansofdeath, s
 
 	if (count < players.size || isDefined(level._game_module_game_end_check) && ![[level._game_module_game_end_check]]())
 	{
-		if (isDefined(self.solo_lives_given) && self.solo_lives_given < 3 && is_true(level.force_solo_quick_revive) && self hasperk("specialty_quickrevive"))
+		if (isdefined(self.lives) && self.lives > 0 && is_true(level.force_solo_quick_revive) && self hasperk("specialty_quickrevive"))
 		{
 			self thread maps\mp\zombies\_zm::wait_and_revive();
 		}
@@ -2653,24 +2559,14 @@ is_solo_death(players)
 			return 1;
 		}
 
-		if (self.solo_lives_given >= 3)
-		{
-			return 1;
-		}
-
-		if (isDefined(self.e_chugabud_corpse))
+		// with Tombstone the player bleeds out and respawns (scripts\zm\replaced\_zm_tombstone::tombstone_respawn_watch)
+		if (is_true(self.hasperkspecialtytombstone))
 		{
 			return 0;
 		}
 
-		active_perks = 0;
-
-		if (isDefined(self.perks_active))
-		{
-			active_perks = self.perks_active.size;
-		}
-
-		if (active_perks == 0)
+		// vanilla solo death: no Quick Revive revive left
+		if (self.lives == 0 || !self hasperk("specialty_quickrevive"))
 		{
 			return 1;
 		}
@@ -2723,19 +2619,10 @@ player_laststand(einflictor, attacker, idamage, smeansofdeath, sweapon, vdir, sh
 
 	if (players.size == 1 && flag("solo_game"))
 	{
-		if (self.solo_lives_given < 3)
+		// solo self revive only with Quick Revive (vanilla), not while in Who's Who
+		if (self.lives > 0 && self hasperk("specialty_quickrevive"))
 		{
-			active_perks = 0;
-
-			if (isDefined(self.perks_active))
-			{
-				active_perks = self.perks_active.size;
-			}
-
-			if (active_perks > 0 || isDefined(self.e_chugabud_corpse))
-			{
-				self thread maps\mp\zombies\_zm::wait_and_revive();
-			}
+			self thread maps\mp\zombies\_zm::wait_and_revive();
 		}
 	}
 
@@ -2743,6 +2630,12 @@ player_laststand(einflictor, attacker, idamage, smeansofdeath, sweapon, vdir, sh
 	{
 		self [[level.tombstone_laststand_func]]();
 		self thread [[level.tombstone_spawn_func]]();
+
+		// if they bleed out, respawn with the exact weapons (Encounter modes already respawn players)
+		if (!is_encounter())
+		{
+			self thread scripts\zm\replaced\_zm_tombstone::tombstone_respawn_watch();
+		}
 
 		if (!is_true(self._retain_perks))
 		{
@@ -2848,21 +2741,24 @@ last_stand_pistol_swap()
 		doubleclip = ammoclip;
 	}
 
+	// Vanilla last stand pistol ammo:
+	// solo pistol (Mustang & Sally) = full clip + 2 reserve clips (Reimagined gave only the clip);
+	// Ray Gun = clip only; Mark 2 and other pistols = clip + up to 2 reserve clips (Reimagined treated the Mark 2 like the Ray Gun)
 	if (is_true(self._special_solo_pistol_swap) || self.laststandpistol == level.default_solo_laststandpistol && !self.hadpistol)
 	{
 		self._special_solo_pistol_swap = 0;
 		self.hadpistol = 0;
-		amt = ammoclip;
+		amt = ammoclip + doubleclip;
 	}
 	else if (flag("solo_game") && self.laststandpistol == level.default_solo_laststandpistol)
 	{
-		amt = ammoclip;
+		amt = ammoclip + doubleclip;
 	}
 	else if (self.laststandpistol == level.default_laststandpistol)
 	{
 		amt = ammoclip + doubleclip;
 	}
-	else if (self.laststandpistol == "ray_gun_zm" || self.laststandpistol == "ray_gun_upgraded_zm" || self.laststandpistol == "raygun_mark2_zm" || self.laststandpistol == "raygun_mark2_upgraded_zm" || self.laststandpistol == level.default_solo_laststandpistol)
+	else if (self.laststandpistol == "ray_gun_zm" || self.laststandpistol == "ray_gun_upgraded_zm")
 	{
 		amt = ammoclip;
 
@@ -3093,39 +2989,21 @@ wait_and_revive()
 	}
 
 	solo_revive_time = 10;
-	self.revive_hud.y = -160;
 	self.revive_hud settext(&"ZOMBIE_REVIVING");
 	self maps\mp\zombies\_zm_laststand::revive_hud_show_n_fade(solo_revive_time);
 
-	if (!isDefined(self.beingrevivedprogressbar))
-	{
-		self.beingrevivedprogressbar = self createprimaryprogressbar();
-		self.beingrevivedprogressbar setpoint("CENTER", undefined, level.primaryprogressbarx, -1 * level.primaryprogressbary);
-		self.beingrevivedprogressbar.bar.color = (0.5, 0.5, 1);
-		self.beingrevivedprogressbar.foreground = 1;
-		self.beingrevivedprogressbar.bar.foreground = 1;
-		self.beingrevivedprogressbar.barframe.foreground = 1;
-		self.beingrevivedprogressbar.hidewheninmenu = 1;
-		self.beingrevivedprogressbar.bar.hidewheninmenu = 1;
-		self.beingrevivedprogressbar.barframe.hidewheninmenu = 1;
-		self.beingrevivedprogressbar.sort = 1;
-		self.beingrevivedprogressbar.bar.sort = 2;
-		self.beingrevivedprogressbar.barframe.sort = 3;
-		self.beingrevivedprogressbar thread scripts\zm\_zm_reimagined::hide_on_scoreboard(self);
-	}
-
-	self.beingrevivedprogressbar updatebar(0.01, 1 / solo_revive_time);
 	flag_wait_or_timeout("instant_revive", solo_revive_time);
 	self.revive_hud settext("");
-
-	if (isDefined(self.beingrevivedprogressbar))
-	{
-		self.beingrevivedprogressbar destroyelem();
-	}
 
 	flag_clear("wait_and_revive");
 	self maps\mp\zombies\_zm_laststand::auto_revive(self);
 	self.solo_lives_given++;
+
+	// use up the Quick Revive revive (vanilla)
+	if (self.lives > 0)
+	{
+		self.lives--;
+	}
 
 	self.waiting_to_revive = 0;
 

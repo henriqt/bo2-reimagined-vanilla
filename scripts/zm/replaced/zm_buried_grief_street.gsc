@@ -78,9 +78,9 @@ street_treasure_chest_init()
 
 builddynamicwallbuys()
 {
-	builddynamicwallbuy("prison", "ballista_zm");
+	builddynamicwallbuy("prison", "rottweil72_zm");
 	builddynamicwallbuy("morgue", "pdw57_zm");
-	builddynamicwallbuy("bar", "vector_zm");
+	builddynamicwallbuy("bar", "ak74u_zm");
 	builddynamicwallbuy("church", "svu_zm");
 	builddynamicwallbuy("mansion", "an94_zm");
 }

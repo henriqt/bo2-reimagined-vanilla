@@ -364,8 +364,6 @@ busschedulethink()
 
 		waittimeatdestination = self.waittimeatdestination;
 
-		self thread busshowleavinghud(waittimeatdestination);
-
 		self waittill_any_timeout(waittimeatdestination, "depart_early");
 
 		self notify("ready_to_depart");

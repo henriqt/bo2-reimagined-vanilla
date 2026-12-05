@@ -24,7 +24,7 @@ main()
 
 	perk_changes();
 	powerup_changes();
-	disable_navcards();
+	shared_buildables_clientfields();
 
 	level thread toggle_vending_power_on_think("toggle_vending_divetonuke_power_on", "p6_zm_al_vending_nuke_on");
 	level thread toggle_vending_power_off_think("toggle_vending_divetonuke_power_off", "p6_zm_al_vending_nuke_on");
@@ -56,40 +56,23 @@ perk_changes()
 		return;
 	}
 
-	if (getdvar("mapname") == "zm_highrise")
+	// Stamin-Up on MOTD (Cafeteria)
+	if (getdvar("mapname") == "zm_prison")
 	{
 		level.zombiemode_using_marathon_perk = 1;
 	}
 
-	if (getdvar("mapname") == "zm_transit" || getdvar("mapname") == "zm_highrise" || getdvar("mapname") == "zm_prison" || getdvar("mapname") == "zm_buried" || getdvar("mapname") == "zm_tomb")
+	// PhD Flopper on Die Rise and Origins
+	if (getdvar("mapname") == "zm_highrise" || getdvar("mapname") == "zm_tomb")
 	{
 		level.zombiemode_using_divetonuke_perk = 1;
 		clientscripts\mp\zombies\_zm_perk_divetonuke::enable_divetonuke_perk_for_level();
 	}
 
-	if (getdvar("mapname") == "zm_transit" || getdvar("mapname") == "zm_buried" || getdvar("mapname") == "zm_tomb")
+	// Deadshot on Origins
+	if (getdvar("mapname") == "zm_tomb")
 	{
 		level.zombiemode_using_deadshot_perk = 1;
-	}
-
-	if (getdvar("mapname") == "zm_transit" || getdvar("mapname") == "zm_prison")
-	{
-		level.zombiemode_using_additionalprimaryweapon_perk = 1;
-	}
-
-	if (getdvar("mapname") == "zm_buried")
-	{
-		level.zombiemode_using_tombstone_perk = 1;
-	}
-
-	if (getdvar("mapname") == "zm_transit")
-	{
-		level.zombiemode_using_chugabud_perk = 1;
-		clientscripts\mp\zombies\_zm_perks::register_perk_init_thread("specialty_finalstand", ::init_chugabud);
-
-		registerclientfield("actor", "clientfield_whos_who_clone_glow_shader", 5000, 1, "int", clientscripts\mp\zombies\_zm_perks::chugabud_whos_who_shader, 0);
-		registerclientfield("toplayer", "clientfield_whos_who_audio", 5000, 1, "int", clientscripts\mp\zm_highrise_amb::whoswhoaudio, 0);
-		registerclientfield("toplayer", "clientfield_whos_who_filter", 5000, 1, "int", clientscripts\mp\zm_highrise_amb::whoswhofilter, 0);
 	}
 }
 
@@ -97,6 +80,90 @@ init_chugabud()
 {
 	clientscripts\mp\_visionset_mgr::vsmgr_register_visionset_info("zm_whos_who", 5000, 1, "zm_whos_who", "zm_whos_who");
 	level thread clientscripts\mp\zombies\_zm_perks::chugabud_setup_afterlife_filters();
+}
+
+// Shared parts (MOTD/Origins style) on Tranzit, Die Rise and Buried (classic mode)
+// must stay in the SAME order as scripts\zm\replaced\_zm_buildables_shared.gsc (register_shared_buildables)
+shared_buildables_clientfields()
+{
+	if (!is_gametype_active("zclassic"))
+	{
+		return;
+	}
+
+	mapname = getdvar("mapname");
+	names = [];
+
+	if (mapname == "zm_transit")
+	{
+		names[names.size] = "piece_turbine_fan";
+		names[names.size] = "piece_turbine_panel";
+		names[names.size] = "piece_turbine_body";
+		names[names.size] = "piece_riotshield_dolly";
+		names[names.size] = "piece_riotshield_door";
+		names[names.size] = "piece_turret_barrel";
+		names[names.size] = "piece_turret_body";
+		names[names.size] = "piece_turret_ammo";
+		names[names.size] = "piece_etrap_spool";
+		names[names.size] = "piece_etrap_coil";
+		names[names.size] = "piece_etrap_battery";
+		names[names.size] = "piece_jetgun_wires";
+		names[names.size] = "piece_jetgun_engine";
+		names[names.size] = "piece_jetgun_gauges";
+		names[names.size] = "piece_jetgun_handle";
+		// bus parts stay held items (same list as the server)
+		names[names.size] = "piece_sq_common_electricbox";
+		names[names.size] = "piece_sq_common_meteor";
+		names[names.size] = "piece_sq_common_scaffolding";
+		names[names.size] = "piece_sq_common_transceiver";
+	}
+	else if (mapname == "zm_highrise")
+	{
+		names[names.size] = "piece_springpad_door";
+		names[names.size] = "piece_springpad_flag";
+		names[names.size] = "piece_springpad_motor";
+		names[names.size] = "piece_springpad_whistle";
+		names[names.size] = "piece_slipgun_canister";
+		names[names.size] = "piece_slipgun_cooker";
+		names[names.size] = "piece_slipgun_foot";
+		names[names.size] = "piece_slipgun_throttle";
+		names[names.size] = "piece_sq_common_electricbox";
+		names[names.size] = "piece_sq_common_meteor";
+		names[names.size] = "piece_sq_common_scaffolding";
+		names[names.size] = "piece_sq_common_transceiver";
+	}
+	else if (mapname == "zm_buried")
+	{
+		names[names.size] = "piece_turbine_fan";
+		names[names.size] = "piece_turbine_panel";
+		names[names.size] = "piece_turbine_body";
+		names[names.size] = "piece_springpad_door";
+		names[names.size] = "piece_springpad_flag";
+		names[names.size] = "piece_springpad_motor";
+		names[names.size] = "piece_springpad_whistle";
+		names[names.size] = "piece_subwoofer_speaker";
+		names[names.size] = "piece_subwoofer_motor";
+		names[names.size] = "piece_subwoofer_table";
+		names[names.size] = "piece_subwoofer_mount";
+		names[names.size] = "piece_headchopper_blade";
+		names[names.size] = "piece_headchopper_crank";
+		names[names.size] = "piece_headchopper_hinge";
+		names[names.size] = "piece_headchopper_mount";
+		names[names.size] = "piece_sq_common_electricbox";
+		names[names.size] = "piece_sq_common_meteor";
+		names[names.size] = "piece_sq_common_scaffolding";
+		names[names.size] = "piece_sq_common_transceiver";
+	}
+
+	foreach (name in names)
+	{
+		registerclientfield("world", name, 12000, 1, "int", undefined, 0);
+	}
+
+	foreach (name in names)
+	{
+		setupclientfieldcodecallbacks("world", 1, name);
+	}
 }
 
 powerup_changes()

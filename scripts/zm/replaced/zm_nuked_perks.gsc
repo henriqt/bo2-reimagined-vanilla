@@ -50,6 +50,64 @@ init_nuked_perks()
 	level.nuked_perks[4].script_noteworthy = "specialty_weapupgrade";
 	level.nuked_perks[4].turn_on_notify = "Pack_A_Punch_on";
 
+	// solo: Quick Revive always appears near the start (vanilla)
+	if (getnumexpectedplayers() == 1 && !is_encounter())
+	{
+		level.override_perk_targetname = "zm_perk_machine_override";
+		random_revive_structs = [];
+		revive_perk_structs = getstructarray("solo_revive", "targetname");
+
+		for (i = 0; i < revive_perk_structs.size; i++)
+		{
+			random_revive_structs[i] = getstruct(revive_perk_structs[i].target, "targetname");
+			random_revive_structs[i].script_int = revive_perk_structs[i].script_int;
+		}
+
+		level.random_revive_structs = array_randomize(random_revive_structs);
+		level.random_revive_structs[0].targetname = "zm_perk_machine_override";
+		level.random_revive_structs[0].model = level.nuked_perks[0].model;
+		level.random_revive_structs[0].blocker_model = getent(level.random_revive_structs[0].target, "targetname");
+		level.random_revive_structs[0].script_noteworthy = level.nuked_perks[0].script_noteworthy;
+		level.random_revive_structs[0].turn_on_notify = level.nuked_perks[0].turn_on_notify;
+
+		if (!isdefined(level.struct_class_names["targetname"]["zm_perk_machine_override"]))
+		{
+			level.struct_class_names["targetname"]["zm_perk_machine_override"] = [];
+		}
+
+		level.struct_class_names["targetname"]["zm_perk_machine_override"][level.struct_class_names["targetname"]["zm_perk_machine_override"].size] = level.random_revive_structs[0];
+
+		random_perk_structs = [];
+		perk_structs = getstructarray("zm_random_machine", "script_noteworthy");
+		perk_structs = array_exclude(perk_structs, revive_perk_structs);
+
+		for (i = 0; i < perk_structs.size; i++)
+		{
+			random_perk_structs[i] = getstruct(perk_structs[i].target, "targetname");
+			random_perk_structs[i].script_int = perk_structs[i].script_int;
+		}
+
+		level.random_perk_structs = array_randomize(random_perk_structs);
+
+		for (i = 1; i < 5; i++)
+		{
+			level.random_perk_structs[i].targetname = "zm_perk_machine_override";
+			level.random_perk_structs[i].model = level.nuked_perks[i].model;
+			level.random_perk_structs[i].blocker_model = getent(level.random_perk_structs[i].target, "targetname");
+			level.random_perk_structs[i].script_noteworthy = level.nuked_perks[i].script_noteworthy;
+			level.random_perk_structs[i].turn_on_notify = level.nuked_perks[i].turn_on_notify;
+
+			if (!isdefined(level.struct_class_names["targetname"]["zm_perk_machine_override"]))
+			{
+				level.struct_class_names["targetname"]["zm_perk_machine_override"] = [];
+			}
+
+			level.struct_class_names["targetname"]["zm_perk_machine_override"][level.struct_class_names["targetname"]["zm_perk_machine_override"].size] = level.random_perk_structs[i];
+		}
+
+		return;
+	}
+
 	level.override_perk_targetname = "zm_perk_machine_override";
 	random_perk_structs = [];
 	perk_structs = getstructarray("zm_random_machine", "script_noteworthy");
@@ -125,22 +183,38 @@ perks_from_the_sky()
 
 bring_random_perks(machines, machine_triggers)
 {
-	wait(randomintrange(10, 20));
-	bring_random_perk(machines, machine_triggers);
+	// the first perk is always Quick Revive, right at the start (vanilla)
+	wait(randomfloatrange(5.0, 15.0));
+	players = get_players();
 
-	wait_for_round_range(5, 6);
+	if (players.size == 1)
+	{
+		wait 4.0;
+	}
+
+	index = 0;
+	bring_perk(machines[index], machine_triggers[index]);
+	arrayremoveindex(machines, index);
+	arrayremoveindex(machine_triggers, index);
+
+	// vanilla round ranges (3-5, 6-9, 10-14, 15-19, 20-25)
+	wait_for_round_range(3, 5);
 	wait(randomintrange(30, 60));
 	bring_random_perk(machines, machine_triggers);
 
-	wait_for_round_range(10, 11);
+	wait_for_round_range(6, 9);
 	wait(randomintrange(30, 60));
 	bring_random_perk(machines, machine_triggers);
 
-	wait_for_round_range(15, 16);
+	wait_for_round_range(10, 14);
 	wait(randomintrange(60, 120));
 	bring_random_perk(machines, machine_triggers);
 
-	wait_for_round_range(20, 21);
+	wait_for_round_range(15, 19);
+	wait(randomintrange(60, 120));
+	bring_random_perk(machines, machine_triggers);
+
+	wait_for_round_range(20, 25);
 	wait(randomintrange(60, 120));
 	bring_random_perk(machines, machine_triggers);
 }

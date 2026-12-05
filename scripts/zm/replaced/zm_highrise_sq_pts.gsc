@@ -9,7 +9,16 @@
 stage_logic_1()
 {
 	watch_player_springpads(0);
-	flag_set("pts_1_springpads_placed");
+
+	// with 4 players all 4 Trample Steams must be placed together (vanilla); fewer players can't, so the Reimagined rule applies
+	if (get_players().size >= 4)
+	{
+		wait_for_all_springpads_placed("pts_ghoul", "pts_1_springpads_placed");
+	}
+	else
+	{
+		flag_set("pts_1_springpads_placed");
+	}
 	maps\mp\zm_highrise_sq::light_dragon_fireworks("r", 1);
 	wait_for_zombies_launched();
 	maps\mp\zm_highrise_sq::light_dragon_fireworks("r", 2);
@@ -18,6 +27,8 @@ stage_logic_1()
 
 stage_logic_2()
 {
+	// with 4 players each ball needs 2 facing Trample Steams (vanilla); fewer players use the Reimagined rule (1 per ball)
+	level.sq_pts_pairs = get_players().size >= 4;
 	watch_player_springpads(1);
 	level thread wait_for_balls_launched();
 	flag_wait("pts_2_generator_1_started");
@@ -147,7 +158,8 @@ wait_for_zombies_launched()
 	t_tower = getent("pts_tower_trig", "targetname");
 	s_tower_top = getstruct("sq_zombie_launch_target", "targetname");
 
-	while (level.n_launched_zombies < 15)
+	// 16 launches (vanilla)
+	while (level.n_launched_zombies < 16)
 	{
 		wait 0.5;
 	}
@@ -160,11 +172,11 @@ watch_zombie_flings()
 	self endon("equip_springpad_zm_taken");
 	self endon("equip_springpad_zm_pickup");
 
-	while (level.n_launched_zombies < 15)
+	// 16 launches, counting any launch (vanilla)
+	while (level.n_launched_zombies < 16)
 	{
 		self waittill("fling", zombies_only);
 
-		if (zombies_only)
 		{
 			level.n_launched_zombies++;
 
@@ -186,6 +198,11 @@ wait_for_balls_launched()
 	foreach (s_lion_spot in a_lion_spots)
 	{
 		s_lion_spot.a_place_ball_trigs = [];
+
+		if (is_true(level.sq_pts_pairs))
+		{
+			s_lion_spot.springpad_buddy = getstruct(s_lion_spot.script_string, "script_noteworthy");
+		}
 	}
 
 	a_players = getplayers();
@@ -218,6 +235,19 @@ pts_should_player_create_trigs(player)
 {
 	a_lion_spots = getstructarray("pts_lion", "targetname");
 
+	if (is_true(level.sq_pts_pairs))
+	{
+		foreach (s_lion_spot in a_lion_spots)
+		{
+			if (isdefined(s_lion_spot.springpad) && isdefined(s_lion_spot.springpad_buddy) && isdefined(s_lion_spot.springpad_buddy.springpad))
+			{
+				pts_putdown_trigs_create_for_spot(s_lion_spot, player);
+			}
+		}
+
+		return true;
+	}
+
 	foreach (s_lion_spot in a_lion_spots)
 	{
 		if (isdefined(s_lion_spot.springpad) && !isdefined(s_lion_spot.which_ball))
@@ -232,6 +262,25 @@ pts_should_player_create_trigs(player)
 
 pts_should_springpad_create_trigs(s_lion_spot)
 {
+	if (is_true(level.sq_pts_pairs))
+	{
+		if (isdefined(s_lion_spot.springpad) && isdefined(s_lion_spot.springpad_buddy) && isdefined(s_lion_spot.springpad_buddy.springpad))
+		{
+			a_players = getplayers();
+
+			foreach (player in a_players)
+			{
+				if (is_true(player.zm_sq_has_ball))
+				{
+					pts_putdown_trigs_create_for_spot(s_lion_spot, player);
+					pts_putdown_trigs_create_for_spot(s_lion_spot.springpad_buddy, player);
+				}
+			}
+		}
+
+		return true;
+	}
+
 	if (isdefined(s_lion_spot.springpad) && !isdefined(s_lion_spot.which_ball))
 	{
 		a_players = getplayers();
@@ -251,6 +300,14 @@ pts_should_springpad_create_trigs(s_lion_spot)
 
 pts_putdown_trigs_create_for_spot(s_lion_spot, player)
 {
+	if (is_true(level.sq_pts_pairs))
+	{
+		if (isdefined(s_lion_spot.which_ball) || isdefined(s_lion_spot.springpad_buddy) && isdefined(s_lion_spot.springpad_buddy.which_ball))
+		{
+			return;
+		}
+	}
+
 	t_place_ball = sq_pts_create_use_trigger(s_lion_spot.origin, 16, 70, &"ZM_HIGHRISE_SQ_PUTDOWN_BALL");
 	player clientclaimtrigger(t_place_ball);
 	t_place_ball.owner = player;
@@ -279,6 +336,12 @@ pts_putdown_trigs_springpad_delete_watcher(player, s_lion_spot)
 {
 	player pts_springpad_waittill_removed(s_lion_spot.springpad);
 	pts_putdown_trigs_remove_for_spot(s_lion_spot);
+
+	if (is_true(level.sq_pts_pairs))
+	{
+		pts_putdown_trigs_remove_for_spot(s_lion_spot.springpad_buddy);
+		level thread maps\mp\zm_highrise_sq_pts::pts_reset_ball(s_lion_spot);
+	}
 }
 
 place_ball_think(t_place_ball, s_lion_spot)
@@ -295,6 +358,12 @@ place_ball_think(t_place_ball, s_lion_spot)
 		}
 
 		pts_putdown_trigs_remove_for_spot(s_lion_spot);
+
+		if (is_true(level.sq_pts_pairs))
+		{
+			pts_putdown_trigs_remove_for_spot(s_lion_spot.springpad_buddy);
+		}
+
 		self.zm_sq_has_ball = undefined;
 		s_lion_spot.which_ball = self.which_ball;
 		self notify("zm_sq_ball_used");
@@ -303,8 +372,17 @@ place_ball_think(t_place_ball, s_lion_spot)
 		s_lion_spot.which_generator = level.current_generator;
 		level.current_generator++;
 
-		s_lion_spot.springpad thread pts_springpad_fling(s_lion_spot.script_noteworthy);
-		thread maps\mp\zombies\_zm_unitrigger::register_unitrigger(self.buildablespringpad.stub);
+		if (is_true(level.sq_pts_pairs))
+		{
+			s_lion_spot.springpad_buddy.zm_pts_animating = 1;
+			s_lion_spot.springpad thread maps\mp\zm_highrise_sq_pts::pts_springpad_fling(s_lion_spot.script_noteworthy, s_lion_spot.springpad_buddy.springpad);
+		}
+		else
+		{
+			s_lion_spot.springpad thread pts_springpad_fling(s_lion_spot.script_noteworthy);
+			thread maps\mp\zombies\_zm_unitrigger::register_unitrigger(self.buildablespringpad.stub);
+		}
+
 		self.t_putdown_ball delete();
 	}
 }

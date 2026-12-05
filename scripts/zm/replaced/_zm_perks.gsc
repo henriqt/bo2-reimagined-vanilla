@@ -681,7 +681,8 @@ vending_trigger_think()
 
 		case "specialty_rof_upgrade":
 		case "specialty_rof":
-			cost = 2000;
+			// Double Tap 2.0 costs 2500 on every map
+			cost = 2500;
 			break;
 
 		case "specialty_longersprint_upgrade":
@@ -813,6 +814,13 @@ vending_trigger_think()
 			continue;
 		}
 
+		// fix: vanilla check that blocks buying perks when weapons cannot be bought either
+		if (!player maps\mp\zombies\_zm_magicbox::can_buy_weapon())
+		{
+			wait 0.1;
+			continue;
+		}
+
 		if (player isthrowinggrenade())
 		{
 			wait 0.1;
@@ -864,6 +872,15 @@ vending_trigger_think()
 		{
 			self playsound("evt_perk_deny");
 			player maps\mp\zombies\_zm_audio::create_and_play_dialog("general", "perk_deny", undefined, 0);
+			continue;
+		}
+
+		// fix: Reimagined removed the perk limit check from the machines (only Wunderfizz respected the limit of 4)
+		// the function lives in _zm_utility (calling it from _zm_perks gave "Unresolved external")
+		if (player.num_perks >= player maps\mp\zombies\_zm_utility::get_player_perk_purchase_limit())
+		{
+			self playsound("evt_perk_deny");
+			player maps\mp\zombies\_zm_audio::create_and_play_dialog("general", "sigh");
 			continue;
 		}
 
@@ -1133,6 +1150,8 @@ vending_weapon_upgrade()
 
 	self thread shutoffpapsounds(perk_machine, packa_rollers, packa_timer);
 	self thread vending_weapon_upgrade_cost();
+	// PaP prompt based on the nearest player's weapon
+	self thread pap_hint_watcher();
 
 	for (;;)
 	{
@@ -1163,6 +1182,12 @@ vending_weapon_upgrade()
 		if (!player maps\mp\zombies\_zm_magicbox::can_buy_weapon() || player maps\mp\zombies\_zm_laststand::player_is_in_laststand() || isdefined(player.intermission) && player.intermission || player isthrowinggrenade() || !player maps\mp\zombies\_zm_weapons::can_upgrade_weapon(current_weapon))
 		{
 			wait 0.1;
+			continue;
+		}
+
+		// fix: Pack-a-Punch cannot be used while its elevator is moving (Die Rise, vanilla)
+		if (isdefined(level.pap_moving) && level.pap_moving)
+		{
 			continue;
 		}
 
@@ -1204,7 +1229,8 @@ vending_weapon_upgrade()
 			current_cost = player maps\mp\zombies\_zm_pers_upgrades_functions::pers_upgrade_double_points_cost(current_cost);
 		}
 
-		if (!upgrade_as_attachment && player.score < current_cost)
+		// swapping the attachment of an upgraded weapon costs points again (vanilla); Reimagined made it free
+		if (player.score < current_cost)
 		{
 			self playsound("evt_perk_deny");
 
@@ -1228,10 +1254,8 @@ vending_weapon_upgrade()
 		self thread destroy_weapon_in_blackout(player);
 		self thread destroy_weapon_on_disconnect(player);
 
-		if (!upgrade_as_attachment)
-		{
-			player maps\mp\zombies\_zm_score::minus_to_player_score(current_cost, 1);
-		}
+		// also charge the attachment swap (vanilla)
+		player maps\mp\zombies\_zm_score::minus_to_player_score(current_cost, 1);
 
 		sound = "evt_bottle_dispense";
 		playsoundatposition(sound, self.origin);
@@ -1277,19 +1301,112 @@ vending_weapon_upgrade()
 			self.worldgun delete();
 		}
 
-		if (isdefined(level.zombiemode_reusing_pack_a_punch) && level.zombiemode_reusing_pack_a_punch)
-		{
-			self sethintstring(&"ZOMBIE_PERK_PACKAPUNCH_ATT", self.cost);
-		}
-		else
-		{
-			self sethintstring(&"ZOMBIE_PERK_PACKAPUNCH", self.cost);
-		}
+		// prompt based on the attachment swap price
+		self pap_set_hintstring();
 
 		self setvisibletoall();
 		self.pack_player = undefined;
 		flag_clear("pack_machine_in_use");
 	}
+}
+
+// Same logic as vanilla, but the attachment swap costs 1500 (vanilla 2000).
+// Bonfire Sale never drops in BO2 (BO1 leftover, func_should_never_drop), so the PaP price never actually changes
+vending_weapon_upgrade_cost()
+{
+	level endon("Pack_A_Punch_off");
+
+	while (true)
+	{
+		self.cost = 5000;
+		self.attachment_cost = 1500;
+		self pap_set_hintstring();
+
+		level waittill("powerup bonfire sale");
+
+		self.cost = 1000;
+		self.attachment_cost = 1000;
+		self pap_set_hintstring();
+
+		level waittill("bonfire_sale_off");
+	}
+}
+
+// normal PaP prompt (5000); if the nearest player holds a weapon that swaps attachments, show only the swap (1500)
+pap_set_hintstring()
+{
+	if (isdefined(self.pap_hint_swap) && self.pap_hint_swap && isdefined(self.attachment_cost))
+	{
+		self sethintstring(&"ZM_PACKAPUNCH_SWAP_ATTACHMENT", self.attachment_cost);
+	}
+	else
+	{
+		self sethintstring(&"ZOMBIE_PERK_PACKAPUNCH", self.cost);
+	}
+}
+
+// the trigger prompt is shared by everyone: use the nearest valid player to the machine
+pap_hint_watcher()
+{
+	level endon("Pack_A_Punch_off");
+	self endon("death");
+
+	self.pap_hint_swap = 0;
+
+	while (true)
+	{
+		wait 0.2;
+
+		// machine in use: the prompt is handled by vending_weapon_upgrade
+		if (isdefined(self.pack_player) || (isdefined(self.current_weapon) && self.current_weapon != ""))
+		{
+			continue;
+		}
+
+		swap = 0;
+		player = self pap_hint_closest_player();
+
+		if (isdefined(player))
+		{
+			weapon = player getcurrentweapon();
+			weapon = player maps\mp\zombies\_zm_weapons::switch_from_alt_weapon(weapon);
+
+			if (maps\mp\zombies\_zm_weapons::will_upgrade_weapon_as_attachment(weapon))
+			{
+				swap = 1;
+			}
+		}
+
+		if (swap != self.pap_hint_swap)
+		{
+			self.pap_hint_swap = swap;
+			self pap_set_hintstring();
+		}
+	}
+}
+
+pap_hint_closest_player()
+{
+	closest = undefined;
+	closest_dist = 160 * 160;
+
+	foreach (player in get_players())
+	{
+		if (!is_player_valid(player))
+		{
+			continue;
+		}
+
+		dist = distancesquared(player.origin, self.origin);
+
+		if (dist < closest_dist)
+		{
+			closest = player;
+			closest_dist = dist;
+		}
+	}
+
+	return closest;
 }
 
 destroy_weapon_in_blackout(player)
@@ -1610,6 +1727,11 @@ give_perk(perk, bought)
 			self delay_thread(1.5, maps\mp\zombies\_zm_audio::perk_vox, perk);
 		}
 
+		// quick screen blur when drinking (vanilla)
+		self setblur(4, 0.1);
+		wait 0.1;
+		self setblur(0, 0.1);
+
 		self notify("perk_bought");
 	}
 
@@ -1864,9 +1986,8 @@ perk_set_max_health_if_jugg(perk, set_premaxhealth, clamp_health_to_max_health)
 			max_total_health -= 100;
 		}
 
-		missinghealth = self.maxhealth - self.health;
+		// health refills on purchase (vanilla); the health_reboot fix with Jugger-Nog stays
 		self setmaxhealth(max_total_health);
-		self.health -= missinghealth;
 
 		if (isDefined(clamp_health_to_max_health) && clamp_health_to_max_health == 1)
 		{
@@ -1902,7 +2023,7 @@ set_perk_clientfield(perk, state)
 			self setclientfieldtoplayer("perk_juggernaut", state);
 			break;
 
-		case "specialty_movefaster":
+		case "specialty_longersprint":
 			self setclientfieldtoplayer("perk_marathon", state);
 			break;
 
@@ -1939,14 +2060,8 @@ initialize_custom_perk_arrays()
 		level._custom_perks = [];
 	}
 
-	if (is_true(level.zombiemode_using_marathon_perk))
-	{
-		level._custom_perks["specialty_movefaster"] = spawnStruct();
-		level._custom_perks["specialty_movefaster"].cost = 2500;
-		level._custom_perks["specialty_movefaster"].alias = "marathon";
-		level._custom_perks["specialty_movefaster"].hint_string = &"ZOMBIE_PERK_MARATHON";
-		level._custom_perks["specialty_movefaster"].perk_bottle = "zombie_perk_bottle_marathon";
-	}
+	// Town (Survival/Grief): Stamin-Up moves to the vanilla Quick Revive spot (saved before Quick Revive is moved)
+	town_revive_struct = get_perk_machine_struct("zm_transit", "town", "specialty_quickrevive");
 
 	struct = spawnStruct();
 	struct.script_noteworthy = "specialty_longersprint";
@@ -1955,11 +2070,13 @@ initialize_custom_perk_arrays()
 	struct.origin_offset = (-4, 0, 0);
 	move_perk_machine("zm_transit", "town", "specialty_quickrevive", struct);
 
-	struct = spawnStruct();
-	struct.script_noteworthy = "specialty_longersprint";
-	struct.scr_zm_ui_gametype = "zclassic";
-	struct.scr_zm_map_start_location = "transit";
-	move_perk_machine("zm_transit", "town", "specialty_longersprint", struct);
+	if (isDefined(town_revive_struct))
+	{
+		struct = spawnStruct();
+		struct.origin = town_revive_struct.origin;
+		struct.angles = town_revive_struct.angles;
+		move_perk_machine("zm_transit", "town", "specialty_longersprint", struct);
+	}
 
 	struct = spawnStruct();
 	struct.origin = (1852, -825, -56);
@@ -1990,6 +2107,33 @@ initialize_custom_perk_arrays()
 	{
 		remove_pap_machine();
 	}
+}
+
+// vanilla position of a perk at a location (copy, taken before any move_perk_machine)
+get_perk_machine_struct(map, location, perk)
+{
+	if (!(level.script == map && level.scr_zm_map_start_location == location))
+	{
+		return undefined;
+	}
+
+	structs = getStructArray("zm_perk_machine", "targetname");
+
+	foreach (struct in structs)
+	{
+		if (isDefined(struct.script_noteworthy) && struct.script_noteworthy == perk)
+		{
+			if (isDefined(struct.script_string) && isSubStr(struct.script_string, "perks_" + location))
+			{
+				copy = spawnStruct();
+				copy.origin = struct.origin;
+				copy.angles = struct.angles;
+				return copy;
+			}
+		}
+	}
+
+	return undefined;
 }
 
 move_perk_machine(map, location, perk, move_struct)
@@ -2099,7 +2243,7 @@ turn_marathon_on()
 			i++;
 		}
 
-		level notify("specialty_movefaster_power_on");
+		level notify("specialty_longersprint_power_on");
 		array_thread(machine_triggers, ::set_power_on, 1);
 
 		if (isDefined(level.machine_assets["marathon"].power_on_callback))

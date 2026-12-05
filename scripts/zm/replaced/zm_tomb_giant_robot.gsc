@@ -171,24 +171,49 @@ robot_cycling()
 			flag_set("three_robot_round");
 		}
 
-		if (flag("ee_all_staffs_upgraded") && !flag("ee_mech_zombie_hole_opened"))
+		// 3 robots only after all staffs are placed (vanilla); Reimagined started when the staffs were upgraded
+		if (flag("ee_all_staffs_placed") && !flag("ee_mech_zombie_hole_opened"))
 		{
 			flag_set("three_robot_round");
 		}
 
 		if (flag("three_robot_round"))
 		{
+			// zombie limit drops to 22 with 3 robots (vanilla)
+			level.zombie_ai_limit = 22;
 			random_number = randomint(3);
 
-			level thread giant_robot_start_walk(2);
+			// in the 3 robot round only one random robot has the foot hatch (vanilla)
+			if (random_number == 2)
+			{
+				level thread giant_robot_start_walk(2);
+			}
+			else
+			{
+				level thread giant_robot_start_walk(2, 0);
+			}
 
 			wait 5;
 
-			level thread giant_robot_start_walk(0);
+			if (random_number == 0)
+			{
+				level thread giant_robot_start_walk(0);
+			}
+			else
+			{
+				level thread giant_robot_start_walk(0, 0);
+			}
 
 			wait 5;
 
-			level thread giant_robot_start_walk(1);
+			if (random_number == 1)
+			{
+				level thread giant_robot_start_walk(1);
+			}
+			else
+			{
+				level thread giant_robot_start_walk(1, 0);
+			}
 
 			level waittill("giant_robot_walk_cycle_complete");
 
@@ -197,6 +222,8 @@ robot_cycling()
 			level waittill("giant_robot_walk_cycle_complete");
 
 			wait 5;
+			// zombie limit back to 24 (vanilla)
+			level.zombie_ai_limit = 24;
 			three_robot_round = level.round_number;
 			last_robot = -1;
 			flag_clear("three_robot_round");
@@ -576,6 +603,7 @@ activate_kill_trigger(robot, foot_side)
 				}
 				else
 				{
+					// a stomp downs the player (normal down, can be revived) like vanilla; Reimagined made them bleed out instantly
 					if (isdefined(players[i].dig_vars["has_helmet"]) && players[i].dig_vars["has_helmet"])
 					{
 						players[i] thread player_stomp_fake_death(robot);
@@ -586,9 +614,19 @@ activate_kill_trigger(robot, foot_side)
 						fade_out_time = 0.2;
 						players[i] thread fadetoblackforxsec(start_wait, black_screen_wait, fade_in_time, fade_out_time, "black", -1);
 					}
-					else
+					else if (!is_classic() || is_true(players[i].is_zombie))
 					{
 						players[i] thread player_stomp_death(robot);
+					}
+					else
+					{
+						players[i] thread maps\mp\zm_tomb_giant_robot::player_stomp_death(robot);
+
+						start_wait = 0.0;
+						black_screen_wait = 5.0;
+						fade_in_time = 0.01;
+						fade_out_time = 0.2;
+						players[i] thread fadetoblackforxsec(start_wait, black_screen_wait, fade_in_time, fade_out_time, "black", 1);
 					}
 				}
 			}

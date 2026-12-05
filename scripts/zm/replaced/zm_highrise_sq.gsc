@@ -70,7 +70,9 @@ start_highrise_sidequest()
 sidequest_logic()
 {
 	level thread watch_nav_computer_built();
-	level thread navcomputer_waitfor_navcard();
+	// the NAV table only accepts the navcard once built (vanilla)
+	// the navcard can be inserted as soon as the table is built (no power needed, like TranZit and Buried)
+	level thread navcomputer_waitfor_navcard_after_built();
 	flag_wait("power_on");
 	level thread vo_richtofen_power_on();
 	flag_wait("sq_nav_built");
@@ -153,23 +155,52 @@ tower_punch_watcher()
 
 tower_punch_watch_leg(a_leg_trigs)
 {
-	level.legs_hit = [];
-
+	// tower legs in the right order; a mistake resets, too many wrong hits wait for the next round (vanilla)
 	while (!flag("sq_tower_active"))
 	{
 		self waittill("trigger", who);
 
-		if (!isinarray(level.legs_hit, self.script_noteworthy) && isplayer(who) && scripts\zm\_zm_reimagined::is_tazer_weapon(who.current_melee_weapon))
+		if (level.n_cur_leg < a_leg_trigs.size && isplayer(who) && scripts\zm\_zm_reimagined::is_tazer_weapon(who.current_melee_weapon))
 		{
-			level.legs_hit[level.legs_hit.size] = self.script_noteworthy;
-			self playsound("zmb_sq_leg_powerup_" + level.legs_hit.size);
-
-			if (level.legs_hit.size == 4)
+			if (self.script_noteworthy == a_leg_trigs[level.n_cur_leg])
 			{
-				flag_set("sq_tower_active");
+				level.n_cur_leg++;
+				self playsound("zmb_sq_leg_powerup_" + level.n_cur_leg);
+
+				if (level.n_cur_leg == 4)
+				{
+					flag_set("sq_tower_active");
+				}
+			}
+			else
+			{
+				level.n_cur_leg = 0;
+				self playsound("zmb_sq_leg_powerdown");
 			}
 
-			return;
+			level.sq_leg_punches++;
+			self playsound("zmb_sq_leg_powerup_" + level.sq_leg_punches);
+
+			if (level.sq_leg_punches >= 4 && !flag("sq_tower_active"))
+			{
+				wait 1;
+				self playsound("zmb_sq_leg_powerdown");
+				exploder_stop(1002);
+				exploder_stop(902);
+				cur_round = level.round_number;
+				level waittill("start_of_round");
+				level.sq_leg_punches = 0;
+				wait 2;
+
+				if (flag("sq_ric_tower_complete"))
+				{
+					exploder(1002);
+				}
+				else
+				{
+					exploder(902);
+				}
+			}
 		}
 	}
 }
@@ -260,4 +291,78 @@ sq_is_weapon_sniper(str_weapon)
 	}
 
 	return false;
+}
+
+// navcard trigger as soon as the table is built
+navcomputer_waitfor_navcard_after_built()
+{
+	flag_wait("sq_nav_built");
+	level thread navcomputer_waitfor_navcard();
+}
+
+// vanilla, except the navcard trigger is bigger and on the ground (sq_common_navcard_trigger_spawn)
+navcomputer_waitfor_navcard()
+{
+	spawn_trigger = 1;
+	players = get_players();
+
+	foreach (player in players)
+	{
+		card_swiped = player maps\mp\zombies\_zm_stats::get_global_stat("navcard_applied_zm_highrise");
+
+		if (card_swiped)
+		{
+			spawn_trigger = 0;
+			break;
+		}
+	}
+
+	if (!spawn_trigger)
+	{
+		return;
+	}
+
+	computer_buildable_trig = getent("sq_common_buildable_trigger", "targetname");
+	trig_pos = getstruct("sq_common_key", "targetname");
+	navcomputer_use_trig = scripts\zm\replaced\_zm_buildables_shared::sq_common_navcard_trigger_spawn(trig_pos);
+	navcomputer_use_trig setcursorhint("HINT_NOICON");
+	navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_USE");
+	navcomputer_use_trig triggerignoreteam();
+	level.sq_navcard_trigger_active = 1;
+
+	while (true)
+	{
+		navcomputer_use_trig waittill("trigger", who);
+
+		if (isplayer(who) && is_player_valid(who))
+		{
+			if (does_player_have_correct_navcard(who))
+			{
+				level.sq_navcard_trigger_active = 0;
+				navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_SUCCESS");
+				who playsound("zmb_sq_navcard_success");
+				update_sidequest_stats("navcard_applied_zm_highrise");
+				who.navcard_grabbed = undefined;
+				wait 1;
+				navcomputer_use_trig delete();
+				return;
+			}
+			else
+			{
+				// different messages for a wrong navcard and no navcard
+				if (scripts\zm\replaced\_zm_buildables_shared::sq_player_has_navcard(who))
+				{
+					navcomputer_use_trig sethintstring(&"ZM_NAVCARD_WRONG");
+				}
+				else
+				{
+					navcomputer_use_trig sethintstring(&"ZM_NAVCARD_NONE");
+				}
+
+				who playsound("zmb_sq_navcard_fail");
+				wait 1;
+				navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_USE");
+			}
+		}
+	}
 }

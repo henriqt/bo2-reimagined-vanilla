@@ -54,6 +54,9 @@ turn_to_zombie()
 	self setperk("specialty_bulletflinch");
 	self setperk("specialty_fasttoss");
 
+	// the human's shield is removed when they become infected
+	self turned_take_riotshield();
+
 	self turned_disable_player_weapons();
 	self turned_give_melee_weapon();
 
@@ -126,6 +129,22 @@ turn_to_zombie()
 	self thread turned_stance_watcher();
 
 	self thread maps\mp\zombies\_zm_spawner::enemy_death_detection();
+}
+
+turned_take_riotshield()
+{
+	self notify("destroy_riotshield");
+
+	if (isdefined(self.current_equipment))
+	{
+		self maps\mp\zombies\_zm_equipment::equipment_take(self.current_equipment);
+	}
+
+	self.hasriotshield = 0;
+	self.hasriotshieldequipped = 0;
+	self.shield_placement = 0;
+	self.shielddamagetaken = 0;
+	self.shield_damage_level = 0;
 }
 
 turned_disable_player_weapons()

@@ -187,18 +187,12 @@ zombie_damage(mod, hit_location, hit_origin, player, amount, team)
 
 	if (is_placeable_mine(self.damageweapon) && mod != "MOD_IMPACT")
 	{
-		damage = level.round_number * 150;
+		// vanilla mine damage (random, uncapped)
+		damage = level.round_number * randomintrange(100, 200);
 
 		if (is_encounter())
 		{
 			damage = 2000;
-		}
-
-		max_damage = 9000;
-
-		if (damage > max_damage)
-		{
-			damage = max_damage;
 		}
 
 		if (isDefined(self.zombie_damage_claymore_func))
@@ -216,18 +210,12 @@ zombie_damage(mod, hit_location, hit_origin, player, amount, team)
 	}
 	else if (mod == "MOD_GRENADE" || mod == "MOD_GRENADE_SPLASH")
 	{
-		damage = level.round_number * 25;
+		// vanilla grenade damage
+		damage = level.round_number + randomintrange(100, 200);
 
 		if (is_encounter())
 		{
 			damage = 500;
-		}
-
-		max_damage = 1500;
-
-		if (damage > max_damage)
-		{
-			damage = max_damage;
 		}
 
 		if (isDefined(player) && isalive(player))
@@ -243,18 +231,12 @@ zombie_damage(mod, hit_location, hit_origin, player, amount, team)
 	}
 	else if (mod == "MOD_PROJECTILE" || mod == "MOD_PROJECTILE_SPLASH" || mod == "MOD_EXPLOSIVE")
 	{
-		damage = level.round_number * 50;
+		// vanilla projectile damage
+		damage = level.round_number * randomintrange(0, 100);
 
 		if (is_encounter())
 		{
 			damage = 1000;
-		}
-
-		max_damage = 3000;
-
-		if (damage > max_damage)
-		{
-			damage = max_damage;
 		}
 
 		if (isDefined(player) && isalive(player))
@@ -554,7 +536,7 @@ zombie_should_gib(amount, attacker, type)
 
 	damage_percent = amount / prev_health * 100;
 
-	if (damage_percent < 25)
+	if (damage_percent < 10)
 	{
 		return false;
 	}
@@ -626,7 +608,7 @@ head_should_gib(attacker, type, point)
 	{
 		if (type == "MOD_GRENADE" || type == "MOD_GRENADE_SPLASH")
 		{
-			if ((distance(point, self gettagorigin("j_head")) > 55) || (self.health > 0))
+			if (distance(point, self gettagorigin("j_head")) > 55)
 			{
 				return 0;
 			}
@@ -637,7 +619,7 @@ head_should_gib(attacker, type, point)
 		}
 		else if (type == "MOD_PROJECTILE")
 		{
-			if ((distance(point, self gettagorigin("j_head")) > 10) || (self.health > 0))
+			if (distance(point, self gettagorigin("j_head")) > 10)
 			{
 				return 0;
 			}
@@ -662,10 +644,11 @@ head_should_gib(attacker, type, point)
 		return 0;
 	}
 
-	self zombie_hat_gib(attacker, type);
+	low_health_percent = self.health / self.maxhealth * 100;
 
-	if (self.health > 0)
+	if (low_health_percent > 10)
 	{
+		self zombie_hat_gib(attacker, type);
 		return 0;
 	}
 
@@ -755,7 +738,8 @@ zombie_death_animscript()
 
 zombie_can_drop_powerups(zombie)
 {
-	if (!flag("zombie_drop_powerups"))
+	// zombies killed by tactical grenades (Monkey Bomb etc.) don't drop powerups (vanilla)
+	if (is_tactical_grenade(zombie.damageweapon) || !flag("zombie_drop_powerups"))
 	{
 		return false;
 	}
@@ -772,7 +756,8 @@ zombie_complete_emerging_into_playable_area()
 {
 	if (isdefined(self.animname) && self.animname == "zombie" && is_true(self.has_legs))
 	{
-		self setphysparams(15, 0, 60);
+		// standing collision height 72 on every map, like BO1/BO3; crawlers stay at 24
+		self setphysparams(15, 0, 72);
 	}
 
 	self.completed_emerging_into_playable_area = 1;

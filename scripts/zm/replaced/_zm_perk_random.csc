@@ -127,6 +127,6 @@ fx_location_indicator(localclientnum)
 			self._location_indicator = playfx(localclientnum, level._effect["perk_machine_location"], self.origin);
 		}
 
-		serverwait(localclientnum, 1.5);
+		serverwait(localclientnum, randomfloatrange(3.0, 4.0));
 	}
 }

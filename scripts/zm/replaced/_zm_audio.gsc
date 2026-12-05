@@ -26,11 +26,6 @@ zmbvoxadd(speaker, category, type, alias, response)
 		self.speaker[speaker].alias[category] = [];
 	}
 
-	if (speaker == "player" && category == "perk" && type == "specialty_longersprint")
-	{
-		type = "specialty_movefaster";
-	}
-
 	self.speaker[speaker].alias[category][type] = alias;
 
 	if (isdefined(response))
@@ -132,7 +127,7 @@ is_last_zombie()
 	}
 	else
 	{
-		if (get_current_zombie_count() + level.zombie_total <= 1)
+		if (get_current_zombie_count() <= 1)
 		{
 			return true;
 		}

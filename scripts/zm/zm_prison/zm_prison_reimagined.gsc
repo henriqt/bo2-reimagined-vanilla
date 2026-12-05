@@ -7,6 +7,9 @@
 
 main()
 {
+	// used to give the shield back with the same damage (Tombstone and multiplayer mode respawns)
+	level.zm_shield_set_health_func = maps\mp\zombies\_zm_weap_riotshield_prison::player_set_shield_health;
+
 	replaceFunc(maps\mp\zm_alcatraz_craftables::init_craftables, scripts\zm\replaced\zm_alcatraz_craftables::init_craftables);
 	replaceFunc(maps\mp\zm_alcatraz_craftables::include_craftables, scripts\zm\replaced\zm_alcatraz_craftables::include_craftables);
 	replaceFunc(maps\mp\zm_alcatraz_gamemodes::init, scripts\zm\replaced\zm_alcatraz_gamemodes::init);
@@ -14,11 +17,7 @@ main()
 	replaceFunc(maps\mp\zm_alcatraz_grief_cellblock::give_team_characters, scripts\zm\replaced\zm_alcatraz_grief_cellblock::give_team_characters);
 	replaceFunc(maps\mp\zm_alcatraz_grief_cellblock::main, scripts\zm\replaced\zm_alcatraz_grief_cellblock::main);
 	replaceFunc(maps\mp\zm_alcatraz_grief_cellblock::magicbox_face_spawn, scripts\zm\replaced\zm_alcatraz_grief_cellblock::magicbox_face_spawn);
-	replaceFunc(maps\mp\zm_alcatraz_utility::blundergat_upgrade_station, scripts\zm\replaced\zm_alcatraz_utility::blundergat_upgrade_station);
 	replaceFunc(maps\mp\zm_alcatraz_utility::alcatraz_audio_get_mod_type_override, scripts\zm\replaced\zm_alcatraz_utility::alcatraz_audio_get_mod_type_override);
-	replaceFunc(maps\mp\zm_alcatraz_utility::check_solo_status, scripts\zm\replaced\zm_alcatraz_utility::check_solo_status);
-	replaceFunc(maps\mp\zm_alcatraz_utility::drop_all_barriers, scripts\zm\replaced\zm_alcatraz_utility::drop_all_barriers);
-	replaceFunc(maps\mp\zm_alcatraz_sq::dryer_zombies_thread, scripts\zm\replaced\zm_alcatraz_sq::dryer_zombies_thread);
 	replaceFunc(maps\mp\zm_alcatraz_sq::track_quest_status_thread, scripts\zm\replaced\zm_alcatraz_sq::track_quest_status_thread);
 	replaceFunc(maps\mp\zm_alcatraz_sq::plane_boarding_thread, scripts\zm\replaced\zm_alcatraz_sq::plane_boarding_thread);
 	replaceFunc(maps\mp\zm_alcatraz_sq::plane_flight_thread, scripts\zm\replaced\zm_alcatraz_sq::plane_flight_thread);
@@ -70,17 +69,7 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_craftables::onbeginuseuts, scripts\zm\replaced\_zm_craftables::onbeginuseuts);
 	replaceFunc(maps\mp\zombies\_zm_riotshield_prison::doriotshielddeploy, scripts\zm\replaced\_zm_riotshield_prison::doriotshielddeploy);
 	replaceFunc(maps\mp\zombies\_zm_riotshield_prison::trackriotshield, scripts\zm\replaced\_zm_riotshield_prison::trackriotshield);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield_prison::player_damage_shield, scripts\zm\replaced\_zm_weap_riotshield_prison::player_damage_shield);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield_prison::riotshield_fling_zombie, scripts\zm\replaced\_zm_weap_riotshield_prison::riotshield_fling_zombie);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield_prison::riotshield_knockdown_zombie, scripts\zm\replaced\_zm_weap_riotshield_prison::riotshield_knockdown_zombie);
-	replaceFunc(maps\mp\zombies\_zm_weap_blundersplat::init, scripts\zm\replaced\_zm_weap_blundersplat::init);
-	replaceFunc(maps\mp\zombies\_zm_weap_blundersplat::wait_for_blundersplat_fired, scripts\zm\replaced\_zm_weap_blundersplat::wait_for_blundersplat_fired);
-	replaceFunc(maps\mp\zombies\_zm_weap_blundersplat::wait_for_blundersplat_upgraded_fired, scripts\zm\replaced\_zm_weap_blundersplat::wait_for_blundersplat_upgraded_fired);
 	replaceFunc(maps\mp\zombies\_zm_weap_blundersplat::_titus_target_animate_and_die, scripts\zm\replaced\_zm_weap_blundersplat::_titus_target_animate_and_die);
-	replaceFunc(maps\mp\zombies\_zm_weap_tomahawk::calculate_tomahawk_damage, scripts\zm\replaced\_zm_weap_tomahawk::calculate_tomahawk_damage);
-	replaceFunc(maps\mp\zombies\_zm_weap_tomahawk::get_grenade_charge_power, scripts\zm\replaced\_zm_weap_tomahawk::get_grenade_charge_power);
-	replaceFunc(maps\mp\zombies\_zm_weap_tomahawk::tomahawk_attack_zombies, scripts\zm\replaced\_zm_weap_tomahawk::tomahawk_attack_zombies);
-	replaceFunc(maps\mp\zombies\_zm_weap_tomahawk::tomahawk_return_player, scripts\zm\replaced\_zm_weap_tomahawk::tomahawk_return_player);
 
 	if (!is_gametype_active("zclassic") && !is_gametype_active("zgrief"))
 	{
@@ -100,7 +89,11 @@ main()
 		level thread turn_on_electric_cherry();
 	}
 
-	door_changes();
+	// starting doors cost 1000 and open together in classic mode (vanilla)
+	if (!is_gametype_active("zclassic"))
+	{
+		door_changes();
+	}
 }
 
 init()
@@ -121,14 +114,59 @@ init()
 	player_initial_spawn_override();
 	player_respawn_override();
 	spawn_kill_brushes();
-	docks_gates_remain_open();
 
 	level thread maps\mp\_sticky_grenade::init();
 
 	level thread updatecraftables();
-	level thread teleporters();
 	level thread admin_powerhouse_puzzle_door_disconnect_paths_think();
+	level thread powerup_moving_platforms_setup();
 	level thread grief_brutus_spawn_after_time();
+	level thread remove_unused_perk_shockboxes();
+}
+
+// Remove the perk shock boxes for perks that do not exist in the current mode:
+// classic mode: PhD and Mule Kick were removed (their boxes were left over)
+// other modes: the Cafeteria Stamin-Up box only exists in classic mode
+remove_unused_perk_shockboxes()
+{
+	flag_wait("start_zombie_round_logic");
+	wait_network_frame();
+
+	a_shockboxes = getentarray("afterlife_interact", "targetname");
+
+	foreach (m_shockbox in a_shockboxes)
+	{
+		if (!isdefined(m_shockbox.script_string))
+		{
+			continue;
+		}
+
+		b_remove = 0;
+
+		if (is_gametype_active("zclassic"))
+		{
+			b_remove = m_shockbox.script_string == "divetonuke_on" || m_shockbox.script_string == "additionalprimaryweapon_on";
+		}
+		else
+		{
+			b_remove = m_shockbox.script_string == "marathon_on";
+		}
+
+		if (!b_remove)
+		{
+			continue;
+		}
+
+		if (isdefined(m_shockbox.unitrigger_stub))
+		{
+			maps\mp\zombies\_zm_unitrigger::unregister_unitrigger(m_shockbox.unitrigger_stub);
+			m_shockbox.unitrigger_stub = undefined;
+		}
+
+		m_shockbox notify("afterlife_interact_complete");
+		m_shockbox stoploopsound();
+		m_shockbox delete();
+	}
 }
 
 door_changes()
@@ -161,13 +199,37 @@ turn_on_electric_cherry()
 
 zombie_init_done()
 {
-	self.meleedamage = 50;
 	self.allowpain = 0;
 	self setphysparams(15, 0, 48);
 }
 
 check_for_special_weapon_limit_exist(weapon)
 {
+	// vanilla Ray Gun / Ray Gun Mark 2 box rule (cannot have both, Mark 2 has a 33 percent chance)
+	if (isdefined(level.raygun2_included) && level.raygun2_included)
+	{
+		if (weapon == "ray_gun_zm")
+		{
+			if (self maps\mp\zombies\_zm_weapons::has_weapon_or_upgrade("raygun_mark2_zm") || maps\mp\zombies\_zm_afterlife::is_weapon_available_in_afterlife_corpse("raygun_mark2_zm", self))
+			{
+				return 0;
+			}
+		}
+
+		if (weapon == "raygun_mark2_zm")
+		{
+			if (self maps\mp\zombies\_zm_weapons::has_weapon_or_upgrade("ray_gun_zm") || maps\mp\zombies\_zm_afterlife::is_weapon_available_in_afterlife_corpse("ray_gun_zm", self))
+			{
+				return 0;
+			}
+
+			if (randomint(100) >= 33)
+			{
+				return 0;
+			}
+		}
+	}
+
 	if (weapon != "blundergat_zm" && weapon != "minigun_alcatraz_zm")
 	{
 		return 1;
@@ -312,6 +374,12 @@ docks_gates_remain_open()
 
 updatecraftables()
 {
+	// in story mode the shield, drone and Acidgat kit are free and cannot be repaired (vanilla)
+	if (is_classic())
+	{
+		return;
+	}
+
 	flag_wait("start_zombie_round_logic");
 
 	wait 1;
@@ -837,4 +905,20 @@ grief_brutus_spawn_after_time()
 			wait 1;
 		}
 	}
+}
+
+// powerups stay attached to the gondola
+powerup_moving_platforms_setup()
+{
+	flag_wait("initial_blackscreen_passed");
+
+	if (!isdefined(level.e_gondola))
+	{
+		return;
+	}
+
+	level.powerup_moving_platforms = [];
+	level.powerup_moving_platforms[level.powerup_moving_platforms.size] = level.e_gondola;
+
+	level thread scripts\zm\_zm_reimagined::attach_powerups_to_moving_platforms();
 }

@@ -191,7 +191,9 @@ escape_pod()
 			escape_pod escape_pod_unlinknodes("escape_pod_door_r_node");
 		}
 
-		escape_pod moveto(escape_pod.home_origin, 3, 0.1, 0.1);
+		// returns up in 6 s (was 3 s)
+		// smooth ride like the other elevators (25% of the time accelerating, 25% braking)
+		escape_pod moveto(escape_pod.home_origin, 6, 6 * 0.25, 6 * 0.25);
 
 		escape_pod waittill("movedone");
 

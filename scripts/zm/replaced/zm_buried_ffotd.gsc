@@ -19,11 +19,6 @@ main_end()
 	level thread maze_blocker_fix();
 	level thread door_clip_fix();
 	level thread player_respawn_fix();
-
-	if (!is_gametype_active("zclassic"))
-	{
-		maps\mp\zombies\_zm_weap_time_bomb::init_time_bomb();
-	}
 }
 
 jail_traversal_fix()
@@ -44,12 +39,12 @@ jail_traversal_fix()
 			{
 				if (node.animscript == "zm_jump_down_48" && node.type == "Begin")
 				{
-					self setphysparams(25, 0, 60);
+					self setphysparams(25, 0, 72);
 					wait 1;
 
 					if (is_true(self.has_legs))
 					{
-						self setphysparams(15, 0, 60);
+						self setphysparams(15, 0, 72);
 					}
 					else
 					{

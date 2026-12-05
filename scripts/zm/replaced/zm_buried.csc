@@ -50,7 +50,12 @@ start_zombie_stuff()
 	registerclientfield("allplayers", "buried_sq_richtofen_player_eyes_stuhlinger", 12000, 1, "int", ::buried_sq_richtofen_player_eyes_stuhlinger, 0);
 	registerclientfield("allplayers", "phd_flopper_effects", 12000, 1, "int", ::buried_phd_flopper_effects, 0);
 
-	clientscripts\mp\zombies\_zm_weap_time_bomb::init_time_bomb();
+	// the server only has the Time Bomb in classic mode (vanilla), so the client only registers
+	// it in classic too (fixes EXE_CLIENT_FIELD_MISMATCH in other modes)
+	if (is_gametype_active("zclassic"))
+	{
+		clientscripts\mp\zombies\_zm_weap_time_bomb::init_time_bomb();
+	}
 
 	clientscripts\mp\zombies\_zm_weap_cymbal_monkey::init();
 	clientscripts\mp\zombies\_zm_weap_tazer_knuckles::init();

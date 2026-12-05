@@ -80,6 +80,7 @@ machine_selector()
 		while (new_machine == level.random_perk_start_machine);
 
 		level.random_perk_start_machine = new_machine;
+		wait 10; // delay before appearing at the new location (vanilla)
 		new_machine thread machine_think();
 	}
 }
@@ -139,10 +140,8 @@ machine_think()
 
 		self.machine_user = player;
 
-		if (!is_true(level.zombie_vars["zombie_powerup_fire_sale_on"]))
-		{
-			self.num_time_used++;
-		}
+		// uses during Fire Sale count again (vanilla)
+		self.num_time_used++;
 
 		player maps\mp\zombies\_zm_stats::increment_client_stat("use_perk_random");
 		player maps\mp\zombies\_zm_stats::increment_player_stat("use_perk_random");
@@ -325,7 +324,7 @@ monitor_when_player_acquires_perk()
 time_out_check()
 {
 	self endon("grab_check");
-	wait 6.0;
+	wait 10.0; // 10 s to take the bottle (vanilla; Reimagined used 6)
 	self notify("time_out_check");
 	flag_set("machine_can_reset");
 }
@@ -361,20 +360,32 @@ start_perk_bottle_cycling()
 {
 	self endon("done_cycling");
 
+	// Wunderfizz shows all bottles cycling again (vanilla), like the box
+	array_key = getarraykeys(level.perk_bottle_weapon_array);
+
 	while (true)
 	{
-		perk = self get_weighted_random_perk(self.machine_user);
-		model = get_perk_weapon_model(perk);
-		self.bottle_spawn_location setmodel(model);
+		for (i = 0; i < array_key.size; i++)
+		{
+			if (isdefined(level.perk_bottle_weapon_array[array_key[i]].weapon))
+			{
+				model = getweaponmodel(level.perk_bottle_weapon_array[array_key[i]].weapon);
+			}
+			else
+			{
+				model = getweaponmodel(level.perk_bottle_weapon_array[array_key[i]].perk_bottle);
+			}
 
-		wait 0.2;
+			self.bottle_spawn_location setmodel(model);
+			wait 0.2;
+		}
 	}
 }
 
 perk_bottle_motion()
 {
 	putouttime = 3;
-	putbacktime = 6;
+	putbacktime = 10; // vanilla (Reimagined used 6)
 	v_float = anglestoforward(self.angles - (0, 90, 0)) * 10;
 
 	// delete and respawn the bottle model so that it shows at correct origin right away
@@ -501,6 +512,7 @@ can_buy_perk()
 	return true;
 }
 
+// vanilla hint strings (including inactive machines and the perk limit)
 wunderfizzstub_update_prompt(player)
 {
 	self setcursorhint("HINT_NOICON");
@@ -512,14 +524,14 @@ wunderfizzstub_update_prompt(player)
 
 	self.hint_parm1 = undefined;
 
-	if (self.stub.trigger_target.is_current_ball_location)
+	if (isdefined(self.stub.trigger_target.is_locked) && self.stub.trigger_target.is_locked)
 	{
-		if (isdefined(self.stub.trigger_target.is_locked) && self.stub.trigger_target.is_locked)
-		{
-			self.hint_string = &"ZM_TOMB_RPU";
-			return false;
-		}
-		else if (isdefined(self.stub.trigger_target.machine_user))
+		self.hint_string = &"ZM_TOMB_RPU";
+		return false;
+	}
+	else if (self.stub.trigger_target.is_current_ball_location)
+	{
+		if (isdefined(self.stub.trigger_target.machine_user))
 		{
 			if (isdefined(self.stub.trigger_target.grab_perk_hint) && self.stub.trigger_target.grab_perk_hint)
 			{
@@ -527,7 +539,8 @@ wunderfizzstub_update_prompt(player)
 
 				if (player.num_perks >= n_purchase_limit)
 				{
-					self.hint_string = &"ZM_TOMB_ALL_PERKS";
+					self.hint_string = &"ZM_TOMB_RPT";
+					self.hint_parm1 = n_purchase_limit;
 					return false;
 				}
 				else
@@ -547,7 +560,8 @@ wunderfizzstub_update_prompt(player)
 
 			if (player.num_perks >= n_purchase_limit)
 			{
-				self.hint_string = &"ZM_TOMB_ALL_PERKS";
+				self.hint_string = &"ZM_TOMB_RPT";
+				self.hint_parm1 = n_purchase_limit;
 				return false;
 			}
 			else
@@ -560,7 +574,7 @@ wunderfizzstub_update_prompt(player)
 	}
 	else
 	{
-		self.hint_string = &"";
+		self.hint_string = &"ZM_TOMB_RPE";
 		return false;
 	}
 }

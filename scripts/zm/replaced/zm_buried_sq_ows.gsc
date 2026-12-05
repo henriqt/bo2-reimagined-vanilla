@@ -14,6 +14,10 @@ ows_targets_start()
 
 	level.targets_hit = 0;
 
+	// with 4 players it's vanilla (missing any target fails the step);
+	// fewer players can't cover the 4 spots, so the Reimagined rule applies (20 hits per player)
+	level.sq_ows_original = get_players().size >= 4;
+
 	while (n_cur_second < 40)
 	{
 		a_spawn_spots = ows_targets_get_cur_spots(n_cur_second);
@@ -29,7 +33,7 @@ ows_targets_start()
 
 	players = get_players();
 
-	if (level.targets_hit < (20 * players.size))
+	if (!is_true(level.sq_ows_original) && level.targets_hit < (20 * players.size))
 	{
 		flag_set("sq_ows_target_missed");
 	}
@@ -103,4 +107,9 @@ ows_target_delete_timer()
 	self endon("death");
 	wait 4;
 	self notify("ows_target_timeout");
+
+	if (is_true(level.sq_ows_original))
+	{
+		flag_set("sq_ows_target_missed");
+	}
 }

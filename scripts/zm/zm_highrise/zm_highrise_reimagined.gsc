@@ -4,7 +4,6 @@
 
 main()
 {
-	replaceFunc(maps\mp\zm_highrise_sq::navcomputer_waitfor_navcard, scripts\zm\reimagined\_zm_sq::navcomputer_waitfor_navcard);
 	replaceFunc(maps\mp\zm_highrise::zclassic_preinit, scripts\zm\replaced\zm_highrise::zclassic_preinit);
 	replaceFunc(maps\mp\zm_highrise::custom_vending_precaching, scripts\zm\replaced\zm_highrise::custom_vending_precaching);
 	replaceFunc(maps\mp\zm_highrise::init_level_specific_audio, scripts\zm\replaced\zm_highrise::init_level_specific_audio);
@@ -12,6 +11,7 @@ main()
 	replaceFunc(maps\mp\zm_highrise::highrise_respawn_override, scripts\zm\replaced\zm_highrise::highrise_respawn_override);
 	replaceFunc(maps\mp\zm_highrise::zm_highrise_zone_monitor_callback, scripts\zm\replaced\zm_highrise::zm_highrise_zone_monitor_callback);
 	replaceFunc(maps\mp\zm_highrise::is_magic_box_in_inverted_building, scripts\zm\replaced\zm_highrise::is_magic_box_in_inverted_building);
+	replaceFunc(maps\mp\zm_highrise_sq::navcomputer_waitfor_navcard, scripts\zm\replaced\zm_highrise_sq::navcomputer_waitfor_navcard);
 	replaceFunc(maps\mp\zm_highrise_sq::init, scripts\zm\replaced\zm_highrise_sq::init);
 	replaceFunc(maps\mp\zm_highrise_sq::start_highrise_sidequest, scripts\zm\replaced\zm_highrise_sq::start_highrise_sidequest);
 	replaceFunc(maps\mp\zm_highrise_sq::sidequest_logic, scripts\zm\replaced\zm_highrise_sq::sidequest_logic);
@@ -39,15 +39,13 @@ main()
 	replaceFunc(maps\mp\zm_highrise_elevators::elevator_depart_early, scripts\zm\replaced\zm_highrise_elevators::elevator_depart_early);
 	replaceFunc(maps\mp\zm_highrise_elevators::faller_location_logic, scripts\zm\replaced\zm_highrise_elevators::faller_location_logic);
 	replaceFunc(maps\mp\zm_highrise_elevators::watch_for_elevator_during_faller_spawn, scripts\zm\replaced\zm_highrise_elevators::watch_for_elevator_during_faller_spawn);
+	// no zombie gibs on the spawn escape pod floor (they floated when it moved)
+	replaceFunc(maps\mp\zm_highrise_elevators::shouldsuppressgibs, ::shouldsuppressgibs);
 	replaceFunc(maps\mp\zm_highrise_distance_tracking::escaped_zombies_cleanup_init, scripts\zm\replaced\zm_highrise_distance_tracking::escaped_zombies_cleanup_init);
 	replaceFunc(maps\mp\zm_highrise_distance_tracking::zombies_off_building, scripts\zm\replaced\zm_highrise_distance_tracking::zombies_off_building);
 	replaceFunc(maps\mp\zm_highrise_distance_tracking::delete_zombie_noone_looking, scripts\zm\replaced\zm_highrise_distance_tracking::delete_zombie_noone_looking);
-	replaceFunc(maps\mp\zombies\_zm_ai_leaper::leaper_round_tracker, scripts\zm\replaced\_zm_ai_leaper::leaper_round_tracker);
-	replaceFunc(maps\mp\zombies\_zm_ai_leaper::leaper_round_accuracy_tracking, scripts\zm\replaced\_zm_ai_leaper::leaper_round_accuracy_tracking);
 	replaceFunc(maps\mp\zombies\_zm_ai_leaper::leaper_death, scripts\zm\replaced\_zm_ai_leaper::leaper_death);
 	replaceFunc(maps\mp\zombies\_zm_equip_springpad::springpadthink, scripts\zm\replaced\_zm_equip_springpad::springpadthink);
-	replaceFunc(maps\mp\zombies\_zm_weap_slipgun::slipgun_zombie_1st_hit_response, scripts\zm\replaced\_zm_weap_slipgun::slipgun_zombie_1st_hit_response);
-	replaceFunc(maps\mp\zombies\_zm_weap_slipgun::slipgun_zombie_death_response, scripts\zm\replaced\_zm_weap_slipgun::slipgun_zombie_death_response);
 	replaceFunc(maps\mp\zombies\_zm_banking::onplayerconnect_bank_deposit_box, scripts\zm\replaced\_zm_banking::onplayerconnect_bank_deposit_box);
 	replaceFunc(maps\mp\zombies\_zm_banking::bank_deposit_box, scripts\zm\replaced\_zm_banking::bank_deposit_box);
 	replaceFunc(maps\mp\zombies\_zm_banking::bank_deposit_unitrigger, scripts\zm\replaced\_zm_banking::bank_deposit_unitrigger);
@@ -55,16 +53,15 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_weapon_locker::triggerweaponslockerisvalidweaponpromptupdate, scripts\zm\replaced\_zm_weapon_locker::triggerweaponslockerisvalidweaponpromptupdate);
 	replaceFunc(maps\mp\zombies\_zm_weapon_locker::wl_set_stored_weapondata, scripts\zm\replaced\_zm_weapon_locker::wl_set_stored_weapondata);
 
-	level._effect["screecher_vortex"] = loadfx("maps/zombie/fx_zmb_screecher_vortex");
-
 	register_clientfields();
 	door_changes();
+
+	precachemodel("P6_zm_hr_key"); // elevator key
 }
 
 init()
 {
 	level.zombie_init_done = ::zombie_init_done;
-	level.special_weapon_magicbox_check = ::highrise_special_weapon_magicbox_check;
 	level.zm_traversal_override = ::zm_traversal_override;
 
 	if (!is_gametype_active("zclassic"))
@@ -76,9 +73,10 @@ init()
 	move_marathon_origins();
 	move_elevator_starting_floors();
 
+	level thread elevator_keys_init();
 	level thread elevator_call();
 	level thread escape_pod_call();
-	level thread teleporters();
+	level thread powerup_moving_platforms_setup();
 	level thread slide_push_watcher();
 	level thread disable_pap_elevator();
 }
@@ -140,7 +138,6 @@ door_changes()
 
 zombie_init_done()
 {
-	self.meleedamage = 50;
 	self.allowpain = 0;
 	self.zombie_path_bad = 0;
 	self thread maps\mp\zm_highrise_distance_tracking::escaped_zombies_cleanup_init();
@@ -337,7 +334,7 @@ elevator_call_think()
 			return;
 		}
 
-		self sethintstring(&"ZM_HIGHRISE_BUILD_KEYS", self.cost);
+		self sethintstring(&"ZM_HIGHRISE_BUILD_KEYS");
 		self trigger_on();
 
 		self waittill("trigger", who);
@@ -349,14 +346,17 @@ elevator_call_think()
 				continue;
 			}
 
-			if (who.score < self.cost)
+			// each player needs their own key
+			if (!who player_has_elevator_key())
 			{
 				play_sound_at_pos("no_purchase", self.origin);
-				who maps\mp\zombies\_zm_audio::create_and_play_dialog("general", "door_deny");
+				// key specific message
+				who iprintln(&"ZM_HIGHRISE_KEY_REQUIRED");
 				continue;
 			}
 
-			who maps\mp\zombies\_zm_score::minus_to_player_score(self.cost);
+			// like vanilla: no point cost and the key is consumed (it returns to a key spot)
+			who notify("elevator_key_used");
 		}
 
 		play_sound_at_pos("purchase", self.origin);
@@ -526,41 +526,439 @@ escape_pod_call()
 	trig.cost = 750;
 	trig usetriggerrequirelookat();
 
-	trig thread escape_pod_call_think();
+	// the escape pod can no longer be called with a key: it only returns by itself (escape_pod_auto_return)
+	trig trigger_off();
+	level thread escape_pod_auto_return(trig);
+	level thread escape_pod_return_safety();
 }
 
-escape_pod_call_think()
+// Players standing on the escape pod roof when it returns up got lifted out of the map.
+// While it returns, crush them like the other elevators do.
+escape_pod_return_safety()
 {
+	escape_pod = getent("elevator_bldg1a_body", "targetname");
+
+	if (!isdefined(escape_pod))
+	{
+		return;
+	}
+
+	// like the other elevators on the map: anyone lifted by the pod (on its roof) gets crushed
+	while (1)
+	{
+		level waittill("escape_pod_moving_back_to_start_position");
+		escape_pod thread escape_pod_crush_players();
+		escape_pod thread escape_pod_arrival_ding();
+	}
+}
+
+// escape pod center (half height inside) at the top and bottom of the shaft
+// pod origin = its center; floor is 52 above the origin (measured from the map path nodes)
+escape_pod_sound_spots()
+{
+	spots = [];
+
+	if (isdefined(self.home_origin))
+	{
+		spots[spots.size] = self.home_origin + (0, 0, 52 + 56);
+	}
+
+	bottom = undefined;
+
+	if (isdefined(self.target))
+	{
+		bottom = getstruct(self.target, "targetname");
+	}
+
+	if (isdefined(bottom))
+	{
+		spots[spots.size] = bottom.origin + (0, 0, 52 + 56);
+	}
+
+	return spots;
+}
+
+// when the pod arrives at the top: "ding ding" at its center at the top and bottom of the shaft
+escape_pod_arrival_ding()
+{
+	self notify("escape_pod_arrival_ding");
+	self endon("escape_pod_arrival_ding");
+
+	self waittill("movedone");
+
+	spots = self escape_pod_sound_spots();
+
+	for (i = 0; i < 2; i++)
+	{
+		foreach (spot in spots)
+		{
+			playsoundatposition("zmb_elevator_ding", spot);
+		}
+
+		wait 0.4;
+	}
+}
+
+// Like the other elevators on the map ("instant_death" triggers at the top of the shafts): anyone lifted by the
+// pod or by the door attached to it (which passes the top door ledge) gets crushed as soon as they rise above
+// the top floor, before entering the ceiling. Players inside the pod are not affected; pod movement is unchanged.
+// Players jumping into the empty shaft are already killed by the vanilla instant_death_escape_pod_shaft trigger.
+escape_pod_crush_players()
+{
+	self notify("escape_pod_crush_players");
+	self endon("escape_pod_crush_players");
+
+	if (!isdefined(self.home_origin))
+	{
+		return;
+	}
+
+	door_clip = getent("elevator_bldg1a_body_door_clip", "targetname");
+	home = self.home_origin;
+	top_floor = home[2] + 52;
+	arrived_time = undefined;
+
+	while (1)
+	{
+		if (!isdefined(arrived_time) && distancesquared(self.origin, home) < 16)
+		{
+			arrived_time = gettime();
+		}
+
+		// keep going for 1 s after arriving (players already being lifted)
+		if (isdefined(arrived_time) && gettime() - arrived_time > 1000)
+		{
+			return;
+		}
+
+		// inside the pod the player is ~52 above its origin (up to ~95 when jumping)
+		inside_limit = self.origin[2] + 52 + 64;
+
+		foreach (player in get_players())
+		{
+			if (player.sessionstate != "playing" || is_true(player.insta_killed))
+			{
+				continue;
+			}
+
+			pos = player.origin;
+			crushed = 0;
+
+			ground = player getgroundent();
+
+			// standing on the pod roof or on the door attached to it
+			if (isdefined(ground))
+			{
+				if (ground == self && pos[2] > inside_limit)
+				{
+					crushed = 1;
+				}
+				else if (isdefined(door_clip) && ground == door_clip)
+				{
+					crushed = 1;
+				}
+			}
+
+			// lifted above the top floor inside the shaft opening (including the door ledge, +x side)
+			if (!crushed && pos[2] > top_floor + 48 && pos[2] > inside_limit)
+			{
+				if (pos[0] > home[0] - 80 && pos[0] < home[0] + 120 && pos[1] > home[1] - 72 && pos[1] < home[1] + 72)
+				{
+					crushed = 1;
+				}
+			}
+
+			if (crushed)
+			{
+				player thread maps\mp\zm_highrise_classic::insta_kill_player(1, 1);
+			}
+		}
+
+		wait 0.05;
+	}
+}
+
+// After power is on, an escape pod that fell returns up by itself after 1 minute at the bottom
+// (normal rise animation, like when a key is used).
+escape_pod_auto_return(trig)
+{
+	escape_pod = getent("elevator_bldg1a_body", "targetname");
+
+	if (!isdefined(escape_pod))
+	{
+		return;
+	}
+
+	flag_wait("power_on");
+
 	while (1)
 	{
 		flag_wait("escape_pod_needs_reset");
 
-		self sethintstring(&"ZM_HIGHRISE_BUILD_KEYS", self.cost);
+		// only while it is at the bottom (state 5 = fell); at the top it waits for players to get in
+		if (!isdefined(escape_pod.escape_pod_state) || escape_pod.escape_pod_state != 5)
+		{
+			wait 1;
+			continue;
+		}
 
-		self waittill("trigger", who);
+		time = 0;
 
-		if (!is_player_valid(who))
+		while (time < 60 && flag("escape_pod_needs_reset"))
+		{
+			wait 1;
+			time++;
+		}
+
+		if (!flag("escape_pod_needs_reset"))
 		{
 			continue;
 		}
 
-		if (who.score < self.cost)
+		if (isdefined(trig))
 		{
-			play_sound_at_pos("no_purchase", self.origin);
-			who maps\mp\zombies\_zm_audio::create_and_play_dialog("general", "door_deny");
-			continue;
+			trig sethintstring(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
 		}
-
-		who maps\mp\zombies\_zm_score::minus_to_player_score(self.cost);
-		play_sound_at_pos("purchase", self.origin);
-
-		self playsound("zmb_buildable_complete");
-
-		self sethintstring(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
 
 		level notify("reset_escape_pod");
 
+		// alarm only at the end: during the last seconds before it starts rising
+		level thread escape_pod_rise_alarm();
+
 		flag_waitopen("escape_pod_needs_reset");
+	}
+}
+
+// Once called, the pod shakes for 6 s at the bottom and only then rises (vanilla).
+// The alarm bell rings during the last 3 s before rising and stops when it starts moving.
+// It plays at the pod center at the top and bottom of the shaft, doubled to be louder.
+escape_pod_rise_alarm()
+{
+	level endon("escape_pod_moving_back_to_start_position");
+	level endon("end_game");
+
+	wait 3;
+
+	spots = array((1142.59, 1279.55, 3392.13 + 48), (1117.43, 1281.93, 1456.13 + 48)); // fallback
+	escape_pod = getent("elevator_bldg1a_body", "targetname");
+
+	if (isdefined(escape_pod))
+	{
+		center_spots = escape_pod escape_pod_sound_spots();
+
+		if (center_spots.size == 2)
+		{
+			spots = center_spots;
+		}
+	}
+	alarms = [];
+
+	foreach (spot in spots)
+	{
+		for (i = 0; i < 2; i++)
+		{
+			alarm = spawn("script_origin", spot);
+			alarm playloopsound("amb_alarm_bell", 0.1);
+			alarms[alarms.size] = alarm;
+		}
+	}
+
+	level thread escape_pod_rise_alarm_cleanup(alarms);
+
+	wait 5; // safety: stop anyway if the rise takes too long
+	level notify("escape_pod_rise_alarm_stop");
+}
+
+escape_pod_rise_alarm_cleanup(alarms)
+{
+	level waittill_any("escape_pod_moving_back_to_start_position", "escape_pod_rise_alarm_stop", "end_game");
+
+	foreach (alarm in alarms)
+	{
+		alarm stoploopsound(0.2);
+	}
+
+	wait 0.3;
+
+	foreach (alarm in alarms)
+	{
+		alarm delete();
+	}
+}
+
+// Individual keys: 4 keys spawn at the vanilla key spots.
+// Each player picks up their own; using it on an elevator consumes it (no point cost) and it respawns where it was picked up.
+// If the player dies or leaves, their key also returns to that spot.
+elevator_keys_init()
+{
+	if (!is_classic())
+	{
+		return;
+	}
+
+	flag_wait("initial_blackscreen_passed");
+
+	spots = getstructarray("keys_zm_P6_zm_hr_key", "targetname");
+
+	if (spots.size == 0)
+	{
+		spots = getstructarray("keys_zm_p6_zm_hr_key", "targetname");
+	}
+
+	if (spots.size == 0)
+	{
+		// no spawn points found: do not break the map
+		level.elevator_keys_disabled = 1;
+		return;
+	}
+
+	spots = array_randomize(spots);
+
+	// 4 keys on the map (like vanilla); the remaining spots stay free for keys to respawn
+	level.elevator_key_free_spots = [];
+
+	for (i = 0; i < spots.size; i++)
+	{
+		if (i < 4)
+		{
+			spots[i] thread elevator_key_spawn();
+		}
+		else
+		{
+			level.elevator_key_free_spots[level.elevator_key_free_spots.size] = spots[i];
+		}
+	}
+}
+
+player_has_elevator_key()
+{
+	if (!is_classic() || is_true(level.elevator_keys_disabled))
+	{
+		return 1;
+	}
+
+	return is_true(self.has_elevator_key);
+}
+
+elevator_key_spawn()
+{
+	angles = (0, 0, 0);
+
+	if (isdefined(self.angles))
+	{
+		angles = self.angles;
+	}
+
+	model = spawn("script_model", self.origin);
+	model.angles = angles;
+	model setmodel("P6_zm_hr_key");
+
+	if (isdefined(level._effect["elevator_glint"]))
+	{
+		playfxontag(level._effect["elevator_glint"], model, "tag_origin");
+	}
+
+	trig = spawn("trigger_radius_use", self.origin + (0, 0, 16), 0, 64, 64);
+	trig setcursorhint("HINT_NOICON");
+	trig sethintstring(&"ZOMBIE_BUILD_PIECE_GRAB");
+	trig triggerignoreteam();
+
+	// players who already have a key do not see the pickup prompt of the other keys
+	if (!isdefined(level.elevator_key_trigs))
+	{
+		level.elevator_key_trigs = [];
+	}
+
+	level.elevator_key_trigs[level.elevator_key_trigs.size] = trig;
+
+	foreach (player in get_players())
+	{
+		if (is_true(player.has_elevator_key))
+		{
+			trig setinvisibletoplayer(player);
+		}
+	}
+
+	while (1)
+	{
+		trig waittill("trigger", who);
+
+		if (is_player_valid(who) && !is_true(who.has_elevator_key))
+		{
+			break;
+		}
+	}
+
+	who playsound("zmb_buildable_piece_add");
+	who.has_elevator_key = 1;
+	who elevator_key_hud(1);
+
+	arrayremovevalue(level.elevator_key_trigs, trig);
+	trig delete();
+	model delete();
+
+	// the key stays held by the player (bottom right, like vanilla) until used
+	who thread elevator_key_card_think();
+
+	who waittill_any("elevator_key_used", "bled_out", "disconnect", "spawned_spectator");
+
+	if (isdefined(who))
+	{
+		who.has_elevator_key = undefined;
+		who elevator_key_hud(0);
+	}
+
+	// used or lost: respawns at the same spot it was picked up from
+	// (it can be used multiple times, but the player has to go back for it)
+	self thread elevator_key_spawn();
+}
+
+// key icon in the bottom right part slot (state 9 = Die Rise key)
+elevator_key_card_think()
+{
+	self endon("disconnect");
+	self notify("elevator_key_card_think");
+	self endon("elevator_key_card_think");
+
+	while (is_true(self.has_elevator_key))
+	{
+		if (!isdefined(self maps\mp\zombies\_zm_buildables::player_get_buildable_piece(0)))
+		{
+			self maps\mp\zombies\_zm_buildables::set_buildable_clientfield(0, 9);
+		}
+
+		wait 0.5;
+	}
+
+	if (!isdefined(self maps\mp\zombies\_zm_buildables::player_get_buildable_piece(0)))
+	{
+		self maps\mp\zombies\_zm_buildables::clear_buildable_clientfield(0);
+	}
+}
+
+// hide the other keys' pickup prompt from players who already have one
+elevator_key_hud(has_key)
+{
+	if (!isdefined(level.elevator_key_trigs))
+	{
+		return;
+	}
+
+	foreach (trig in level.elevator_key_trigs)
+	{
+		if (!isdefined(trig))
+		{
+			continue;
+		}
+
+		if (has_key)
+		{
+			trig setinvisibletoplayer(self);
+		}
+		else
+		{
+			trig setvisibletoplayer(self);
+		}
 	}
 }
 
@@ -659,4 +1057,89 @@ disable_pap_elevator()
 	pap_elevator.body perkelevatordoor(0);
 	machine_trigger unlink();
 	machine_trigger.origin = machine_trigger.origin + vectorscale((0, 0, -1), 10000.0);
+}
+
+// Like vanilla (no gibs inside the moving elevators), plus the spawn escape pod wherever it is.
+// Checks more often to catch zombies that just entered it.
+shouldsuppressgibs()
+{
+	elevator_volumes = [];
+	elevator_volumes[elevator_volumes.size] = getent("elevator_1b", "targetname");
+	elevator_volumes[elevator_volumes.size] = getent("elevator_1c", "targetname");
+	elevator_volumes[elevator_volumes.size] = getent("elevator_1d", "targetname");
+	elevator_volumes[elevator_volumes.size] = getent("elevator_3a", "targetname");
+	elevator_volumes[elevator_volumes.size] = getent("elevator_3b", "targetname");
+	elevator_volumes[elevator_volumes.size] = getent("elevator_3c", "targetname");
+	elevator_volumes[elevator_volumes.size] = getent("elevator_3d", "targetname");
+
+	escape_pod = getent("elevator_bldg1a_body", "targetname");
+
+	while (true)
+	{
+		zombies = get_round_enemy_array();
+
+		if (isdefined(zombies))
+		{
+			foreach (zombie in zombies)
+			{
+				shouldnotgib = 0;
+
+				foreach (zone in elevator_volumes)
+				{
+					if (is_true(shouldnotgib) || !isdefined(zone))
+					{
+						continue;
+					}
+
+					if (zombie istouching(zone))
+					{
+						shouldnotgib = 1;
+					}
+				}
+
+				// pod: origin at the center, floor 52 above the origin, ~140 x 110 (with margin)
+				if (!shouldnotgib && isdefined(escape_pod))
+				{
+					rel = zombie.origin - escape_pod.origin;
+
+					if (abs(rel[0]) < 96 && abs(rel[1]) < 80 && rel[2] > 52 - 40 && rel[2] < 52 + 96)
+					{
+						shouldnotgib = 1;
+					}
+				}
+
+				zombie.dont_throw_gib = shouldnotgib;
+			}
+		}
+
+		wait 0.25;
+	}
+}
+
+// powerups stay attached to the elevators and the spawn escape pod
+powerup_moving_platforms_setup()
+{
+	flag_wait("initial_blackscreen_passed");
+
+	level.powerup_moving_platforms = [];
+
+	if (isdefined(level.elevators))
+	{
+		foreach (elevator in level.elevators)
+		{
+			if (isdefined(elevator.body))
+			{
+				level.powerup_moving_platforms[level.powerup_moving_platforms.size] = elevator.body;
+			}
+		}
+	}
+
+	escape_pod = getent("elevator_bldg1a_body", "targetname");
+
+	if (isdefined(escape_pod))
+	{
+		level.powerup_moving_platforms[level.powerup_moving_platforms.size] = escape_pod;
+	}
+
+	level thread scripts\zm\_zm_reimagined::attach_powerups_to_moving_platforms();
 }

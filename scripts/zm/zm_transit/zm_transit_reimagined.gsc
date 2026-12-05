@@ -4,6 +4,9 @@
 
 main()
 {
+	// used to give the shield back with the same damage (Tombstone and multiplayer mode respawns)
+	level.zm_shield_set_health_func = maps\mp\zombies\_zm_weap_riotshield::player_set_shield_health;
+
 	replaceFunc(character\c_transit_player_farmgirl::precache, character\c_highrise_player_farmgirl::precache);
 	replaceFunc(character\c_transit_player_oldman::precache, character\c_highrise_player_oldman::precache);
 	replaceFunc(character\c_transit_player_engineer::precache, character\c_highrise_player_engineer::precache);
@@ -12,7 +15,7 @@ main()
 	replaceFunc(character\c_transit_player_oldman::main, character\c_highrise_player_oldman::main);
 	replaceFunc(character\c_transit_player_engineer::main, character\c_highrise_player_engineer::main);
 	replaceFunc(character\c_transit_player_reporter::main, character\c_highrise_player_reporter::main);
-	replaceFunc(maps\mp\zm_transit_sq::navcomputer_waitfor_navcard, scripts\zm\reimagined\_zm_sq::navcomputer_waitfor_navcard);
+	replaceFunc(maps\mp\zm_transit_sq::navcomputer_waitfor_navcard, scripts\zm\replaced\zm_transit_sq::navcomputer_waitfor_navcard);
 	replaceFunc(maps\mp\zm_transit_sq::maxis_sidequest, scripts\zm\replaced\zm_transit_sq::maxis_sidequest);
 	replaceFunc(maps\mp\zm_transit_sq::maxis_sidequest_complete, scripts\zm\replaced\zm_transit_sq::maxis_sidequest_complete);
 	replaceFunc(maps\mp\zm_transit_sq::richtofen_sidequest, scripts\zm\replaced\zm_transit_sq::richtofen_sidequest);
@@ -35,9 +38,11 @@ main()
 	replaceFunc(maps\mp\zm_transit_classic::spawn_inert_zombies, scripts\zm\replaced\zm_transit_classic::spawn_inert_zombies);
 	replaceFunc(maps\mp\zm_transit_utility::solo_tombstone_removal, scripts\zm\replaced\zm_transit_utility::solo_tombstone_removal);
 	replaceFunc(maps\mp\zm_transit_ai_screecher::init, scripts\zm\replaced\zm_transit_ai_screecher::init);
-	replaceFunc(maps\mp\zm_transit_ai_screecher::player_wait_land, scripts\zm\replaced\zm_transit_ai_screecher::player_wait_land);
 	replaceFunc(maps\mp\zm_transit_automaton::automatonsetup, scripts\zm\replaced\zm_transit_automaton::automatonsetup);
 	replaceFunc(maps\mp\zm_transit_buildables::onuseplantobject_turbine, scripts\zm\replaced\zm_transit_buildables::onuseplantobject_turbine);
+	replaceFunc(maps\mp\zm_transit_buildables::jetgunbuildable, scripts\zm\replaced\zm_transit_buildables::jetgunbuildable);
+	replaceFunc(maps\mp\zm_transit::include_equipment_for_level, scripts\zm\replaced\zm_transit::include_equipment_for_level);
+	replaceFunc(maps\mp\zm_transit::offhand_weapon_overrride, scripts\zm\replaced\zm_transit::offhand_weapon_overrride);
 	replaceFunc(maps\mp\zm_transit_bus::bussetup, scripts\zm\replaced\zm_transit_bus::bussetup);
 	replaceFunc(maps\mp\zm_transit_bus::busfxanims_end, scripts\zm\replaced\zm_transit_bus::busfxanims_end);
 	replaceFunc(maps\mp\zm_transit_bus::busscheduleadd, scripts\zm\replaced\zm_transit_bus::busscheduleadd);
@@ -57,9 +62,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_ai_screecher::screecher_should_runaway, scripts\zm\replaced\_zm_ai_screecher::screecher_should_runaway);
 	replaceFunc(maps\mp\zombies\_zm_riotshield::doriotshielddeploy, scripts\zm\replaced\_zm_riotshield::doriotshielddeploy);
 	replaceFunc(maps\mp\zombies\_zm_riotshield::trackriotshield, scripts\zm\replaced\_zm_riotshield::trackriotshield);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield::player_damage_shield, scripts\zm\replaced\_zm_weap_riotshield::player_damage_shield);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield::riotshield_fling_zombie, scripts\zm\replaced\_zm_weap_riotshield::riotshield_fling_zombie);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield::riotshield_knockdown_zombie, scripts\zm\replaced\_zm_weap_riotshield::riotshield_knockdown_zombie);
 	replaceFunc(maps\mp\zombies\_zm_weap_jetgun::init, scripts\zm\replaced\_zm_weap_jetgun::init);
 	replaceFunc(maps\mp\zombies\_zm_weap_jetgun::watch_overheat, scripts\zm\replaced\_zm_weap_jetgun::watch_overheat);
 	replaceFunc(maps\mp\zombies\_zm_weap_jetgun::jetgun_firing, scripts\zm\replaced\_zm_weap_jetgun::jetgun_firing);
@@ -70,8 +72,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_weap_jetgun::jetgun_grind_zombie, scripts\zm\replaced\_zm_weap_jetgun::jetgun_grind_zombie);
 	replaceFunc(maps\mp\zombies\_zm_weap_jetgun::handle_overheated_jetgun, scripts\zm\replaced\_zm_weap_jetgun::handle_overheated_jetgun);
 	replaceFunc(maps\mp\zombies\_zm_weap_jetgun::jetgun_network_choke, scripts\zm\replaced\_zm_weap_jetgun::jetgun_network_choke);
-	replaceFunc(maps\mp\zombies\_zm_weap_emp_bomb::init, scripts\zm\replaced\_zm_weap_emp_bomb::init);
-	replaceFunc(maps\mp\zombies\_zm_weap_emp_bomb::emp_detonate, scripts\zm\replaced\_zm_weap_emp_bomb::emp_detonate);
 	replaceFunc(maps\mp\zombies\_zm_equip_electrictrap::startelectrictrapdeploy, scripts\zm\replaced\_zm_equip_electrictrap::startelectrictrapdeploy);
 	replaceFunc(maps\mp\zombies\_zm_equip_electrictrap::cleanupoldtrap, scripts\zm\replaced\_zm_equip_electrictrap::cleanupoldtrap);
 	replaceFunc(maps\mp\zombies\_zm_equip_electrictrap::zap_zombie, scripts\zm\replaced\_zm_equip_electrictrap::zap_zombie);
@@ -94,7 +94,6 @@ init()
 	level.unbuild_overheated_jetgun = 0;
 	level.take_overheated_jetgun = 1;
 	level.zombie_init_done = ::zombie_init_done;
-	level.special_weapon_magicbox_check = ::transit_special_weapon_magicbox_check;
 	level.object_touching_lava_func = maps\mp\zm_transit_lava::object_touching_lava;
 	level._chugabud_reject_node_override_func = ::transit_chugabud_reject_node_func;
 
@@ -106,8 +105,8 @@ init()
 	cornfield_add_collision();
 	path_exploit_fixes();
 
-	level thread power_local_electric_doors_globally();
-	level thread power_station_exposure_change();
+	// Turbine doors need the Turbine again; with the power on they stay open forever
+	level thread local_doors_stay_open_with_power();
 	level thread attach_powerups_to_bus();
 	level thread bus_hatch_open();
 }
@@ -119,7 +118,6 @@ include_powerups()
 
 zombie_init_done()
 {
-	self.meleedamage = 50;
 	self.allowpain = 0;
 	self setphysparams(15, 0, 48);
 }
@@ -174,6 +172,25 @@ electric_door_changes()
 				}
 			}
 		}
+	}
+}
+
+// A door opened by the Turbine while the power is on no longer closes.
+// Without power, the door closes when the Turbine stops, like vanilla.
+local_doors_stay_open_with_power()
+{
+	if (!is_classic())
+	{
+		return;
+	}
+
+	for (;;)
+	{
+		flag_wait("power_on");
+		level.local_doors_stay_open = 1;
+
+		flag_waitopen("power_on");
+		level.local_doors_stay_open = 0;
 	}
 }
 

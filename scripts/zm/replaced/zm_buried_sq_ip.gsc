@@ -8,7 +8,27 @@
 
 stage_logic()
 {
-	if (flag("sq_is_max_tower_built"))
+	// bells (Maxis): with 4 players it's vanilla (panel order, timed);
+	// fewer players can't cover the 3 bell groups, so the Reimagined rule applies (any order)
+	if (flag("sq_is_max_tower_built") && get_players().size >= 4)
+	{
+		a_button_structs = getstructarray("sq_bp_button", "targetname");
+		array_thread(a_button_structs, maps\mp\zm_buried_sq_ip::sq_bp_spawn_trigger);
+		m_lightboard = getent("sq_bp_board", "targetname");
+		m_lightboard setclientfield("buried_sq_bp_set_lightboard", 1);
+
+		while (!flag("sq_ip_puzzle_complete"))
+		{
+			maps\mp\zm_buried_sq_ip::sq_bp_start_puzzle_lights();
+			sq_bp_delete_green_lights();
+			wait_network_frame();
+			wait_network_frame();
+			wait_network_frame();
+			wait_network_frame();
+			wait_network_frame();
+		}
+	}
+	else if (flag("sq_is_max_tower_built"))
 	{
 		a_button_structs = getstructarray("sq_bp_button", "targetname");
 		array_thread(a_button_structs, ::sq_bp_spawn_trigger);
@@ -31,7 +51,8 @@ stage_logic()
 		sq_ml_spawn_levers();
 		a_levers = getentarray("sq_ml_lever", "targetname");
 		array_thread(a_levers, ::sq_ml_spawn_trigger);
-		level thread sq_ml_puzzle_logic();
+		// maze levers (Richtofen) always in the right position, like vanilla (doable solo)
+		level thread maps\mp\zm_buried_sq_ip::sq_ml_puzzle_logic();
 		flag_wait("sq_ip_puzzle_complete");
 	}
 

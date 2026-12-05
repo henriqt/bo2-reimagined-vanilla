@@ -10,56 +10,52 @@ main()
 	replaceFunc(character\c_transit_player_farmgirl::main, character\c_highrise_player_farmgirl::main);
 	replaceFunc(character\c_transit_player_oldman::main, character\c_highrise_player_oldman::main);
 	replaceFunc(character\c_transit_player_engineer::main, character\c_highrise_player_engineer::main);
-	replaceFunc(maps\mp\zm_buried_sq::navcomputer_waitfor_navcard, scripts\zm\reimagined\_zm_sq::navcomputer_waitfor_navcard);
 	replaceFunc(maps\mp\zm_buried::init_level_specific_wall_buy_fx, scripts\zm\replaced\zm_buried::init_level_specific_wall_buy_fx);
 	replaceFunc(maps\mp\zm_buried::buried_zone_init, scripts\zm\replaced\zm_buried::buried_zone_init);
 	replaceFunc(maps\mp\zm_buried::give_team_characters, scripts\zm\replaced\zm_buried::give_team_characters);
 	replaceFunc(maps\mp\zm_buried_grief_street::precache, scripts\zm\replaced\zm_buried_grief_street::precache);
 	replaceFunc(maps\mp\zm_buried_grief_street::main, scripts\zm\replaced\zm_buried_grief_street::main);
 	replaceFunc(maps\mp\zm_buried_buildables::prepare_chalk_weapon_list, scripts\zm\replaced\zm_buried_buildables::prepare_chalk_weapon_list);
-	replaceFunc(maps\mp\zm_buried_buildables::init_buildables, scripts\zm\replaced\zm_buried_buildables::init_buildables);
+	// vanilla buildable prompts in classic mode (Reimagined changes them to "craft/took")
+	if (!is_classic())
+	{
+		replaceFunc(maps\mp\zm_buried_buildables::init_buildables, scripts\zm\replaced\zm_buried_buildables::init_buildables);
+	}
+
 	replaceFunc(maps\mp\zm_buried_buildables::subwooferbuildable, scripts\zm\replaced\zm_buried_buildables::subwooferbuildable);
 	replaceFunc(maps\mp\zm_buried_buildables::springpadbuildable, scripts\zm\replaced\zm_buried_buildables::springpadbuildable);
 	replaceFunc(maps\mp\zm_buried_buildables::headchopperbuildable, scripts\zm\replaced\zm_buried_buildables::headchopperbuildable);
-	replaceFunc(maps\mp\zm_buried_buildables::watch_cell_open_close, scripts\zm\replaced\zm_buried_buildables::watch_cell_open_close);
 	replaceFunc(maps\mp\zm_buried_classic::insta_kill_player, scripts\zm\replaced\zm_buried_classic::insta_kill_player);
 	replaceFunc(maps\mp\zm_buried_gamemodes::init, scripts\zm\replaced\zm_buried_gamemodes::init);
 	replaceFunc(maps\mp\zm_buried_gamemodes::buildbuildable, scripts\zm\replaced\zm_buried_gamemodes::buildbuildable);
 	replaceFunc(maps\mp\zm_buried_gamemodes::builddynamicwallbuy, scripts\zm\replaced\zm_buried_gamemodes::builddynamicwallbuy);
-	replaceFunc(maps\mp\zm_buried_power::electric_switch, scripts\zm\replaced\zm_buried_power::electric_switch);
+	// in classic mode the power is turned on with the lever again (vanilla)
+	if (!is_classic())
+	{
+		replaceFunc(maps\mp\zm_buried_power::electric_switch, scripts\zm\replaced\zm_buried_power::electric_switch);
+	}
 	replaceFunc(maps\mp\zm_buried_ffotd::main_end, scripts\zm\replaced\zm_buried_ffotd::main_end);
 	replaceFunc(maps\mp\zm_buried_ffotd::jail_traversal_fix, scripts\zm\replaced\zm_buried_ffotd::jail_traversal_fix);
-	replaceFunc(maps\mp\zm_buried_ffotd::time_bomb_takeaway, scripts\zm\replaced\zm_buried_ffotd::time_bomb_takeaway);
 	replaceFunc(maps\mp\zm_buried_ffotd::spawned_life_triggers, scripts\zm\replaced\zm_buried_ffotd::spawned_life_triggers);
+	// Reimagined fix kept: no fall damage when leaving the fountain portal
 	replaceFunc(maps\mp\zm_buried_fountain::transport_player_to_start_zone, scripts\zm\replaced\zm_buried_fountain::transport_player_to_start_zone);
+	replaceFunc(maps\mp\zm_buried_sq::navcomputer_waitfor_navcard, scripts\zm\replaced\zm_buried_sq::navcomputer_waitfor_navcard);
 	replaceFunc(maps\mp\zm_buried_sq::sq_metagame, scripts\zm\replaced\zm_buried_sq::sq_metagame);
 	replaceFunc(maps\mp\zm_buried_sq::make_richtofen_zombie, scripts\zm\replaced\zm_buried_sq::make_richtofen_zombie);
 	replaceFunc(maps\mp\zm_buried_sq::sq_give_player_rewards, scripts\zm\replaced\zm_buried_sq::sq_give_player_rewards);
 	replaceFunc(maps\mp\zm_buried_sq::mule_kick_allows_4_weapons, scripts\zm\replaced\zm_buried_sq::mule_kick_allows_4_weapons);
-	replaceFunc(maps\mp\zm_buried_sq_bt::stage_vo_watch_gallows, scripts\zm\replaced\zm_buried_sq_bt::stage_vo_watch_gallows);
-	replaceFunc(maps\mp\zm_buried_sq_bt::stage_vo_watch_guillotine, scripts\zm\replaced\zm_buried_sq_bt::stage_vo_watch_guillotine);
-	replaceFunc(maps\mp\zm_buried_sq_ts::ts_sign_damage_watch, scripts\zm\replaced\zm_buried_sq_ts::ts_sign_damage_watch);
-	replaceFunc(maps\mp\zm_buried_sq_tpo::stage_logic, scripts\zm\replaced\zm_buried_sq_tpo::stage_logic);
 	replaceFunc(maps\mp\zm_buried_sq_tpo::promote_to_corpse_model, scripts\zm\replaced\zm_buried_sq_tpo::promote_to_corpse_model);
 	replaceFunc(maps\mp\zm_buried_sq_tpo::get_randomized_corpse_list, scripts\zm\replaced\zm_buried_sq_tpo::get_randomized_corpse_list);
 	replaceFunc(maps\mp\zm_buried_sq_ip::stage_logic, scripts\zm\replaced\zm_buried_sq_ip::stage_logic);
 	replaceFunc(maps\mp\zm_buried_sq_ows::ows_targets_start, scripts\zm\replaced\zm_buried_sq_ows::ows_targets_start);
 	replaceFunc(maps\mp\zm_buried_distance_tracking::escaped_zombies_cleanup_init, scripts\zm\replaced\zm_buried_distance_tracking::escaped_zombies_cleanup_init);
 	replaceFunc(maps\mp\zm_buried_distance_tracking::delete_zombie_noone_looking, scripts\zm\replaced\zm_buried_distance_tracking::delete_zombie_noone_looking);
-	replaceFunc(maps\mp\zombies\_zm_ai_ghost::prespawn, scripts\zm\replaced\_zm_ai_ghost::prespawn);
-	replaceFunc(maps\mp\zombies\_zm_ai_ghost::ghost_zone_spawning_think, scripts\zm\replaced\_zm_ai_ghost::ghost_zone_spawning_think);
-	replaceFunc(maps\mp\zombies\_zm_ai_ghost::drain_player, scripts\zm\replaced\_zm_ai_ghost::drain_player);
-	replaceFunc(maps\mp\zombies\_zm_ai_ghost::player_moving_speed_scale_think, scripts\zm\replaced\_zm_ai_ghost::player_moving_speed_scale_think);
-	replaceFunc(maps\mp\zombies\_zm_ai_ghost::should_last_ghost_drop_powerup, scripts\zm\replaced\_zm_ai_ghost::should_last_ghost_drop_powerup);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::start_jail_run, scripts\zm\replaced\_zm_ai_sloth::start_jail_run);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::start_jail_wait, scripts\zm\replaced\_zm_ai_sloth::start_jail_wait);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::update_jail_idle, scripts\zm\replaced\_zm_ai_sloth::update_jail_idle);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::update_jail_wait, scripts\zm\replaced\_zm_ai_sloth::update_jail_wait);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::update_eat, scripts\zm\replaced\_zm_ai_sloth::update_eat);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::sloth_check_ragdolls, scripts\zm\replaced\_zm_ai_sloth::sloth_check_ragdolls);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::sloth_ragdoll_zombie, scripts\zm\replaced\_zm_ai_sloth::sloth_ragdoll_zombie);
-	replaceFunc(maps\mp\zombies\_zm_ai_sloth::wait_start_candy_booze, scripts\zm\replaced\_zm_ai_sloth::wait_start_candy_booze);
-	replaceFunc(maps\mp\zombies\_zm_buildables_pooled::add_buildable_to_pool, scripts\zm\replaced\_zm_buildables_pooled::add_buildable_to_pool);
+	// in classic mode the Buried workbenches use the vanilla system
+	if (!is_classic())
+	{
+		replaceFunc(maps\mp\zombies\_zm_buildables_pooled::add_buildable_to_pool, scripts\zm\replaced\_zm_buildables_pooled::add_buildable_to_pool);
+	}
+
 	replaceFunc(maps\mp\zombies\_zm_buildables_pooled::randomize_pooled_buildables, scripts\zm\replaced\_zm_buildables_pooled::randomize_pooled_buildables);
 	replaceFunc(maps\mp\zombies\_zm_equip_subwoofer::hit_player, scripts\zm\replaced\_zm_equip_subwoofer::hit_player);
 	replaceFunc(maps\mp\zombies\_zm_equip_subwoofer::startsubwooferdecay, scripts\zm\replaced\_zm_equip_subwoofer::startsubwooferdecay);
@@ -78,7 +74,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_weap_slowgun::slowgun_zombie_death_response, scripts\zm\replaced\_zm_weap_slowgun::slowgun_zombie_death_response);
 	replaceFunc(maps\mp\zombies\_zm_weap_slowgun::player_slow_for_time, scripts\zm\replaced\_zm_weap_slowgun::player_slow_for_time);
 	replaceFunc(maps\mp\zombies\_zm_weap_slowgun::watch_reset_anim_rate, scripts\zm\replaced\_zm_weap_slowgun::watch_reset_anim_rate);
-	replaceFunc(maps\mp\zombies\_zm_weap_time_bomb::init_time_bomb, scripts\zm\replaced\_zm_weap_time_bomb::init_time_bomb);
 	replaceFunc(maps\mp\zombies\_zm_banking::onplayerconnect_bank_deposit_box, scripts\zm\replaced\_zm_banking::onplayerconnect_bank_deposit_box);
 	replaceFunc(maps\mp\zombies\_zm_banking::bank_deposit_box, scripts\zm\replaced\_zm_banking::bank_deposit_box);
 	replaceFunc(maps\mp\zombies\_zm_banking::bank_deposit_unitrigger, scripts\zm\replaced\_zm_banking::bank_deposit_unitrigger);
@@ -99,35 +94,57 @@ init()
 	maps\mp\zm_buried::buried_add_player_dialogue("player", "perk", "specialty_scavenger", "perk_tombstone", undefined, 100);
 
 	player_initial_spawn_override();
-	sloth_barricades_buyable();
 	add_mansion_backyard_collision();
 	add_jug_collision();
 	move_divetonuke_collision();
 	move_tombstone_collision();
 
-	level thread build_870mcs_wallbuy();
-	level thread remove_chalk_draw_points();
-	level thread enable_fountain_transport();
+	// drawing a weapon on the wall gives points again in classic mode (vanilla)
+	if (!is_classic())
+	{
+		level thread remove_chalk_draw_points();
+	}
+	// the chalk drawing disappears from the wall when the chalk is picked up
+	level thread chalk_pieces_fix();
 	level thread disable_ghost_free_perk_on_damage();
-	level thread sloth_trap();
 }
 
 zombie_init_done()
 {
-	self.meleedamage = 50;
 	self.allowpain = 0;
 	self.zombie_path_bad = 0;
 	self thread maps\mp\zm_buried_distance_tracking::escaped_zombies_cleanup_init();
-	self setphysparams(15, 0, 48);
 }
 
 buried_special_weapon_magicbox_check(weapon)
 {
-	if (weapon == "time_bomb_zm")
+	// vanilla Ray Gun / Ray Gun Mark 2 box rule
+	if (weapon == "ray_gun_zm")
 	{
-		if (self hasweapon("time_bomb_detonator_zm"))
+		if (self maps\mp\zombies\_zm_weapons::has_weapon_or_upgrade("raygun_mark2_zm"))
 		{
 			return 0;
+		}
+	}
+
+	if (weapon == "raygun_mark2_zm")
+	{
+		if (self maps\mp\zombies\_zm_weapons::has_weapon_or_upgrade("ray_gun_zm"))
+		{
+			return 0;
+		}
+	}
+
+	if (weapon == "time_bomb_zm")
+	{
+		players = get_players();
+
+		for (i = 0; i < players.size; i++)
+		{
+			if (is_player_valid(players[i], undefined, 1) && players[i] is_player_tactical_grenade(weapon))
+			{
+				return 0;
+			}
 		}
 	}
 
@@ -360,6 +377,60 @@ build_870mcs_wallbuy()
 	maps\mp\zm_buried_gamemodes::builddynamicwallbuy("stablesroof", "870mcs_zm");
 }
 
+// Fix: the weapon drawing at the chalk spot is an effect attached to the chalk model.
+// Picking up the chalk deleted the model, but the drawing stayed on the wall.
+// Now the model is moved far away (the effect goes with it) before being deleted.
+// Outside classic mode the 870 chalk is not available (Borough already has the 870 on the wall).
+chalk_pieces_fix()
+{
+	flag_wait("initial_blackscreen_passed");
+
+	wait 1;
+
+	if (!isdefined(level.chalk_pieces))
+	{
+		return;
+	}
+
+	foreach (piece in level.chalk_pieces)
+	{
+		if (!isdefined(piece))
+		{
+			continue;
+		}
+
+		piece.onunspawn = ::chalk_piece_onunspawn;
+
+		if (!is_classic() && isdefined(piece.script_noteworthy) && piece.script_noteworthy == "870mcs_zm")
+		{
+			piece maps\mp\zombies\_zm_buildables::piece_unspawn();
+		}
+	}
+}
+
+chalk_piece_onunspawn()
+{
+	if (!isdefined(self.model))
+	{
+		return;
+	}
+
+	model = self.model;
+	self.model = undefined;
+	model.origin -= (0, 0, 10000);
+	model thread chalk_piece_model_delete();
+}
+
+chalk_piece_model_delete()
+{
+	wait 0.5;
+
+	if (isdefined(self))
+	{
+		self delete();
+	}
+}
+
 remove_chalk_draw_points()
 {
 	flag_wait("initial_blackscreen_passed");
@@ -571,7 +642,7 @@ sloth_trap()
 
 	while (1)
 	{
-		trig sethintstring(&"ZM_BURIED_CANDY_GV", trig.cost);
+		trig sethintstring(&"ZM_BURIED_CANDY_GV_COST", trig.cost);
 
 		trig waittill("trigger", who);
 

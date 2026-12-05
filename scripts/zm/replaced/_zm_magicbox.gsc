@@ -20,6 +20,40 @@ treasure_chest_init(start_chest_name)
 	level.chest_moves = 0;
 	level.chest_level = 0;
 
+	// Die Rise classic: no Sweatshop box (it stays on the Sweatshop Survival/Grief map)
+	// and a new box against the maze wall behind the Sliquifier table
+	if (level.script == "zm_highrise")
+	{
+		classic_chests = [];
+
+		foreach (chest in level.chests)
+		{
+			if (!isdefined(chest))
+			{
+				continue;
+			}
+
+			if (is_classic() && isdefined(chest.script_noteworthy) && chest.script_noteworthy == "blue_level4_chest")
+			{
+				continue;
+			}
+
+			if (isdefined(chest.script_noteworthy) && chest.script_noteworthy == "blue_level5_chest")
+			{
+				if (!is_classic())
+				{
+					continue;
+				}
+
+				chest place_chest_against_wall();
+			}
+
+			classic_chests[classic_chests.size] = chest;
+		}
+
+		level.chests = classic_chests;
+	}
+
 	if (level.chests.size == 0)
 	{
 		return;
@@ -72,6 +106,40 @@ treasure_chest_init(start_chest_name)
 
 	init_starting_chest_location(start_chest_name);
 	array_thread(level.chests, ::treasure_chest_think);
+}
+
+// The struct stores the player position/angle looking at the wall; the box is
+// placed against that wall (front facing the player)
+place_chest_against_wall()
+{
+	zbarrier = getent(self.script_noteworthy + "_zbarrier", "script_noteworthy");
+
+	if (!isdefined(zbarrier) || !isdefined(self.angles))
+	{
+		return;
+	}
+
+	yaw = self.angles[1];
+	forward = anglestoforward((0, yaw, 0));
+	start = self.origin + (0, 0, 8);
+	// trace with the player size: stops ~15 units before the wall
+	hit = playerphysicstrace(start, start + vectorscale(forward, 256));
+	dist = distance2d(start, hit) + 15;
+
+	if (dist >= 255)
+	{
+		dist = 40;
+	}
+
+	// the box is ~40 deep: center ~22 from the wall
+	center = self.origin + vectorscale(forward, max(dist - 22, 0));
+	center = (center[0], center[1], self.origin[2]);
+	angles = (0, yaw + 90, 0);
+
+	self.origin = center;
+	self.angles = angles;
+	zbarrier.origin = center;
+	zbarrier.angles = angles;
 }
 
 init_starting_chest_location(start_chest_name)
@@ -498,7 +566,8 @@ treasure_chest_weapon_spawn(chest, player, respin)
 
 	for (i = 0; i < number_cycles; i++)
 	{
-		rand = treasure_chest_chooseweightedrandomweapon(player, rand, 0);
+		// the weapons cycling in the box are any box weapons (vanilla), not only the ones the player can get
+		rand = get_random_box_display_weapon(rand);
 		modelname = getweaponmodel(rand);
 
 		if (isdefined(self.weapon_model))
@@ -772,6 +841,27 @@ treasure_chest_weapon_spawn(chest, player, respin)
 	self notify("box_spin_done");
 }
 
+// random box weapon only for the animation (can repeat and can be one the player cannot get)
+get_random_box_display_weapon(prev_weapon)
+{
+	keys = array_randomize(getarraykeys(level.zombie_weapons));
+
+	for (i = 0; i < keys.size; i++)
+	{
+		if (isdefined(prev_weapon) && prev_weapon == keys[i])
+		{
+			continue;
+		}
+
+		if (is_true(level.zombie_weapons[keys[i]].is_in_box))
+		{
+			return keys[i];
+		}
+	}
+
+	return keys[0];
+}
+
 treasure_chest_chooseweightedrandomweapon(player, prev_weapon, add_to_acquired = 1)
 {
 	keys = array_randomize(getarraykeys(level.zombie_weapons));
@@ -783,46 +873,13 @@ treasure_chest_chooseweightedrandomweapon(player, prev_weapon, add_to_acquired =
 
 	pap_triggers = getentarray("specialty_weapupgrade", "script_noteworthy");
 
-	if (!isDefined(player.random_weapons_acquired))
-	{
-		player.random_weapons_acquired = [];
-	}
-
+	// vanilla pick: any weapon the player can receive (no "get every weapon before repeating" rule)
 	for (i = 0; i < keys.size; i++)
 	{
 		if (treasure_chest_canplayerreceiveweapon(player, keys[i], pap_triggers))
 		{
-			if (!isInArray(player.random_weapons_acquired, keys[i]))
-			{
-				if (isDefined(prev_weapon) && prev_weapon == keys[i])
-				{
-					continue;
-				}
-
-				if (add_to_acquired)
-				{
-					player.random_weapons_acquired[player.random_weapons_acquired.size] = keys[i];
-				}
-
-				return keys[i];
-			}
+			return keys[i];
 		}
-	}
-
-	if (isDefined(prev_weapon))
-	{
-		if (add_to_acquired)
-		{
-			player.random_weapons_acquired[player.random_weapons_acquired.size] = prev_weapon;
-		}
-
-		return prev_weapon;
-	}
-
-	if (player.random_weapons_acquired.size > 0)
-	{
-		player.random_weapons_acquired = [];
-		return treasure_chest_chooseweightedrandomweapon(player);
 	}
 
 	return keys[0];
@@ -848,10 +905,24 @@ treasure_chest_move(player_vox)
 
 	wait 0.1;
 
+	// the box takes time to appear at its new location again (vanilla)
+	post_selection_wait_duration = 7;
+
 	if (level.zombie_vars["zombie_powerup_fire_sale_on"] == 1 && self [[level._zombiemode_check_firesale_loc_valid_func]]())
 	{
+		current_sale_time = level.zombie_vars["zombie_powerup_fire_sale_time"];
 		wait_network_frame();
 		self thread fire_sale_fix();
+		level.zombie_vars["zombie_powerup_fire_sale_time"] = current_sale_time;
+
+		while (level.zombie_vars["zombie_powerup_fire_sale_time"] > 0)
+		{
+			wait 0.1;
+		}
+	}
+	else
+	{
+		post_selection_wait_duration += 5;
 	}
 
 	level.verify_chest = 0;
@@ -877,6 +948,7 @@ treasure_chest_move(player_vox)
 	}
 	else
 	{
+		wait(post_selection_wait_duration);
 		playfx(level._effect["poltergeist"], level.chests[level.chest_index].zbarrier.origin);
 		level.chests[level.chest_index] maps\mp\zombies\_zm_magicbox::show_chest();
 	}
@@ -898,6 +970,18 @@ fire_sale_fix()
 		self thread show_chest();
 		self.zombie_cost = 10;
 		self.unitrigger_stub unitrigger_set_hint_string(self, "default_treasure_chest", self.zombie_cost);
+
+		// vanilla: since the box waits for Fire Sale to end before moving, the old box has to disappear here
+		wait_network_frame();
+		level waittill("fire_sale_off");
+
+		while (isdefined(self._box_open) && self._box_open)
+		{
+			wait 0.1;
+		}
+
+		self maps\mp\zombies\_zm_magicbox::hide_chest(1);
+		self.zombie_cost = self.old_cost;
 	}
 }
 

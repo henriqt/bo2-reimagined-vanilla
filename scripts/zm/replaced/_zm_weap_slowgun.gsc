@@ -177,8 +177,11 @@ zombie_paralyzed(player, upgraded)
 			self.paralyzer_damage = 0;
 		}
 
-		// if ( self.paralyzer_damage > 47073 )
-		//	damage *= 47073 / self.paralyzer_damage;
+		// Paralyzer damage cap is back (vanilla, stops killing at high rounds)
+		if (self.paralyzer_damage > 47073)
+		{
+			damage *= 47073 / self.paralyzer_damage;
+		}
 
 		self.paralyzer_damage += damage;
 
@@ -409,7 +412,8 @@ player_slow_for_time(time)
 	}
 
 	self setclientfieldtoplayer("slowgun_fx", 1);
-	self set_anim_rate(self.slowgun_flying_rate);
+	// vanilla flight time for a hit player
+	self set_anim_rate(0.05);
 
 	wait(time);
 

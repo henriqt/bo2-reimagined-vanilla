@@ -266,14 +266,16 @@ onspawnplayer(predictedspawn)
 					}
 				}
 			}
-		}
 
-		if (!isDefined(spawnpoints) || spawnpoints.size == 0)
-		{
-			spawnpoints = getstructarray("initial_spawn_points", "targetname");
-		}
+			// these two parts were outside this block and replaced the spawn near the team (respawn)
+			// with the initial spawns; now vanilla: only when no spawn near the team was found
+			if (!isDefined(spawnpoints) || spawnpoints.size == 0)
+			{
+				spawnpoints = getstructarray("initial_spawn_points", "targetname");
+			}
 
-		spawnpoint = maps\mp\zombies\_zm::getfreespawnpoint(spawnpoints, self);
+			spawnpoint = maps\mp\zombies\_zm::getfreespawnpoint(spawnpoints, self);
+		}
 
 		if (predictedspawn)
 		{
@@ -283,6 +285,10 @@ onspawnplayer(predictedspawn)
 		else
 		{
 			self spawn(spawnpoint.origin, spawnpoint.angles, "zsurvival");
+
+			// no floating after spawning: some spawn points are above the ground and the player
+			// stayed in the air until moving
+			self spawn_drop_to_ground();
 		}
 	}
 
@@ -622,5 +628,18 @@ hide_gump_loading_for_hotjoiners()
 		self resetfov();
 		self.health = 100;
 		self.sessionstate = "intermission";
+	}
+}
+
+// drop the player to the ground right below the spawn point (up to 128 units), if there is ground
+spawn_drop_to_ground()
+{
+	start = self.origin + (0, 0, 1);
+	end = self.origin - (0, 0, 128);
+	ground = playerphysicstrace(start, end);
+
+	if (ground[2] < self.origin[2] - 0.5 && ground[2] > end[2] + 0.5)
+	{
+		self setorigin(ground);
 	}
 }

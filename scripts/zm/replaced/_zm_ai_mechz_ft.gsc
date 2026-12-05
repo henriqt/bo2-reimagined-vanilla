@@ -69,6 +69,7 @@ player_flame_damage()
 	self endon("death");
 	self endon("disconnect");
 	n_player_dmg = 30;
+	n_jugga_dmg = 45; // Jugger-Nog damage (vanilla)
 	n_burn_time = 1.5;
 
 	if (self.sessionstate != "playing")
@@ -86,7 +87,14 @@ player_flame_damage()
 
 		if (!is_true(self.is_zombie))
 		{
-			radiusdamage(self.origin, 10, n_player_dmg, n_player_dmg, undefined, "MOD_BURNED");
+			if (!self hasperk("specialty_armorvest"))
+			{
+				self dodamage(n_player_dmg, self.origin);
+			}
+			else
+			{
+				self dodamage(n_jugga_dmg, self.origin);
+			}
 		}
 
 		wait 0.5;
@@ -124,9 +132,8 @@ explode_on_death()
 		playfx(level._effect["spawn_cloud"], self gettagorigin(tag));
 	}
 
-	level.use_adjusted_grenade_damage = true;
-	self radiusdamage(self.origin, 128, 15, 15, undefined, "MOD_EXPLOSIVE");
-	level.use_adjusted_grenade_damage = undefined;
+	// burning zombie explosion 30-15 (vanilla)
+	self radiusdamage(self.origin, 128, 30, 15, undefined, "MOD_EXPLOSIVE");
 
 	self ghost();
 

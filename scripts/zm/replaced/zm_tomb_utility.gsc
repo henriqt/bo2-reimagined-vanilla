@@ -300,7 +300,6 @@ update_staff_accessories(n_element_index)
 
 			if (!self hasweapon("equip_dieseldrone_zm"))
 			{
-				self setactionslot(2, "weapon", "held_" + melee_to_keep);
 			}
 
 			if (is_melee_weapon(current_weapon))

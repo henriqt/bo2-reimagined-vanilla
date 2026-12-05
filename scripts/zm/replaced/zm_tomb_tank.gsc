@@ -127,6 +127,8 @@ players_on_tank_update()
 
 					e_player thread tank_rumble_update();
 					e_player thread tank_rides_around_map_achievement_watcher();
+					// can't go prone on the tank (vanilla)
+					e_player thread maps\mp\zm_tomb_tank::tank_force_crouch_from_prone_after_on_tank();
 					e_player setclientdvars(
 					    "player_view_pitch_up", 85,
 					    "player_view_pitch_down", 85);
@@ -136,6 +138,9 @@ players_on_tank_update()
 						e_player thread tank_push_player_off_edge(trig);
 					}
 
+					// can't go prone on the tank (vanilla)
+					e_player allowcrouch(1);
+					e_player allowprone(0);
 					continue;
 				}
 
@@ -146,6 +151,8 @@ players_on_tank_update()
 					level notify("vo_tank_leave", e_player);
 					e_player notify("player_jumped_off_tank");
 					e_player setclientfieldtoplayer("player_rumble_and_shake", 0);
+					// prone allowed again after leaving the tank (vanilla)
+					e_player allowprone(1);
 					e_player setclientdvars(
 					    "player_view_pitch_up", 89.9999,
 					    "player_view_pitch_down", 89.9999);

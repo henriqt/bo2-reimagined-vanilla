@@ -41,6 +41,14 @@ standard_powered_items()
 
 		if (isDefined(door.script_noteworthy) && door.script_noteworthy == "local_electric_door")
 		{
+			// Power Station lab hatch (TranZit): the Turbine must charge it for a few seconds;
+			// once open it stays open forever and the Turbine can be taken
+			if (level.script == "zm_transit" && is_classic() && isDefined(door.target) && door.target == "lab_secret_hatch")
+			{
+				add_powered_item(::lab_hatch_power_on, ::lab_hatch_power_off, ::door_range, ::cost_door, 1, 0, door);
+				continue;
+			}
+
 			power_sources = 0;
 
 			if (!is_true(level.power_local_doors_globally))
@@ -67,4 +75,124 @@ perk_power_off(origin, radius)
 
 	maps\mp\zombies\_zm_perks::perk_pause(self.target.script_noteworthy);
 	level notify(self.target maps\mp\zombies\_zm_perks::getvendingmachinenotify() + "_off");
+}
+
+// Power Station lab hatch (TranZit)
+lab_hatch_power_on(origin, radius)
+{
+	door = self.target;
+
+	if (is_true(door.lab_hatch_unlocked))
+	{
+		return;
+	}
+
+	door notify("lab_hatch_charge_stop");
+	door thread lab_hatch_charge();
+}
+
+lab_hatch_power_off(origin, radius)
+{
+	door = self.target;
+
+	// once open, the hatch never closes again
+	if (is_true(door.lab_hatch_unlocked))
+	{
+		return;
+	}
+
+	door notify("lab_hatch_charge_stop");
+}
+
+lab_hatch_charge()
+{
+	self endon("lab_hatch_charge_stop");
+
+	// map power must be on first; only then the Turbine starts charging
+	while (1)
+	{
+		flag_wait("power_on");
+
+		snd = spawn("script_origin", self.origin);
+		self thread lab_hatch_charge_cleanup(snd);
+		snd playsound("zmb_power_rise_start");
+		snd playloopsound("zmb_power_rise_loop");
+
+		charge_time = 0;
+
+		while (charge_time < 10 && flag("power_on"))
+		{
+			wait 0.05;
+			charge_time += 0.05;
+		}
+
+		if (charge_time >= 10)
+		{
+			break;
+		}
+
+		// power went out mid-charge: stop the sound and wait for it to come back
+		self notify("lab_hatch_charge_reset");
+	}
+
+	self.lab_hatch_unlocked = 1;
+	self notify("lab_hatch_charge_done");
+
+	self thread lab_hatch_open_fx();
+
+	// open the hatch through the normal local power door path (door_think)
+	self.local_power_on = 1;
+	self notify("local_power_on");
+}
+
+// big power surge when the hatch opens
+lab_hatch_open_fx()
+{
+	origin = self.origin;
+
+	playsoundatposition("zmb_power_rise_stop", origin);
+	playsoundatposition("zmb_bolt", origin);
+	playsoundatposition("wpn_zmb_electrap_zap", origin);
+	// screen shake for nearby players (no damage)
+	earthquake(0.6, 1.5, origin, 750);
+
+	foreach (player in get_players())
+	{
+		if (!is_player_valid(player) || distancesquared(player.origin, origin) > 600 * 600)
+		{
+			continue;
+		}
+
+		player shellshock("explosion", 1.25);
+		player playrumbleonentity("damage_heavy");
+	}
+
+	foreach (fx in array("sq_common_lightning", "fx_zmb_tranzit_power_pulse", "switch_sparks"))
+	{
+		if (isDefined(level._effect[fx]))
+		{
+			playfx(level._effect[fx], origin);
+		}
+	}
+
+	wait 0.3;
+
+	if (isDefined(level._effect["switch_sparks"]))
+	{
+		playfx(level._effect["switch_sparks"], origin + (0, 0, 40));
+	}
+
+	playsoundatposition("wpn_zmb_electrap_zap", origin);
+}
+
+lab_hatch_charge_cleanup(snd)
+{
+	self waittill_any("lab_hatch_charge_stop", "lab_hatch_charge_done", "lab_hatch_charge_reset");
+
+	if (isDefined(snd))
+	{
+		snd stoploopsound(0.5);
+		wait 0.5;
+		snd delete();
+	}
 }

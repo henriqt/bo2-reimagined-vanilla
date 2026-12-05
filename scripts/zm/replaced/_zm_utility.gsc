@@ -29,7 +29,6 @@ give_start_weapon(switch_to_weapon)
 	if (!self hasweapon("held_" + level.zombie_melee_weapon_player_init))
 	{
 		self giveweapon("held_" + level.zombie_melee_weapon_player_init);
-		self setactionslot(2, "weapon", "held_" + level.zombie_melee_weapon_player_init);
 	}
 
 	self giveweapon(level.start_weapon);
@@ -85,11 +84,6 @@ shock_onpain()
 		}
 
 		if (self.health < 1)
-		{
-			continue;
-		}
-
-		if (mod == "MOD_FALLING")
 		{
 			continue;
 		}

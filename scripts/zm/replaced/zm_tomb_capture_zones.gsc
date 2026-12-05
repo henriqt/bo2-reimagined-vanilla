@@ -110,11 +110,7 @@ generator_trigger_prompt_and_visibility(e_player)
 		b_can_see_hint = 0;
 	}
 
-	if (flag("generator_under_attack"))
-	{
-		self sethintstring(&"ZM_TOMB_ZONE_RECAPTURE_IN_PROGRESS");
-	}
-	else if (flag("zone_capture_in_progress"))
+	if (flag("zone_capture_in_progress"))
 	{
 		self sethintstring(&"ZM_TOMB_ZCIP");
 	}
@@ -134,11 +130,6 @@ generator_unitrigger_think()
 	while (true)
 	{
 		self waittill("trigger", e_player);
-
-		if (flag("generator_under_attack"))
-		{
-			continue;
-		}
 
 		if (flag("zone_capture_in_progress"))
 		{
@@ -169,7 +160,11 @@ register_elements_powered_by_zone_capture_generators()
 		register_perk_machine_for_zone("generator_start_bunker", "revive", "vending_revive", ::revive_perk_fx_think);
 		register_mystery_box_for_zone("generator_start_bunker", "bunker_start_chest");
 		register_random_perk_machine_for_zone("generator_tank_trench", "trenches_right");
-		register_perk_machine_for_zone("generator_tank_trench", "deadshot", "vending_deadshot");
+		// in classic mode the Deadshot machine no longer exists (vanilla)
+		if (!is_classic())
+		{
+			register_perk_machine_for_zone("generator_tank_trench", "deadshot", "vending_deadshot");
+		}
 		register_mystery_box_for_zone("generator_tank_trench", "bunker_tank_chest");
 		register_random_perk_machine_for_zone("generator_mid_trench", "trenches_left");
 		register_perk_machine_for_zone("generator_mid_trench", "sleight", "vending_sleight");
@@ -189,7 +184,11 @@ register_elements_powered_by_zone_capture_generators()
 	if (is_classic() || getdvar("ui_zm_mapstartlocation") == "church")
 	{
 		register_random_perk_machine_for_zone("generator_church", "church");
-		register_perk_machine_for_zone("generator_church", "doubletap", "vending_doubletap");
+		// in classic mode the Double Tap machine no longer exists (vanilla)
+		if (!is_classic())
+		{
+			register_perk_machine_for_zone("generator_church", "doubletap", "vending_doubletap");
+		}
 		register_mystery_box_for_zone("generator_church", "village_church_chest");
 	}
 }
@@ -308,6 +307,12 @@ wait_for_capture_trigger()
 
 			wait 1;
 
+			// refund the activator if they were at the generator during the capture (vanilla)
+			if (isdefined(e_player) && self ent_flag("player_controlled"))
+			{
+				self maps\mp\zm_tomb_capture_zones::refund_generator_cost_if_player_captured_it(e_player);
+			}
+
 			self.purchaser = undefined;
 		}
 		else
@@ -411,7 +416,8 @@ init_capture_progress()
 {
 	if (!isdefined(level.zone_capture.rate_capture))
 	{
-		level.zone_capture.rate_capture = get_update_rate(20);
+		// 10 s capture with everyone at the generator (vanilla); Reimagined used 20 s
+		level.zone_capture.rate_capture = get_update_rate(10);
 	}
 
 	if (!isdefined(level.zone_capture.rate_capture_solo))
@@ -421,7 +427,8 @@ init_capture_progress()
 
 	if (!isdefined(level.zone_capture.rate_decay))
 	{
-		level.zone_capture.rate_decay = get_update_rate(40) * -1;
+		// 20 s decay (vanilla); Reimagined used 40 s
+		level.zone_capture.rate_decay = get_update_rate(20) * -1;
 	}
 
 	if (!isdefined(level.zone_capture.rate_recapture))
@@ -447,18 +454,35 @@ get_progress_rate(n_players_in_zone, n_players_total)
 {
 	if (flag("recapture_event_in_progress") && self ent_flag("current_recapture_target_zone"))
 	{
-		if (n_players_in_zone > 0)
+		if (self get_recapture_attacker_count() > 0)
+		{
+			n_rate = level.zone_capture.rate_recapture;
+		}
+		else if (!self ent_flag("attacked_by_recapture_zombies"))
 		{
 			n_rate = 0;
 		}
 		else
 		{
-			n_rate = level.zone_capture.rate_recapture;
+			n_rate = level.zone_capture.rate_recapture_players;
 		}
+	}
+	else if (self ent_flag("current_recapture_target_zone"))
+	{
+		n_rate = level.zone_capture.rate_recapture_players;
 	}
 	else if (n_players_in_zone > 0)
 	{
-		n_rate = level.zone_capture.rate_capture * n_players_in_zone;
+		// vanilla solo capture speed
+		if (isdefined(level.is_forever_solo_game) && level.is_forever_solo_game)
+		{
+			n_rate = level.zone_capture.rate_capture_solo;
+		}
+		else
+		{
+			// speed proportional to the players at the generator (vanilla)
+			n_rate = level.zone_capture.rate_capture * (n_players_in_zone / n_players_total);
+		}
 	}
 	else
 	{
@@ -544,12 +568,8 @@ reward_players_in_capture_zone()
 	{
 		foreach (player in get_players_in_capture_zone())
 		{
-			if (isdefined(self.purchaser) && self.purchaser == player)
-			{
-				player add_to_player_score(self.generator_cost * 2);
-			}
-
 			player notify("completed_zone_capture");
+			player maps\mp\zombies\_zm_score::player_add_points("bonus_points_powerup", 100);
 
 			if (b_challenge_exists)
 			{
@@ -680,7 +700,8 @@ recapture_zombie_death_func()
 			}
 		}
 
-		if (level.recapture_zombies_killed == get_recapture_zombies_needed() && is_true(level.b_is_first_generator_attack))
+		// Max Ammo whenever the last zombie dies with the generator under attack (vanilla)
+		if (level.recapture_zombies_killed == get_recapture_zombies_needed() && flag("generator_under_attack"))
 		{
 			self drop_max_ammo_at_death_location();
 		}
@@ -850,7 +871,8 @@ get_zone_objective_index()
 
 get_generator_capture_start_cost()
 {
-	return 500;
+	// cost of 200 per player (vanilla); Reimagined charged a flat 500
+	return 200 * get_players().size;
 }
 
 magic_box_stub_update_prompt(player)

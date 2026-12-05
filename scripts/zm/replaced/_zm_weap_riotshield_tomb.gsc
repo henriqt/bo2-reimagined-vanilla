@@ -32,6 +32,7 @@ player_damage_shield(idamage, bheld)
 			self playrumbleonentity("damage_heavy");
 			earthquake(1.0, 0.75, self.origin, 100);
 			self playsound("wpn_riotshield_zm_destroy");
+			self.shield_broken = 1; // only comes back with Max Ammo in multiplayer modes
 			self thread player_take_riotshield();
 		}
 		else
@@ -72,6 +73,7 @@ player_wait_and_take_riotshield()
 	level thread maps\mp\zombies\_zm_equipment::equipment_disappear_fx(shield_origin, level._riotshield_dissapear_fx);
 	wait 1;
 	playsoundatposition("wpn_riotshield_zm_destroy", shield_origin);
+	self.shield_broken = 1; // only comes back with Max Ammo in multiplayer modes
 	self thread player_take_riotshield();
 }
 

@@ -139,6 +139,17 @@ precache_zombie_gametype()
 	}
 }
 
+// the field stays registered (the server still sends it) but doesn't enable aim assist
+player_deadshot_perk_handler_no_aim(localclientnum, oldval, newval, bnewent, binitialsnap, fieldname, bwasdemojump)
+{
+	if (!self islocalplayer() || isspectating(localclientnum, 0) || isdefined(level.localplayers[localclientnum]) && self getentitynumber() != level.localplayers[localclientnum] getentitynumber())
+	{
+		return;
+	}
+
+	self clearalternateaimparams();
+}
+
 init_client_flag_callback_funcs()
 {
 	level.disable_deadshot_clientfield = undefined;
@@ -164,7 +175,8 @@ init_client_flag_callback_funcs()
 
 	if (!is_true(level.disable_deadshot_clientfield))
 	{
-		registerclientfield("toplayer", "deadshot_perk", 1, 1, "int", ::player_deadshot_perk_handler, 0, 1);
+		// Deadshot without the alternative aim assist (snap to head on controller)
+		registerclientfield("toplayer", "deadshot_perk", 1, 1, "int", ::player_deadshot_perk_handler_no_aim, 0, 1);
 	}
 
 	if (!is_true(level._no_navcards))
@@ -205,14 +217,14 @@ init_wallbuy_fx()
 	if (!is_false(level._uses_default_wallbuy_fx))
 	{
 		level._effect["870mcs_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_870mcs");
-		level._effect["vector_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_ak74u");
+		level._effect["ak74u_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_ak74u");
 		level._effect["beretta93r_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_berreta93r");
 		level._effect["bowie_knife_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_bowie");
 		level._effect["claymore_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_claymore");
-		level._effect["saritch_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m14");
-		level._effect["sig556_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m16");
-		level._effect["insas_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_mp5k");
-		level._effect["ballista_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_olympia");
+		level._effect["m14_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m14");
+		level._effect["m16_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_m16");
+		level._effect["mp5k_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_mp5k");
+		level._effect["rottweil72_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_olympia");
 	}
 
 	if (!is_false(level._uses_sticky_grenades))

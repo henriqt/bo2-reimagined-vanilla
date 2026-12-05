@@ -409,7 +409,7 @@ revive_do_revive(playerbeingrevived, revivergun)
 
 	if (self hasperk("specialty_quickrevive"))
 	{
-		revivetime /= 1.5;
+		revivetime /= 2; // revive in 1.5 s (vanilla)
 	}
 
 	if (self maps\mp\zombies\_zm_pers_upgrades_functions::pers_revive_active())
@@ -446,33 +446,6 @@ revive_do_revive(playerbeingrevived, revivergun)
 		playerbeingrevived startrevive(self);
 	}
 
-	if (!isDefined(playerbeingrevived_player.beingrevivedprogressbar) && playerbeingrevived_player != self)
-	{
-		playerbeingrevived_player.beingrevivedprogressbar = playerbeingrevived_player createprimaryprogressbar();
-		playerbeingrevived_player.beingrevivedprogressbar setpoint("CENTER", undefined, level.primaryprogressbarx, beingrevivedprogressbar_y);
-
-		if (self.team != playerbeingrevived_player.team)
-		{
-			playerbeingrevived_player.beingrevivedprogressbar.bar.color = (0.5, 0, 0);
-		}
-		else
-		{
-			playerbeingrevived_player.beingrevivedprogressbar.bar.color = (0.5, 0.5, 1);
-		}
-
-		playerbeingrevived_player.beingrevivedprogressbar.foreground = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.bar.foreground = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.barframe.foreground = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.hidewheninmenu = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.bar.hidewheninmenu = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.barframe.hidewheninmenu = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.sort = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.bar.sort = 2;
-		playerbeingrevived_player.beingrevivedprogressbar.barframe.sort = 3;
-		playerbeingrevived_player.beingrevivedprogressbar thread scripts\zm\_zm_reimagined::hide_on_scoreboard(playerbeingrevived_player);
-		playerbeingrevived_player.beingrevivedprogressbar thread scripts\zm\_zm_reimagined::destroy_on_intermission();
-	}
-
 	if (!isDefined(self.reviveprogressbar))
 	{
 		self.reviveprogressbar = self createprimaryprogressbar();
@@ -483,7 +456,6 @@ revive_do_revive(playerbeingrevived, revivergun)
 		}
 		else
 		{
-			self.reviveprogressbar.bar.color = (0.5, 0.5, 1);
 		}
 
 		self.reviveprogressbar.foreground = 1;
@@ -514,11 +486,6 @@ revive_do_revive(playerbeingrevived, revivergun)
 	self.is_reviving_any++;
 	self thread laststand_clean_up_reviving_any(playerbeingrevived, revivergun);
 	self.reviveprogressbar updatebar(0.01, 1 / revivetime);
-
-	if (isDefined(playerbeingrevived_player.beingrevivedprogressbar))
-	{
-		playerbeingrevived_player.beingrevivedprogressbar updatebar(0.01, 1 / revivetime);
-	}
 
 	self.revivetexthud.alignx = "center";
 	self.revivetexthud.aligny = "middle";

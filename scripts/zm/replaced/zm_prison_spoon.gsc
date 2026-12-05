@@ -49,7 +49,6 @@ give_player_spoon_upon_receipt(m_tomahawk, m_player_spoon)
 		self giveweapon("spoon_zm_alcatraz");
 		self set_player_melee_weapon("spoon_zm_alcatraz");
 		self giveweapon("held_spoon_zm_alcatraz");
-		self setactionslot(2, "weapon", "held_spoon_zm_alcatraz");
 
 		if (is_melee_weapon(current_weapon))
 		{
@@ -75,7 +74,6 @@ dip_the_spoon()
 	self giveweapon("knife_zm_alcatraz");
 	self set_player_melee_weapon("knife_zm_alcatraz");
 	self giveweapon("held_knife_zm_alcatraz");
-	self setactionslot(2, "weapon", "held_knife_zm_alcatraz");
 
 	if (is_melee_weapon(current_weapon))
 	{
@@ -107,7 +105,6 @@ thrust_the_spork()
 	self giveweapon("spork_zm_alcatraz");
 	self set_player_melee_weapon("spork_zm_alcatraz");
 	self giveweapon("held_spork_zm_alcatraz");
-	self setactionslot(2, "weapon", "held_spork_zm_alcatraz");
 
 	if (is_melee_weapon(current_weapon))
 	{

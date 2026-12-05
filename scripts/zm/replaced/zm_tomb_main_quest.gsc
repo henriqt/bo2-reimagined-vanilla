@@ -216,7 +216,8 @@ zombie_killed_override(einflictor, attacker, idamage, smeansofdeath, sweapon, vd
 			}
 		}
 
-		if (isdefined(s_nearest_staff) && !issubstr(sweapon, "staff"))
+		// staff kills also send souls to the pedestal (vanilla)
+		if (isdefined(s_nearest_staff))
 		{
 			s_nearest_staff.charger.charges_received++;
 			s_nearest_staff.charger thread zombie_soul_to_charger(self, s_nearest_staff.enum);
@@ -227,7 +228,7 @@ zombie_killed_override(einflictor, attacker, idamage, smeansofdeath, sweapon, vd
 zombie_soul_to_charger(ai_zombie, n_element)
 {
 	ai_zombie setclientfield("zombie_soul", 1);
-	wait 0.5;
+	wait 1.5; // vanilla soul travel time to the pedestal
 	self notify("soul_received");
 }
 
@@ -284,7 +285,8 @@ waittill_staff_inserted()
 
 		if (isdefined(player))
 		{
-			weapon_available = player getcurrentweapon() == self.weapname;
+			// having the staff is enough, it doesn't need to be held (vanilla)
+			weapon_available = player hasweapon(self.weapname);
 
 			if (weapon_available)
 			{
@@ -332,14 +334,8 @@ watch_for_player_pickup_staff()
 			a_weapons = player getweaponslistprimaries();
 			n_max_other_weapons = get_player_weapon_limit(player) - 1;
 
-			if (issubstr(weapon_drop, "staff"))
-			{
-				n_index = get_staff_enum_from_element_weapon(weapon_drop);
-				e_staff_standard = get_staff_info_from_element_index(n_index);
-				e_staff_standard_upgraded = e_staff_standard.upgrade;
-				e_staff_standard_upgraded.charge_trigger notify("trigger", player);
-			}
-			else if (a_weapons.size > n_max_other_weapons)
+			// vanilla staff swap: the held staff is taken and returns to the stand where it was built (Crypt)
+			if (a_weapons.size > n_max_other_weapons || issubstr(weapon_drop, "staff"))
 			{
 				player takeweapon(weapon_drop);
 			}
@@ -351,8 +347,7 @@ watch_for_player_pickup_staff()
 			player switchtoweapon(self.weapname);
 			clip_size = weaponclipsize(self.weapname);
 			player setweaponammoclip(self.weapname, clip_size);
-			player givemaxammo(self.weapname);
-			player givemaxammo("staff_revive_zm");
+			// no ammo refill when taking the staff from the pedestal (vanilla)
 			self.owner = player;
 			level notify("stop_staff_sound");
 			self notify("staff_equip");
@@ -624,9 +619,10 @@ chambers_init()
 	flag_init("gramophone_placed");
 	array_thread(getentarray("trigger_death_floor", "targetname"), ::monitor_chamber_death_trigs);
 	a_stargate_gramophones = getstructarray("stargate_gramophone_pos", "targetname");
-	array_thread(a_stargate_gramophones, ::run_gramophone_teleporter);
+	// vanilla gramophone and records: pick up the gramophone and each portal's record; nothing starts placed
+	array_thread(a_stargate_gramophones, maps\mp\zm_tomb_main_quest::run_gramophone_teleporter);
 	a_door_main = getentarray("chamber_entrance", "targetname");
-	array_thread(a_door_main, ::run_gramophone_door, "vinyl_master");
+	array_thread(a_door_main, maps\mp\zm_tomb_main_quest::run_gramophone_door, "vinyl_master");
 }
 
 run_gramophone_teleporter(str_vinyl_record)

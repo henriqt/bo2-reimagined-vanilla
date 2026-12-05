@@ -54,7 +54,21 @@ init_elevator_perks()
 
 	players_expected = getnumexpectedplayers();
 	level.override_perk_targetname = "zm_perk_machine_override";
-	level.elevator_perks_building["green"] = array_randomize(level.elevator_perks_building["green"]);
+	// in classic mode Quick Revive always stays in the same elevator (vanilla); only Who's Who and Speed Cola move
+	if (is_gametype_active("zclassic"))
+	{
+		if (randomint(100) > 50)
+		{
+			temp = level.elevator_perks_building["green"][1];
+			level.elevator_perks_building["green"][1] = level.elevator_perks_building["green"][2];
+			level.elevator_perks_building["green"][2] = temp;
+		}
+	}
+	else
+	{
+		level.elevator_perks_building["green"] = array_randomize(level.elevator_perks_building["green"]);
+	}
+
 	level.elevator_perks_building["blue"] = array_randomize(level.elevator_perks_building["blue"]);
 	level.elevator_perks = arraycombine(level.elevator_perks_building["green"], level.elevator_perks_building["blue"], 0, 0);
 	random_perk_structs = [];
@@ -87,6 +101,17 @@ init_elevator_perks()
 	green_structs = array_randomize(green_structs);
 	blue_structs = array_randomize(blue_structs);
 	level.random_perk_structs = green_structs;
+
+	// Quick Revive in the fixed vanilla elevator (classic mode)
+	if (is_gametype_active("zclassic"))
+	{
+		revive_perk_struct = getstruct("force_quick_revive", "targetname");
+		revive_perk_struct = getstruct(revive_perk_struct.target, "targetname");
+		green_structs = array_exclude(green_structs, revive_perk_struct);
+		level.random_perk_structs = array(revive_perk_struct);
+		level.random_perk_structs = arraycombine(level.random_perk_structs, green_structs, 0, 0);
+	}
+
 	level.random_perk_structs = arraycombine(level.random_perk_structs, blue_structs, 0, 0);
 
 	if (!is_gametype_active("zclassic") && getdvar("ui_zm_mapstartlocation") == "sweatshop")

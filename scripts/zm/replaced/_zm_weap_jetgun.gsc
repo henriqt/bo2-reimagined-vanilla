@@ -10,8 +10,7 @@ init()
 		return;
 	}
 
-	maps\mp\zombies\_zm_equipment::register_equipment("jetgun_zm", &"ZOMBIE_EQUIP_JETGUN_PICKUP_HINT_STRING", &"ZOMBIE_EQUIP_JETGUN_HOWTO", "jetgun_zm_icon", "jetgun", ::jetgun_activation_watcher_thread, undefined, ::dropjetgun, ::pickupjetgun);
-	maps\mp\gametypes_zm\_weaponobjects::createretrievablehint("jetgun", &"ZOMBIE_EQUIP_JETGUN_PICKUP_HINT_STRING");
+	// Jet Gun is a weapon (like the Sliquifier), no longer equipment
 	level._effect["jetgun_smoke_cloud"] = loadfx("weapon/thunder_gun/fx_thundergun_smoke_cloud");
 	level._effect["jetgun_overheat"] = loadfx("weapon/jet_gun/fx_jetgun_overheat");
 	level._effect["jetgun_vortex"] = loadfx("weapon/jet_gun/fx_jetgun_on");
@@ -60,7 +59,7 @@ watch_overheat()
 				if (overheating_count >= 1500)
 				{
 					self notify("jgun_overheat_snd_end");
-					self luinotifyevent(&"hud_update_overheat");
+					self luinotifyevent(&"hud_update_overheat", 2, 0, 0);
 					self notify("jetgun_overheated");
 				}
 				else
@@ -87,8 +86,8 @@ watch_overheat()
 			else if (overheating_count > 0)
 			{
 				self notify("jgun_overheat_snd_end");
-				self luinotifyevent(&"hud_update_overheat");
 				self setweaponoverheating(1, 100);
+				self luinotifyevent(&"hud_update_overheat", 2, 2, 100);
 				overheating_count = 0;
 			}
 
@@ -536,21 +535,23 @@ handle_overheated_jetgun()
 
 			if (isDefined(level.explode_overheated_jetgun) && level.explode_overheated_jetgun)
 			{
-				self thread maps\mp\zombies\_zm_equipment::equipment_release("jetgun_zm");
+				self jetgun_take_weapon();
 				pcount = get_players().size;
 				pickup_time = 360 / pcount;
 				maps\mp\zombies\_zm_buildables::player_explode_buildable("jetgun_zm", weapon_org, 250, 1, pickup_time);
 			}
 			else if (isDefined(level.unbuild_overheated_jetgun) && level.unbuild_overheated_jetgun)
 			{
-				self thread maps\mp\zombies\_zm_equipment::equipment_release("jetgun_zm");
+				self jetgun_take_weapon();
 				maps\mp\zombies\_zm_buildables::unbuild_buildable("jetgun_zm", 1);
 				self dodamage(50, weapon_org, self, self, "none", "MOD_GRENADE_SPLASH");
 			}
 			else if (isDefined(level.take_overheated_jetgun) && level.take_overheated_jetgun)
 			{
-				self thread maps\mp\zombies\_zm_equipment::equipment_release("jetgun_zm");
-				self dodamage(50, weapon_org, self, self, "none", "MOD_GRENADE_SPLASH");
+				self thread jetgun_temporary_disable();
+				// as explosive damage the game forced 75 damage (almost a down without Jugger-Nog);
+				// now it deals one zombie hit (60, same as _zm_spawner)
+				self dodamage(60, weapon_org);
 			}
 			else
 			{
@@ -567,4 +568,58 @@ handle_overheated_jetgun()
 jetgun_network_choke()
 {
 	// no choke
+}
+
+// the Jet Gun is a weapon now: take it and switch to another weapon
+// (once lost it can come from the Mystery Box, like the Sliquifier)
+jetgun_take_weapon()
+{
+	self takeweapon("jetgun_zm");
+	primaries = self getweaponslistprimaries();
+
+	if (primaries.size > 0)
+	{
+		self switchtoweapon(primaries[0]);
+	}
+	else
+	{
+		self maps\mp\zombies\_zm_weapons::give_fallback_weapon();
+	}
+}
+
+// overheat: the Jet Gun leaves the hands for a short time and then can be used again
+// (it stays in the inventory, so nobody loses the weapon slot or the Jet Gun)
+jetgun_temporary_disable()
+{
+	self endon("disconnect");
+	self notify("jetgun_temporary_disable");
+	self endon("jetgun_temporary_disable");
+
+	self.jetgun_disabled = 1;
+	self jetgun_switch_away();
+	end_time = gettime() + 5000;
+
+	while (gettime() < end_time)
+	{
+		if (self getcurrentweapon() == "jetgun_zm" && !self maps\mp\zombies\_zm_laststand::player_is_in_laststand())
+		{
+			self jetgun_switch_away();
+		}
+
+		wait 0.05;
+	}
+
+	self.jetgun_disabled = undefined;
+}
+
+jetgun_switch_away()
+{
+	foreach (weapon in self getweaponslistprimaries())
+	{
+		if (weapon != "jetgun_zm")
+		{
+			self switchtoweapon(weapon);
+			return;
+		}
+	}
 }

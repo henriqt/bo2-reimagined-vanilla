@@ -23,9 +23,23 @@ maxis_sidequest()
 	}
 
 	update_sidequest_stats("sq_transit_maxis_stage_1");
-	level thread maxis_sidequest_a();
-	level thread maxis_sidequest_b();
-	level thread maxis_sidequest_c();
+
+	// with 2+ players the quest is vanilla (2 Turbines at the tower, 2 lamps at once);
+	// solo can't do that (only 1 Turbine), so the Reimagined rule applies (1 Turbine, one lamp at a time)
+	level.sq_transit_maxis_solo = get_players().size == 1;
+
+	if (level.sq_transit_maxis_solo)
+	{
+		level thread maxis_sidequest_a();
+		level thread maxis_sidequest_b();
+		level thread maxis_sidequest_c();
+	}
+	else
+	{
+		level thread maps\mp\zm_transit_sq::maxis_sidequest_a();
+		level thread maps\mp\zm_transit_sq::maxis_sidequest_b();
+		level thread maps\mp\zm_transit_sq::maxis_sidequest_c();
+	}
 	level thread avogadro_stunned_vo();
 }
 
@@ -216,6 +230,23 @@ maxis_stop_safety_light_tower_fx_on_power_on()
 
 maxis_sidequest_complete()
 {
+	// vanilla lamp effect (2+ players)
+	turbinescriptnoteworthy1 = undefined;
+	turbinescriptnoteworthy2 = undefined;
+
+	if (!is_true(level.sq_transit_maxis_solo))
+	{
+		if (isdefined(level.sq_progress["maxis"]["C_screecher_1"]) && isdefined(level.sq_progress["maxis"]["C_screecher_1"].script_noteworthy))
+		{
+			turbinescriptnoteworthy1 = level.sq_progress["maxis"]["C_screecher_1"].script_noteworthy;
+		}
+
+		if (isdefined(level.sq_progress["maxis"]["C_screecher_2"]) && isdefined(level.sq_progress["maxis"]["C_screecher_2"].script_noteworthy))
+		{
+			turbinescriptnoteworthy2 = level.sq_progress["maxis"]["C_screecher_2"].script_noteworthy;
+		}
+	}
+
 	update_sidequest_stats("sq_transit_maxis_complete");
 	level sidequest_complete("maxis");
 	level.sq_progress["maxis"]["FINISHED"] = 1;
@@ -229,6 +260,22 @@ maxis_sidequest_complete()
 
 	wait 1;
 	clientnotify("sqm");
+
+	if (!is_true(level.sq_transit_maxis_solo))
+	{
+		if (isdefined(turbinescriptnoteworthy1))
+		{
+			wait 1;
+			level clientnotify("sqm_" + get_screecher_zone_origin(turbinescriptnoteworthy1));
+		}
+
+		if (isdefined(turbinescriptnoteworthy2))
+		{
+			wait 1;
+			level clientnotify("sqm_" + get_screecher_zone_origin(turbinescriptnoteworthy2));
+		}
+	}
+
 	level thread droppowerup("maxis");
 }
 
@@ -249,7 +296,19 @@ richtofen_sidequest()
 	update_sidequest_stats("sq_transit_rich_stage_1");
 	level thread richtofen_sidequest_a();
 	level thread richtofen_sidequest_b();
-	level thread richtofen_sidequest_c();
+
+	// with 2+ players: EMP 4 lamps within 5 seconds (vanilla);
+	// solo can't do that, so the Reimagined rule applies (one lamp at a time)
+	level.sq_transit_rich_solo = get_players().size == 1;
+
+	if (level.sq_transit_rich_solo)
+	{
+		level thread richtofen_sidequest_c();
+	}
+	else
+	{
+		level thread maps\mp\zm_transit_sq::richtofen_sidequest_c();
+	}
 }
 
 richtofen_sidequest_c()
@@ -322,6 +381,17 @@ richtofen_sidequest_complete()
 
 	wait 1;
 	clientnotify("sqr");
+
+	// vanilla lamp effect (2+ players)
+	if (!is_true(level.sq_transit_rich_solo) && isdefined(level.sq_richtofen_c_screecher_lights))
+	{
+		foreach (zone in level.sq_richtofen_c_screecher_lights)
+		{
+			level clientnotify("sqr_" + get_screecher_zone_origin(zone.target.script_noteworthy));
+			wait 1;
+		}
+	}
+
 	level thread droppowerup("richtofen");
 }
 
@@ -381,8 +451,9 @@ droppowerup(story)
 	center_struct = getstruct("sq_common_tower_fx", "targetname");
 	trace = bullettrace(center_struct.origin, center_struct.origin - vectorscale((0, 0, 1), 999999.0), 0, undefined);
 	poweruporigin = trace["position"] + vectorscale((0, 0, 1), 25.0);
-	mintime = 120;
-	maxtime = 360;
+	// tower items every 4-12 minutes (vanilla)
+	mintime = 240;
+	maxtime = 720;
 
 	while (true)
 	{
@@ -450,6 +521,50 @@ droppoweruptemptation(story, origin)
 		if (temptation_index >= temptation_array.size)
 		{
 			temptation_index = 0;
+		}
+	}
+}
+
+// vanilla, except the navcard trigger is bigger and on the ground (sq_common_navcard_trigger_spawn)
+navcomputer_waitfor_navcard()
+{
+	computer_buildable_trig = getent("sq_common_buildable_trigger", "targetname");
+	trig_pos = getstruct("sq_common_key", "targetname");
+	navcomputer_use_trig = scripts\zm\replaced\_zm_buildables_shared::sq_common_navcard_trigger_spawn(trig_pos);
+	navcomputer_use_trig setcursorhint("HINT_NOICON");
+	navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_USE");
+	navcomputer_use_trig triggerignoreteam();
+	level.sq_navcard_trigger_active = 1;
+
+	while (true)
+	{
+		navcomputer_use_trig waittill("trigger", who);
+
+		if (isplayer(who) && is_player_valid(who))
+		{
+			if (does_player_have_correct_navcard(who))
+			{
+				level.sq_navcard_trigger_active = 0;
+				navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_SUCCESS");
+				who playsound("zmb_sq_navcard_success");
+				update_sidequest_stats("navcard_applied_zm_transit");
+				return;
+			}
+			else
+			{
+				// different messages for a wrong navcard and no navcard
+				if (scripts\zm\replaced\_zm_buildables_shared::sq_player_has_navcard(who))
+				{
+					navcomputer_use_trig sethintstring(&"ZM_NAVCARD_WRONG");
+				}
+				else
+				{
+					navcomputer_use_trig sethintstring(&"ZM_NAVCARD_NONE");
+				}
+
+				wait 1;
+				navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_USE");
+			}
 		}
 	}
 }

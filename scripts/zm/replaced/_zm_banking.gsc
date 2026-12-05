@@ -79,8 +79,6 @@ trigger_deposit_think()
 		{
 			player thread do_player_general_vox("general", "exert_sigh", 10, 50);
 		}
-
-		self thread show_balance(player);
 	}
 }
 
@@ -131,15 +129,11 @@ trigger_withdraw_think()
 		{
 			player thread do_player_general_vox("general", "exert_sigh", 10, 50);
 		}
-
-		self thread show_balance(player);
 	}
 }
 
 trigger_deposit_update_prompt(player)
 {
-	self thread show_balance(player);
-
 	if ((player.score <= 0) || (player.account_value >= level.bank_account_max))
 	{
 		self sethintstring("");
@@ -152,8 +146,6 @@ trigger_deposit_update_prompt(player)
 
 trigger_withdraw_update_prompt(player)
 {
-	self thread show_balance(player);
-
 	if (player.account_value <= 0)
 	{
 		self sethintstring("");

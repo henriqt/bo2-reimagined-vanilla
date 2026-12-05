@@ -122,7 +122,30 @@ electric_cherry_reload_attack()
 
 		if (isdefined(self))
 		{
-			n_zombie_limit = undefined;
+			// zombie limit per consecutive reload (vanilla)
+			switch (self.consecutive_electric_cherry_attacks)
+			{
+				case 0:
+				case 1:
+					n_zombie_limit = undefined;
+					break;
+
+				case 2:
+					n_zombie_limit = 8;
+					break;
+
+				case 3:
+					n_zombie_limit = 4;
+					break;
+
+				case 4:
+					n_zombie_limit = 2;
+					break;
+
+				default:
+					n_zombie_limit = 0;
+					break;
+			}
 
 			self thread electric_cherry_cooldown_timer(str_current_weapon);
 
@@ -166,10 +189,8 @@ electric_cherry_reload_attack()
 								self.cherry_kills++;
 							}
 
-							if (is_player_valid(self))
-							{
-								self maps\mp\zombies\_zm_score::add_to_player_score(40);
-							}
+							// gives points even while downed (vanilla)
+							self maps\mp\zombies\_zm_score::add_to_player_score(40);
 						}
 						else
 						{
@@ -198,7 +219,9 @@ electric_cherry_reload_attack()
 						}
 					}
 
-					if (isalive(a_zombies[i]))
+					wait 0.1; // hits one zombie at a time (vanilla)
+
+					if (isdefined(a_zombies[i]) && isalive(a_zombies[i]))
 					{
 						a_zombies[i] dodamage(perk_dmg, self.origin, self, self, "none", "MOD_UNKNOWN", 0, "zombie_perk_bottle_cherry");
 					}
@@ -226,25 +249,38 @@ electric_cherry_laststand()
 		wait 0.05;
 		a_zombies = getaispeciesarray(level.zombie_team, "all");
 		a_zombies = arraycombine(a_zombies, get_players(getotherteam(self.team)), 1, 0);
-		a_zombies = get_array_of_closest(self.origin, a_zombies, undefined, undefined, 256);
+		a_zombies = get_array_of_closest(self.origin, a_zombies, undefined, undefined, 500);
 
 		for (i = 0; i < a_zombies.size; i++)
 		{
 			if (isalive(self) && isalive(a_zombies[i]))
 			{
+				// on down: radius 500, kills only zombies with up to 1000 health, stuns the rest and gives points (vanilla)
 				if (isai(a_zombies[i]))
 				{
-					a_zombies[i] thread electric_cherry_death_fx();
-
-					if (isdefined(self.cherry_kills))
+					if (a_zombies[i].health <= 1000)
 					{
-						self.cherry_kills++;
-					}
-				}
+						a_zombies[i] thread electric_cherry_death_fx();
 
-				if (isalive(a_zombies[i]))
-				{
-					a_zombies[i] dodamage(a_zombies[i].health + 1000, self.origin, self, self, "none", "MOD_UNKNOWN", 0, "zombie_perk_bottle_cherry");
+						if (isdefined(self.cherry_kills))
+						{
+							self.cherry_kills++;
+						}
+
+						self maps\mp\zombies\_zm_score::add_to_player_score(40);
+					}
+					else
+					{
+						a_zombies[i] thread electric_cherry_stun();
+						a_zombies[i] thread electric_cherry_shock_fx();
+					}
+
+					wait 0.1;
+
+					if (isdefined(a_zombies[i]) && isalive(a_zombies[i]))
+					{
+						a_zombies[i] dodamage(1000, self.origin, self, self, "none", "MOD_UNKNOWN", 0, "zombie_perk_bottle_cherry");
+					}
 				}
 			}
 		}

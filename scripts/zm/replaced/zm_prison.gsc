@@ -329,7 +329,8 @@ delete_perk_machine_clip()
 			perk_machine.clip delete();
 		}
 
-		if (isdefined(perk_machine.target) && (perk_machine.target == "vending_divetonuke" || perk_machine.target == "vending_additionalprimaryweapon"))
+		// the Cafeteria Stamin-Up also needs collision (its model has none)
+		if (isdefined(perk_machine.target) && (perk_machine.target == "vending_divetonuke" || perk_machine.target == "vending_additionalprimaryweapon" || perk_machine.target == "vending_marathon"))
 		{
 			spawn_custom_perk_collision(perk_machine);
 		}

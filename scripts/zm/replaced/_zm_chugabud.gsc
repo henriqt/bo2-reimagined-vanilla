@@ -87,9 +87,11 @@ chugabud_laststand()
 		return;
 	}
 
-	bleedout_time = 30;
+	// corpse time like vanilla (same as the down bleedout time)
+	bleedout_time = getdvarfloat("player_lastStandBleedoutTime");
 	self thread chugabud_bleed_timeout(bleedout_time, corpse);
 	self thread chugabud_handle_multiple_instances(corpse);
+	self thread chugabud_clone_revived_by_teammate(corpse);
 
 	corpse waittill("player_revived", e_reviver);
 
@@ -136,6 +138,11 @@ chugabud_save_loadout()
 	}
 
 	self.loadout.equipment = self get_player_equipment();
+
+	if (is_true(self.hasriotshield) && isdefined(self.shielddamagetaken))
+	{
+		self.loadout.shielddamage = self.shielddamagetaken;
+	}
 
 	if (isdefined(self.loadout.equipment))
 	{
@@ -255,7 +262,8 @@ chugabud_fake_revive()
 	self disableinvulnerability();
 }
 
-chugabud_give_loadout()
+// is_revive: reviving does not touch points (only when becoming the second body)
+chugabud_give_loadout(is_revive)
 {
 	self takeallweapons();
 	loadout = self.loadout;
@@ -283,6 +291,12 @@ chugabud_give_loadout()
 			continue;
 		}
 
+		// the Mule Kick extra weapon comes back with Mule Kick itself (exact ammo)
+		if (isdefined(self.additionalprimaryweapon_data) && loadout.weapons[i]["name"] == self.additionalprimaryweapon_data["name"])
+		{
+			continue;
+		}
+
 		self maps\mp\zombies\_zm_weapons::weapondata_give(loadout.weapons[i]);
 
 		primary_weapons_given++;
@@ -293,18 +307,53 @@ chugabud_give_loadout()
 		}
 	}
 
-	if (loadout.current_weapon >= 0 && isdefined(loadout.weapons[loadout.current_weapon]["name"]))
+	switched = 0;
+
+	if (loadout.current_weapon >= 0 && isdefined(loadout.weapons[loadout.current_weapon]) && isdefined(loadout.weapons[loadout.current_weapon]["name"]) && self hasweapon(loadout.weapons[loadout.current_weapon]["name"]))
 	{
 		self switchtoweapon(loadout.weapons[loadout.current_weapon]["name"]);
+		switched = 1;
+	}
+
+	// the weapon in hand may be the Mule Kick one (it comes back later): switch to another
+	if (!switched)
+	{
+		given_primaries = self getweaponslistprimaries();
+
+		if (given_primaries.size > 0)
+		{
+			self switchtoweapon(given_primaries[0]);
+		}
+	}
+
+	if (isdefined(self.current_equipment))
+	{
+		self maps\mp\zombies\_zm_equipment::equipment_take(self.current_equipment);
 	}
 
 	self.do_not_display_equipment_pickup_hint = 1;
 	self maps\mp\zombies\_zm_equipment::equipment_give(self.loadout.equipment);
 	self.do_not_display_equipment_pickup_hint = undefined;
+
+	// shield with the same damage as when going down
+	if (isdefined(loadout.shielddamage) && isdefined(level.riotshield_name) && isdefined(self.loadout.equipment) && self.loadout.equipment == level.riotshield_name)
+	{
+		if (isdefined(self.player_shield_reset_health))
+		{
+			self [[self.player_shield_reset_health]]();
+		}
+
+		self scripts\zm\replaced\_zm_tombstone::shield_restore_damage(loadout.shielddamage);
+	}
+
 	self chugabud_restore_melee_weapon();
 	self chugabud_restore_claymore();
-	self.score = loadout.score;
-	self.pers["score"] = loadout.score;
+
+	if (!is_true(is_revive))
+	{
+		self.score = loadout.score;
+		self.pers["score"] = loadout.score;
+	}
 
 	self chugabud_restore_grenades();
 
@@ -317,7 +366,9 @@ chugabud_give_loadout()
 		}
 	}
 
-	self.loadout.weapons = undefined;
+	self thread scripts\zm\replaced\_zm_tombstone::overheat_hud_refresh(); // an overheated Jet Gun stays overheated
+
+	// kept until reviving/losing the body (checkpoint); cleared in chugabud_corpse_cleanup
 }
 
 chugabud_restore_melee_weapon()
@@ -325,7 +376,6 @@ chugabud_restore_melee_weapon()
 	self giveweapon(self.loadout.melee_weapon);
 	self set_player_melee_weapon(self.loadout.melee_weapon);
 	self giveweapon("held_" + self.loadout.melee_weapon);
-	self setactionslot(2, "weapon", "held_" + self.loadout.melee_weapon);
 }
 
 chugabud_give_perks()
@@ -481,6 +531,39 @@ chugabud_handle_multiple_instances(corpse)
 	self chugabud_corpse_cleanup(corpse, 0);
 }
 
+// Coop: if the player goes down during Who's Who and a teammate revives them, they return to normal with their perks
+// (except Who's Who) and the body disappears. (Reviving your own body still works like vanilla.)
+chugabud_clone_revived_by_teammate(corpse)
+{
+	self endon("disconnect");
+	self endon("chugabud_bleedout");
+	corpse endon("death");
+
+	while (true)
+	{
+		self waittill("player_revived", e_reviver);
+
+		if (!isdefined(e_reviver) || e_reviver == self)
+		{
+			continue;
+		}
+
+		if (!isdefined(self.e_chugabud_corpse) || self.e_chugabud_corpse != corpse)
+		{
+			return;
+		}
+
+		if (isdefined(self.loadout))
+		{
+			self chugabud_give_loadout(1); // everything as it was when going down (checkpoint)
+			self chugabud_give_perks();
+		}
+
+		self chugabud_corpse_cleanup(corpse, 1);
+		return;
+	}
+}
+
 chugabud_laststand_wait(corpse)
 {
 	corpse waittill("death");
@@ -516,6 +599,7 @@ chugabud_laststand_cleanup(corpse, str_notify)
 	self setstance("stand");
 	self thread chugabud_leave_freeze();
 	self thread chugabud_revive_invincible();
+	self chugabud_give_loadout(1); // revive: everything as it was when going down (checkpoint), without touching points
 	self chugabud_give_perks();
 	self chugabud_corpse_cleanup(corpse, 1);
 }
@@ -554,8 +638,6 @@ chugabud_bleed_timeout(delay, corpse)
 	self endon("disconnect");
 	corpse endon("death");
 
-	self.chugabud_bleed_timeout_hud = self chugabud_bleed_timeout_hud_create(delay);
-
 	wait delay;
 
 	if (isDefined(corpse.revivetrigger))
@@ -563,6 +645,22 @@ chugabud_bleed_timeout(delay, corpse)
 		while (corpse.revivetrigger.beingrevived)
 		{
 			wait 0.01;
+		}
+	}
+
+	// vanilla: in solo, Quick Revive is used up if owned and the player returns to the body when time runs out
+	if (isdefined(self.loadout) && isdefined(self.loadout.perks) && flag("solo_game"))
+	{
+		for (i = 0; i < self.loadout.perks.size; i++)
+		{
+			perk = self.loadout.perks[i];
+
+			if (perk == "specialty_quickrevive")
+			{
+				arrayremovevalue(self.loadout.perks, self.loadout.perks[i]);
+				corpse notify("player_revived", self);
+				return;
+			}
 		}
 	}
 

@@ -72,7 +72,8 @@ placed_equipment_think(model, equipname, origin, angles, tradius, toffset)
 	pickupmodel.stub.model = pickupmodel;
 	pickupmodel.stub.equipname = equipname;
 	pickupmodel.equipname = equipname;
-	pickupmodel thread item_watch_damage();
+	// buildables break with 2 grenades again (zombies still don't attack them)
+	pickupmodel thread item_watch_explosions();
 
 	if (maps\mp\zombies\_zm_equipment::is_limited_equipment(equipname))
 	{
@@ -103,6 +104,27 @@ placed_equipment_destroy(model, equipname, origin, angles, tradius, toffset, pic
 	maps\mp\zombies\_zm_equipment::equipment_disappear_fx(pickupmodel.origin, undefined, pickupmodel.angles);
 	pickupmodel delete();
 	self maps\mp\zombies\_zm_equipment::equipment_take(equipname);
+}
+
+// vanilla version using the Reimagined item_damage (which already fixes picking up after destroyed)
+item_watch_explosions()
+{
+	self endon("death");
+
+	while (true)
+	{
+		level waittill("grenade_exploded", position, radius, idamage, odamage);
+		wait(randomfloatrange(0.05, 0.3));
+		distsqrd = distancesquared(self.origin, position);
+
+		if (distsqrd < radius * radius)
+		{
+			dist = sqrt(distsqrd);
+			dist = dist / radius;
+			damage = odamage + (idamage - odamage) * (1 - dist);
+			self item_damage(damage * 5);
+		}
+	}
 }
 
 item_watch_damage()

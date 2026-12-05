@@ -8,7 +8,7 @@
 
 ssp1_watch_ball(str_complete_flag)
 {
-	self watch_model_sliquification(10, str_complete_flag);
+	self watch_model_sliquification(20, str_complete_flag); // 20 Sliquifier shots (vanilla)
 	self thread ssp1_rotate_ball();
 	self playloopsound("zmb_sq_ball_rotate_loop", 0.25);
 }
@@ -41,7 +41,7 @@ watch_model_sliquification(n_end_limit, str_complete_flag)
 			{
 				level notify("ssp1_ball_first_sliquified");
 			}
-			else if (n_count == 5)
+			else if (n_count == 10)
 			{
 				level notify("ssp1_ball_sliquified_2");
 			}
@@ -71,6 +71,11 @@ ssp_2_zombie_death_check()
 	{
 		level notify("ssp2_corpse_made", 1);
 	}
+	else
+	{
+		// a zombie killed outside the room resets the count (vanilla)
+		level notify("ssp2_corpse_made", 0);
+	}
 }
 
 corpse_room_watcher()
@@ -98,9 +103,11 @@ corpse_room_watcher()
 		}
 		else if (n_count >= 15)
 		{
+			// the corpse pile must be hit with the upgraded Ballistic Knife again (vanilla)
+			level thread vo_maxis_ssp_reincarnate();
 			flag_set("ssp2_corpses_in_place");
-			vo_maxis_ssp_complete();
-			flag_set("ssp2_resurrection_done");
+			corpse_room_revive_watcher();
+			level notify("end_revive_watcher");
 		}
 	}
 }

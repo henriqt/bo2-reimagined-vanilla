@@ -9,7 +9,8 @@
 
 ee_zombie_killed_override(einflictor, attacker, idamage, smeansofdeath, sweapon, vdir, shitloc, psoffsettime)
 {
-	if (isdefined(attacker) && isplayer(attacker) && !issubstr(sweapon, "staff") && maps\mp\zm_tomb_chamber::is_point_in_chamber(self.origin))
+	// staff kills count souls again (vanilla)
+	if (isdefined(attacker) && isplayer(attacker) && maps\mp\zm_tomb_chamber::is_point_in_chamber(self.origin))
 	{
 		level thread zombie_soul_to_portal(self);
 	}

@@ -26,7 +26,6 @@ init()
 	level.mixed_rounds_enabled = 1;
 
 	level.zombie_init_done = ::zombie_init_done;
-	level.special_weapon_magicbox_check = ::nuked_special_weapon_magicbox_check;
 
 	if (is_encounter())
 	{
@@ -40,7 +39,7 @@ init()
 
 zombie_init_done()
 {
-	self.meleedamage = 50;
+	// vanilla zombie damage (60)
 	self.allowpain = 0;
 
 	if (isDefined(self.script_parameters) && self.script_parameters == "crater")

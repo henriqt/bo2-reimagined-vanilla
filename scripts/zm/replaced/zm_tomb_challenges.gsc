@@ -92,7 +92,7 @@ reward_packed_weapon(player, s_stat)
 {
 	if (!isdefined(s_stat.str_reward_weapon))
 	{
-		a_weapons = array("scar_zm", "hk416_zm", "mp44_zm");
+		a_weapons = array("scar_zm", "galil_zm", "mp44_zm"); // M27 -> Galil
 		s_stat.str_reward_weapon = maps\mp\zombies\_zm_weapons::get_upgrade_weapon(random(a_weapons));
 	}
 
@@ -127,18 +127,8 @@ reward_packed_weapon(player, s_stat)
 
 reward_double_tap(player, s_stat)
 {
-	if (!isDefined(player.tomb_reward_perk))
-	{
-		player.tomb_reward_perk = player get_random_perk();
-	}
-	else if (isDefined(player.perk_purchased) && player.perk_purchased == player.tomb_reward_perk)
-	{
-		player.tomb_reward_perk = player get_random_perk();
-	}
-	else if (player hasperk(player.tomb_reward_perk) || player maps\mp\zombies\_zm_perks::has_perk_paused(player.tomb_reward_perk))
-	{
-		player.tomb_reward_perk = player get_random_perk();
-	}
+	// the reward is always Double Tap again (vanilla)
+	player.tomb_reward_perk = "specialty_rof";
 
 	perk = player.tomb_reward_perk;
 
@@ -213,7 +203,8 @@ get_random_perk()
 box_footprint_think()
 {
 	self.n_souls_absorbed = 0;
-	n_souls_required = 20;
+	// soul boxes close at 30 souls (vanilla); Reimagined used 20
+	n_souls_required = 30;
 
 	self useanimtree(#animtree);
 	self thread watch_for_foot_stomp();

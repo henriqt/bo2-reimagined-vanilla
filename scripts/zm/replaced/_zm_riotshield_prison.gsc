@@ -51,6 +51,13 @@ doriotshielddeploy(origin, angles)
 	self thread deleteriotshieldonplayerdeath();
 	self thread watchshieldtriggervisibility(self.riotshieldretrievetrigger);
 	self.riotshieldentity thread watchdeployedriotshielddamage();
+
+	// in Turned the infected can break a planted shield
+	if (level.scr_zm_ui_gametype == "zturned")
+	{
+		self.riotshieldentity thread scripts\zm\zencounter\zencounter_reimagined::turned_deployed_shield_damage_watcher();
+	}
+
 	return shield_ent;
 }
 

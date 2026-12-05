@@ -7,7 +7,6 @@ main()
 	replaceFunc(clientscripts\mp\zm_prison::entityspawned_alcatraz, scripts\zm\replaced\zm_prison::entityspawned_alcatraz);
 	replaceFunc(clientscripts\mp\zm_prison::flicker_in_and_out, scripts\zm\replaced\zm_prison::flicker_in_and_out);
 	replaceFunc(clientscripts\mp\zm_prison::rumble_fan_trap, scripts\zm\replaced\zm_prison::rumble_fan_trap);
-	replaceFunc(clientscripts\mp\zombies\_zm_ai_brutus::brutusfootstepcbfunc, scripts\zm\replaced\_zm_ai_brutus::brutusfootstepcbfunc);
 
 	level thread clientscripts\mp\_sticky_grenade::main();
 
@@ -28,7 +27,6 @@ main()
 init()
 {
 	hide_static_models();
-	teleporters_fx();
 }
 
 hide_static_models()

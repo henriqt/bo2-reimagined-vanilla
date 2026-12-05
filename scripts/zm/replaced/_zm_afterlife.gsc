@@ -25,7 +25,16 @@
 init_player()
 {
 	flag_wait("initial_players_connected");
-	self.lives = 1;
+
+	// 3 afterlives solo (vanilla)
+	if (isdefined(level.is_forever_solo_game) && level.is_forever_solo_game)
+	{
+		self.lives = 3;
+	}
+	else
+	{
+		self.lives = 1;
+	}
 
 	if (flag("start_zombie_round_logic"))
 	{
@@ -41,7 +50,16 @@ init_player()
 
 afterlife_add()
 {
-	if (self.lives < 1)
+	// solo stacks up to 3 afterlives (vanilla)
+	if (isdefined(level.is_forever_solo_game) && level.is_forever_solo_game)
+	{
+		if (self.lives < 3)
+		{
+			self.lives++;
+			self thread afterlife_add_fx();
+		}
+	}
+	else if (self.lives < 1)
 	{
 		self.lives++;
 		self thread afterlife_add_fx();
@@ -149,15 +167,6 @@ afterlife_spawn_corpse()
 	corpse maps\mp\zombies\_zm_clone::clone_give_weapon(level.start_weapon);
 	corpse maps\mp\zombies\_zm_clone::clone_animate("afterlife");
 	corpse thread afterlife_revive_trigger_spawn();
-
-	collision = spawn("script_model", corpse.origin + (0, 0, 16));
-	collision.angles = corpse.angles;
-	collision setmodel("collision_player_sphere_32");
-	collision linkto(corpse);
-	collision ghost();
-	corpse.collision = collision;
-
-	collision thread afterlife_collision_push_players_off();
 
 	if (get_players().size == 1)
 	{
@@ -413,28 +422,9 @@ afterlife_revive_do_revive(playerbeingrevived, revivergun)
 		playerbeingrevived startrevive(self);
 	}
 
-	if (!isDefined(playerbeingrevived_player.beingrevivedprogressbar) && playerbeingrevived_player != self)
-	{
-		playerbeingrevived_player.beingrevivedprogressbar = playerbeingrevived_player createprimaryprogressbar();
-		playerbeingrevived_player.beingrevivedprogressbar setpoint("CENTER", undefined, level.primaryprogressbarx, beingrevivedprogressbar_y);
-		playerbeingrevived_player.beingrevivedprogressbar.bar.color = (0.5, 0.5, 1);
-		playerbeingrevived_player.beingrevivedprogressbar.foreground = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.bar.foreground = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.barframe.foreground = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.hidewheninmenu = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.bar.hidewheninmenu = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.barframe.hidewheninmenu = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.sort = 1;
-		playerbeingrevived_player.beingrevivedprogressbar.bar.sort = 2;
-		playerbeingrevived_player.beingrevivedprogressbar.barframe.sort = 3;
-		playerbeingrevived_player.beingrevivedprogressbar thread scripts\zm\_zm_reimagined::hide_on_scoreboard(playerbeingrevived_player);
-		playerbeingrevived_player.beingrevivedprogressbar thread scripts\zm\_zm_reimagined::destroy_on_intermission();
-	}
-
 	if (!isdefined(self.reviveprogressbar))
 	{
 		self.reviveprogressbar = self createprimaryprogressbar();
-		self.reviveprogressbar.bar.color = (0.5, 0.5, 1);
 		self.reviveprogressbar.foreground = 1;
 		self.reviveprogressbar.bar.foreground = 1;
 		self.reviveprogressbar.barframe.foreground = 1;
@@ -464,11 +454,6 @@ afterlife_revive_do_revive(playerbeingrevived, revivergun)
 	self.is_reviving_any++;
 	self thread laststand_clean_up_reviving_any(playerbeingrevived);
 	self.reviveprogressbar updatebar(0.01, 1 / revivetime);
-
-	if (isdefined(playerbeingrevived_player.beingrevivedprogressbar))
-	{
-		playerbeingrevived_player.beingrevivedprogressbar updatebar(0.01, 1 / revivetime);
-	}
 
 	self.revivetexthud.alignx = "center";
 	self.revivetexthud.aligny = "middle";
@@ -880,7 +865,6 @@ afterlife_give_loadout()
 	{
 		self giveweapon(self get_player_melee_weapon());
 		self giveweapon("held_" + self get_player_melee_weapon());
-		self setactionslot(2, "weapon", "held_" + self get_player_melee_weapon());
 	}
 
 	self.do_not_display_equipment_pickup_hint = 1;
@@ -1011,6 +995,7 @@ afterlife_trigger_think()
 			player thread afterlife_trigger_used_vo();
 			self sethintstring("");
 			player.keep_perks = 1;
+			player afterlife_remove(); // entering through the shock box uses an afterlife (vanilla)
 			player.afterlife = 1;
 			player thread afterlife_laststand();
 			e_fx = spawn("script_model", self.origin);

@@ -107,6 +107,10 @@ init_spawnable_weapon_upgrade()
 			}
 		}
 
+		// mapents keep the Reimagined weapon name (so the mod.ff .csc finds the chalk fx),
+		// but the wallbuy gives the vanilla weapon
+		spawn_list[i].zombie_weapon_upgrade = get_original_wallbuy_weapon(spawn_list[i].zombie_weapon_upgrade);
+
 		precachemodel(target_struct.model);
 		unitrigger_stub = spawnstruct();
 		unitrigger_stub.origin = spawn_list[i].origin;
@@ -124,10 +128,11 @@ init_spawnable_weapon_upgrade()
 		absmins = tempmodel getabsmins();
 		absmaxs = tempmodel getabsmaxs();
 		bounds = absmaxs - absmins;
-		unitrigger_stub.script_length = 64;
+		// vanilla wallbuy trigger size
+		unitrigger_stub.script_length = bounds[0] * 0.25;
 		unitrigger_stub.script_width = bounds[1];
 		unitrigger_stub.script_height = bounds[2];
-		unitrigger_stub.origin -= anglestoright(unitrigger_stub.angles) * (bounds[0] * 0.1);
+		unitrigger_stub.origin -= anglestoright(unitrigger_stub.angles) * (unitrigger_stub.script_length * 0.4);
 		unitrigger_stub.target = spawn_list[i].target;
 		unitrigger_stub.targetname = spawn_list[i].targetname;
 		unitrigger_stub.cursor_hint = "HINT_NOICON";
@@ -179,8 +184,9 @@ init_spawnable_weapon_upgrade()
 		}
 		else if (unitrigger_stub.zombie_weapon_upgrade == "claymore_zm")
 		{
-			unitrigger_stub.prompt_and_visibility_func = scripts\zm\replaced\_zm_weap_claymore::claymore_unitrigger_update_prompt;
-			maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(unitrigger_stub, scripts\zm\replaced\_zm_weap_claymore::buy_claymores);
+			// vanilla Claymore: bought only once (no rebuy)
+			unitrigger_stub.prompt_and_visibility_func = maps\mp\zombies\_zm_weap_claymore::claymore_unitrigger_update_prompt;
+			maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(unitrigger_stub, maps\mp\zombies\_zm_weap_claymore::buy_claymores);
 		}
 		else if (unitrigger_stub.zombie_weapon_upgrade == "bouncingbetty_zm")
 		{
@@ -206,6 +212,46 @@ init_spawnable_weapon_upgrade()
 
 	level._spawned_wallbuys = spawn_list;
 	tempmodel delete();
+}
+
+// Reimagined weapons that replaced the vanilla wallbuy weapons
+get_original_wallbuy_weapon(weapon)
+{
+	original = undefined;
+
+	switch (weapon)
+	{
+		case "insas_zm":
+			original = "mp5k_zm";
+			break;
+
+		case "vector_zm":
+			original = "ak74u_zm";
+			break;
+
+		case "sig556_zm":
+			original = "m16_zm";
+			break;
+
+		case "saritch_zm":
+			original = "m14_zm";
+			break;
+
+		case "ballista_zm":
+			if (level.script != "zm_tomb")
+			{
+				original = "rottweil72_zm";
+			}
+
+			break;
+	}
+
+	if (isdefined(original) && isdefined(level.zombie_weapons[original]))
+	{
+		return original;
+	}
+
+	return weapon;
 }
 
 add_dynamic_wallbuy(weapon, wallbuy, pristine)
@@ -251,10 +297,11 @@ add_dynamic_wallbuy(weapon, wallbuy, pristine)
 	absmins = wallmodel getabsmins();
 	absmaxs = wallmodel getabsmaxs();
 	bounds = absmaxs - absmins;
-	unitrigger_stub.script_length = 64;
+	// vanilla wallbuy trigger size
+	unitrigger_stub.script_length = bounds[0] * 0.25;
 	unitrigger_stub.script_width = bounds[1];
 	unitrigger_stub.script_height = bounds[2];
-	unitrigger_stub.origin -= anglestoright(unitrigger_stub.angles) * (bounds[0] * 0.1);
+	unitrigger_stub.origin -= anglestoright(unitrigger_stub.angles) * (unitrigger_stub.script_length * 0.4);
 	unitrigger_stub.target = spawned_wallbuy.target;
 	unitrigger_stub.targetname = "weapon_upgrade";
 	unitrigger_stub.cursor_hint = "HINT_NOICON";
@@ -393,9 +440,46 @@ get_pack_a_punch_weapon_options(weapon)
 		camo_index = 45;
 	}
 
-	lens_index = 0;
-	reticle_index = 0;
-	reticle_color_index = 0;
+	// random Pack-a-Punch lenses and reticles (vanilla)
+	lens_index = randomintrange(0, 6);
+	reticle_index = randomintrange(0, 16);
+	reticle_color_index = randomintrange(0, 6);
+	plain_reticle_index = 16;
+	r = randomint(10);
+	use_plain = r < 3;
+
+	if ("saritch_upgraded_zm" == base)
+	{
+		reticle_index = smiley_face_reticle_index;
+	}
+	else if (use_plain)
+	{
+		reticle_index = plain_reticle_index;
+	}
+
+	scary_eyes_reticle_index = 8;
+	purple_reticle_color_index = 3;
+
+	if (reticle_index == scary_eyes_reticle_index)
+	{
+		reticle_color_index = purple_reticle_color_index;
+	}
+
+	letter_a_reticle_index = 2;
+	pink_reticle_color_index = 6;
+
+	if (reticle_index == letter_a_reticle_index)
+	{
+		reticle_color_index = pink_reticle_color_index;
+	}
+
+	letter_e_reticle_index = 7;
+	green_reticle_color_index = 1;
+
+	if (reticle_index == letter_e_reticle_index)
+	{
+		reticle_color_index = green_reticle_color_index;
+	}
 
 	self.pack_a_punch_weapon_options[weapon] = self calcweaponoptions(camo_index, lens_index, reticle_index, reticle_color_index);
 	return self.pack_a_punch_weapon_options[weapon];
@@ -560,7 +644,8 @@ weapon_give(weapon, is_upgrade, magic_box, nosound)
 		self play_sound_on_ent("purchase");
 	}
 
-	if (is_true(magic_box) && scripts\zm\_zm_reimagined::is_magicbox_wonder_weapon(weapon))
+	// special music only for the Ray Gun (vanilla)
+	if (weapon == "ray_gun_zm")
 	{
 		playsoundatposition("mus_raygun_stinger", (0, 0, 0));
 	}
@@ -604,11 +689,12 @@ ammo_give(weapon)
 
 		if (isdefined(weapon))
 		{
+			// vanilla: ammo can only be bought when the reserve is not full (clip is ignored)
 			stockmax = weaponstartammo(weapon);
-			clipmax = weaponclipsize(weapon);
+			clipcount = self getweaponammoclip(weapon);
 			ammocount = self getammocount(weapon);
 
-			give_ammo = ammocount < (stockmax + clipmax);
+			give_ammo = (ammocount - clipcount) < stockmax;
 
 			if (!give_ammo)
 			{
@@ -617,10 +703,10 @@ ammo_give(weapon)
 				if ("none" != alt_weap)
 				{
 					stockmax = weaponstartammo(alt_weap);
-					clipmax = weaponclipsize(alt_weap);
+					clipcount = self getweaponammoclip(alt_weap);
 					ammocount = self getammocount(alt_weap);
 
-					give_ammo = ammocount < (stockmax + clipmax);
+					give_ammo = (ammocount - clipcount) < stockmax;
 				}
 			}
 		}
@@ -637,13 +723,12 @@ ammo_give(weapon)
 	{
 		self play_sound_on_ent("purchase");
 		self givemaxammo(weapon);
-		self setWeaponAmmoClip(weapon, weaponClipSize(weapon));
+		// buying ammo does not refill the clip (vanilla)
 		alt_weap = weaponaltweaponname(weapon);
 
 		if ("none" != alt_weap)
 		{
 			self givemaxammo(alt_weap);
-			self setWeaponAmmoClip(alt_weap, weaponClipSize(alt_weap));
 		}
 
 		self notify("weapon_ammo_change");
@@ -937,7 +1022,8 @@ get_upgraded_ammo_cost(weapon_name)
 		return level.zombie_weapons[weapon_name].upgraded_ammo_cost;
 	}
 
-	return 2500;
+	// upgraded ammo costs 4500 (vanilla)
+	return 4500;
 }
 
 weapon_set_first_time_hint(cost, ammo_cost)

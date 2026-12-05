@@ -23,7 +23,7 @@ prepare_chalk_weapon_list()
 	if (getdvar("ui_zm_mapstartlocation") == "maze")
 	{
 		level.buildable_wallbuy_weapons[0] = "saritch_zm";
-		level.buildable_wallbuy_weapons[1] = "ballista_zm";
+		level.buildable_wallbuy_weapons[1] = "rottweil72_zm";
 		level.buildable_wallbuy_weapons[2] = "beretta93r_zm";
 		level.buildable_wallbuy_weapons[3] = "pdw57_zm";
 		level.buildable_wallbuy_weapons[4] = "an94_zm";
@@ -37,11 +37,11 @@ prepare_chalk_weapon_list()
 	}
 	else if (getdvar("ui_zm_mapstartlocation") == "street")
 	{
-		level.buildable_wallbuy_weapons[0] = "vector_zm";
+		level.buildable_wallbuy_weapons[0] = "ak74u_zm";
 		level.buildable_wallbuy_weapons[1] = "an94_zm";
 		level.buildable_wallbuy_weapons[2] = "pdw57_zm";
 		level.buildable_wallbuy_weapons[3] = "svu_zm";
-		level.buildable_wallbuy_weapons[4] = "ballista_zm";
+		level.buildable_wallbuy_weapons[4] = "rottweil72_zm";
 		level.buildable_wallbuy_weapons[5] = "870mcs_zm";
 
 		foreach (buildable_wallbuy_weapon in level.buildable_wallbuy_weapons)
@@ -52,21 +52,21 @@ prepare_chalk_weapon_list()
 	}
 	else
 	{
-		level.buildable_wallbuy_weapons[0] = "vector_zm";
+		level.buildable_wallbuy_weapons[0] = "ak74u_zm";
 		level.buildable_wallbuy_weapons[1] = "an94_zm";
 		level.buildable_wallbuy_weapons[2] = "pdw57_zm";
 		level.buildable_wallbuy_weapons[3] = "svu_zm";
 		level.buildable_wallbuy_weapons[4] = "tazer_knuckles_zm";
 		level.buildable_wallbuy_weapons[5] = "870mcs_zm";
 
-		level.buildable_wallbuy_weapon_hints["vector_zm"] = &"ZM_BURIED_WB_VECTOR";
+		level.buildable_wallbuy_weapon_hints["ak74u_zm"] = &"ZM_BURIED_WB_AK74U";
 		level.buildable_wallbuy_weapon_hints["an94_zm"] = &"ZM_BURIED_WB_AN94";
 		level.buildable_wallbuy_weapon_hints["pdw57_zm"] = &"ZM_BURIED_WB_PDW57";
 		level.buildable_wallbuy_weapon_hints["svu_zm"] = &"ZM_BURIED_WB_SVU";
 		level.buildable_wallbuy_weapon_hints["tazer_knuckles_zm"] = &"ZM_BURIED_WB_TAZER";
 		level.buildable_wallbuy_weapon_hints["870mcs_zm"] = &"ZM_BURIED_WB_870MCS";
 
-		level.buildable_wallbuy_pickup_hints["vector_zm"] = &"ZM_BURIED_PU_VECTOR";
+		level.buildable_wallbuy_pickup_hints["ak74u_zm"] = &"ZM_BURIED_PU_AK74U";
 		level.buildable_wallbuy_pickup_hints["an94_zm"] = &"ZM_BURIED_PU_AN94";
 		level.buildable_wallbuy_pickup_hints["pdw57_zm"] = &"ZM_BURIED_PU_PDW57";
 		level.buildable_wallbuy_pickup_hints["svu_zm"] = &"ZM_BURIED_PU_SVU";

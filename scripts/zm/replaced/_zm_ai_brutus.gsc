@@ -54,7 +54,7 @@ init()
 	level.brutus_min_pulls_between_box_spawns = 4;
 	level.brutus_explosive_damage_for_helmet_pop = 1500;
 	level.brutus_explosive_damage_increase = 600;
-	level.brutus_failed_paths_to_teleport = 15;
+	level.brutus_failed_paths_to_teleport = 4;
 	level.brutus_do_prologue = 1;
 	level.brutus_min_spawn_delay = 10.0;
 	level.brutus_max_spawn_delay = 60.0;
@@ -302,18 +302,13 @@ brutus_round_tracker()
 	old_spawn_func = level.round_spawn_func;
 	old_wait_func = level.round_wait_func;
 
-	if (is_classic())
-	{
-		flag_wait_any("activate_cellblock_east", "activate_cellblock_west");
-	}
-
 	while (true)
 	{
 		level waittill("between_round_over");
 
 		players = get_players();
 
-		if (level.round_number < 9)
+		if (level.round_number < 9 && (isdefined(level.is_forever_solo_game) && level.is_forever_solo_game))
 		{
 			continue;
 		}
@@ -600,7 +595,7 @@ brutus_spawn(starting_health, has_helmet, helmet_hits, explosive_dmg_taken, zone
 	self.instakill_func = ::brutus_instakill_override;
 	self.nuke_damage_func = ::brutus_nuke_override;
 	self.melee_anim_func = ::melee_anim_func;
-	self.meleedamage = 100;
+	self.meleedamage = 99;
 	self.custom_item_dmg = 1000;
 	self.brutus_lockdown_state = 0;
 	recalc_zombie_array();
@@ -767,7 +762,7 @@ brutus_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon,
 		return 0;
 	}
 
-	if (is_explosive_damage(meansofdeath) && weapon != "raygun_mark2_zm" && weapon != "raygun_mark2_upgraded_zm")
+	if (is_explosive_damage(meansofdeath))
 	{
 		self.explosive_dmg_taken += damage;
 

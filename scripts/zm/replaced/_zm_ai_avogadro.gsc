@@ -23,7 +23,7 @@ check_range_attack()
 		vec_enemy = enemy.origin - self.origin;
 		dist_sq = lengthsquared(vec_enemy);
 
-		if (dist_sq > 4096 && dist_sq < 360000)
+		if (dist_sq > 14400 && dist_sq < 360000)
 		{
 			vec_facing = anglestoforward(self.angles);
 			norm_facing = vectornormalize(vec_facing);
@@ -63,7 +63,7 @@ check_bolt_impact(enemy)
 				maps\mp\_visionset_mgr::vsmgr_activate("overlay", "zm_ai_avogadro_electrified", enemy, 1, 1);
 				enemy shellshock("electrocution", 1);
 				enemy playsoundtoplayer("zmb_avogadro_electrified", enemy);
-				radiusdamage(enemy.origin + (0, 0, 5), 10, 100, 100, self, "MOD_MELEE");
+				enemy dodamage(60, enemy.origin);
 				enemy notify("avogadro_damage_taken");
 			}
 		}
@@ -139,7 +139,7 @@ avogadro_exit(from)
 
 	if (isdefined(from) && from == "exit_idle")
 	{
-		self.return_round = level.round_number;
+		self.return_round = level.round_number + 1;
 	}
 	else
 	{

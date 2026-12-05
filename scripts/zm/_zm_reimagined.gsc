@@ -8,7 +8,6 @@ main()
 	setDvar("scr_disablePlutoniumFixes", 1);
 
 	replaceFunc(common_scripts\utility::struct_class_init, scripts\zm\replaced\utility::struct_class_init);
-	replaceFunc(maps\mp\animscripts\zm_melee::meleecombat, scripts\zm\replaced\zm_melee::meleecombat);
 	replaceFunc(maps\mp\animscripts\zm_utility::wait_network_frame, scripts\zm\replaced\_zm_utility::wait_network_frame);
 	replaceFunc(maps\mp\animscripts\traverse\zm_shared::dotraverse, scripts\zm\replaced\zm_shared::dotraverse);
 	replaceFunc(maps\mp\gametypes_zm\_damagefeedback::onplayerconnect, scripts\zm\replaced\_damagefeedback::onplayerconnect);
@@ -48,7 +47,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm::last_stand_pistol_swap, scripts\zm\replaced\_zm::last_stand_pistol_swap);
 	replaceFunc(maps\mp\zombies\_zm::last_stand_restore_pistol_ammo, scripts\zm\replaced\_zm::last_stand_restore_pistol_ammo);
 	replaceFunc(maps\mp\zombies\_zm::wait_and_revive, scripts\zm\replaced\_zm::wait_and_revive);
-	replaceFunc(maps\mp\zombies\_zm::player_revive_monitor, scripts\zm\replaced\_zm::player_revive_monitor);
 	replaceFunc(maps\mp\zombies\_zm::player_out_of_playable_area_monitor, scripts\zm\replaced\_zm::player_out_of_playable_area_monitor);
 	replaceFunc(maps\mp\zombies\_zm::player_too_many_weapons_monitor, scripts\zm\replaced\_zm::player_too_many_weapons_monitor);
 	replaceFunc(maps\mp\zombies\_zm::end_game, scripts\zm\replaced\_zm::end_game);
@@ -62,10 +60,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_playerhealth::playerhealthregen, scripts\zm\replaced\_zm_playerhealth::playerhealthregen);
 	replaceFunc(maps\mp\zombies\_zm_utility::init_player_offhand_weapons, scripts\zm\replaced\_zm_utility::init_player_offhand_weapons);
 	replaceFunc(maps\mp\zombies\_zm_utility::give_start_weapon, scripts\zm\replaced\_zm_utility::give_start_weapon);
-	replaceFunc(maps\mp\zombies\_zm_utility::is_headshot, scripts\zm\replaced\_zm_utility::is_headshot);
-	replaceFunc(maps\mp\zombies\_zm_utility::shock_onpain, scripts\zm\replaced\_zm_utility::shock_onpain);
-	replaceFunc(maps\mp\zombies\_zm_utility::create_zombie_point_of_interest, scripts\zm\replaced\_zm_utility::create_zombie_point_of_interest);
-	replaceFunc(maps\mp\zombies\_zm_utility::create_zombie_point_of_interest_attractor_positions, scripts\zm\replaced\_zm_utility::create_zombie_point_of_interest_attractor_positions);
 	replaceFunc(maps\mp\zombies\_zm_utility::get_current_zone, scripts\zm\replaced\_zm_utility::get_current_zone);
 	replaceFunc(maps\mp\zombies\_zm_utility::is_alt_weapon, scripts\zm\replaced\_zm_utility::is_alt_weapon);
 	replaceFunc(maps\mp\zombies\_zm_utility::is_temporary_zombie_weapon, scripts\zm\replaced\_zm_utility::is_temporary_zombie_weapon);
@@ -73,13 +67,11 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_utility::ent_flag_wait_or_timeout, scripts\zm\replaced\_zm_utility::ent_flag_wait_or_timeout);
 	replaceFunc(maps\mp\zombies\_zm_utility::wait_network_frame, scripts\zm\replaced\_zm_utility::wait_network_frame);
 	replaceFunc(maps\mp\zombies\_zm_utility::track_players_intersection_tracker, scripts\zm\replaced\_zm_utility::track_players_intersection_tracker);
-	replaceFunc(maps\mp\zombies\_zm_utility::place_navcard, scripts\zm\replaced\_zm_utility::place_navcard);
 	replaceFunc(maps\mp\zombies\_zm_zonemgr::create_spawner_list, scripts\zm\replaced\_zm_zonemgr::create_spawner_list);
 	replaceFunc(maps\mp\zombies\_zm_ffotd::main_start, scripts\zm\replaced\_zm_ffotd::main_start);
 	replaceFunc(maps\mp\zombies\_zm_ffotd::ffotd_melee_miss_func, scripts\zm\replaced\_zm_ffotd::ffotd_melee_miss_func);
 	replaceFunc(maps\mp\zombies\_zm_score::add_to_player_score, scripts\zm\replaced\_zm_score::add_to_player_score);
 	replaceFunc(maps\mp\zombies\_zm_score::minus_to_player_score, scripts\zm\replaced\_zm_score::minus_to_player_score);
-	replaceFunc(maps\mp\zombies\_zm_score::player_add_points_kill_bonus, scripts\zm\replaced\_zm_score::player_add_points_kill_bonus);
 	replaceFunc(maps\mp\zombies\_zm_laststand::init, scripts\zm\replaced\_zm_laststand::init);
 	replaceFunc(maps\mp\zombies\_zm_laststand::revive_trigger_spawn, scripts\zm\replaced\_zm_laststand::revive_trigger_spawn);
 	replaceFunc(maps\mp\zombies\_zm_laststand::can_revive, scripts\zm\replaced\_zm_laststand::can_revive);
@@ -140,11 +132,29 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_perks::has_perk_paused, scripts\zm\replaced\_zm_perks::has_perk_paused);
 	replaceFunc(maps\mp\zombies\_zm_perks::perk_pause, scripts\zm\replaced\_zm_perks::perk_pause);
 	replaceFunc(maps\mp\zombies\_zm_perks::perk_unpause, scripts\zm\replaced\_zm_perks::perk_unpause);
-	replaceFunc(maps\mp\zombies\_zm_buildables::buildable_place_think, scripts\zm\replaced\_zm_buildables::buildable_place_think);
-	replaceFunc(maps\mp\zombies\_zm_buildables::player_can_build, scripts\zm\replaced\_zm_buildables::player_can_build);
-	replaceFunc(maps\mp\zombies\_zm_buildables::buildable_use_hold_think, scripts\zm\replaced\_zm_buildables::buildable_use_hold_think);
-	replaceFunc(maps\mp\zombies\_zm_buildables::player_build, scripts\zm\replaced\_zm_buildables::player_build);
-	replaceFunc(maps\mp\zombies\_zm_buildables::buildablestub_update_prompt, scripts\zm\replaced\_zm_buildables::buildablestub_update_prompt);
+	// Classic mode uses the vanilla buildable part system;
+	// the Reimagined versions (instant build and buying) are only used in Grief/Survival
+	if (!is_classic())
+	{
+		replaceFunc(maps\mp\zombies\_zm_buildables::buildable_place_think, scripts\zm\replaced\_zm_buildables::buildable_place_think);
+		replaceFunc(maps\mp\zombies\_zm_buildables::player_can_build, scripts\zm\replaced\_zm_buildables::player_can_build);
+		replaceFunc(maps\mp\zombies\_zm_buildables::buildable_use_hold_think, scripts\zm\replaced\_zm_buildables::buildable_use_hold_think);
+		replaceFunc(maps\mp\zombies\_zm_buildables::player_build, scripts\zm\replaced\_zm_buildables::player_build);
+		replaceFunc(maps\mp\zombies\_zm_buildables::buildablestub_update_prompt, scripts\zm\replaced\_zm_buildables::buildablestub_update_prompt);
+	}
+	// Tranzit, Die Rise and Buried (classic): shared parts like MOTD/Origins
+	else if (scripts\zm\replaced\_zm_buildables_shared::is_shared_buildables_map())
+	{
+		scripts\zm\replaced\_zm_buildables_shared::register_shared_buildables();
+		replaceFunc(maps\mp\zombies\_zm_buildables::player_take_piece, scripts\zm\replaced\_zm_buildables_shared::player_take_piece);
+		replaceFunc(maps\mp\zombies\_zm_buildables::piecestub_update_prompt, scripts\zm\replaced\_zm_buildables_shared::piecestub_update_prompt);
+		replaceFunc(maps\mp\zombies\_zm_buildables::piece_spawn_at, scripts\zm\replaced\_zm_buildables_shared::piece_spawn_at);
+		replaceFunc(maps\mp\zombies\_zm_buildables::onplayerlaststand, scripts\zm\replaced\_zm_buildables_shared::onplayerlaststand);
+		replaceFunc(maps\mp\zombies\_zm_buildables::buildablestub_update_prompt, scripts\zm\replaced\_zm_buildables_shared::buildablestub_update_prompt);
+		replaceFunc(maps\mp\zombies\_zm_buildables::buildable_place_think, scripts\zm\replaced\_zm_buildables_shared::buildable_place_think);
+		replaceFunc(maps\mp\zombies\_zm_buildables::player_build, scripts\zm\replaced\_zm_buildables_shared::player_build);
+	}
+
 	replaceFunc(maps\mp\zombies\_zm_buildables::player_progress_bar, scripts\zm\replaced\_zm_buildables::player_progress_bar);
 	replaceFunc(maps\mp\zombies\_zm_power::standard_powered_items, scripts\zm\replaced\_zm_power::standard_powered_items);
 	replaceFunc(maps\mp\zombies\_zm_powerups::init, scripts\zm\replaced\_zm_powerups::init);
@@ -158,7 +168,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_powerups::nuke_powerup, scripts\zm\replaced\_zm_powerups::nuke_powerup);
 	replaceFunc(maps\mp\zombies\_zm_powerups::insta_kill_powerup, scripts\zm\replaced\_zm_powerups::insta_kill_powerup);
 	replaceFunc(maps\mp\zombies\_zm_powerups::double_points_powerup, scripts\zm\replaced\_zm_powerups::double_points_powerup);
-	replaceFunc(maps\mp\zombies\_zm_powerups::func_should_drop_fire_sale, scripts\zm\replaced\_zm_powerups::func_should_drop_fire_sale);
 	replaceFunc(maps\mp\zombies\_zm_powerups::powerup_hud_monitor, scripts\zm\replaced\_zm_powerups::powerup_hud_monitor);
 	replaceFunc(maps\mp\zombies\_zm_pers_upgrades::is_pers_system_disabled, scripts\zm\replaced\_zm_pers_upgrades::is_pers_system_disabled);
 	replaceFunc(maps\mp\zombies\_zm_pers_upgrades_system::check_pers_upgrade, scripts\zm\replaced\_zm_pers_upgrades_system::check_pers_upgrade);
@@ -168,7 +177,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_equipment::equipment_take, scripts\zm\replaced\_zm_equipment::equipment_take);
 	replaceFunc(maps\mp\zombies\_zm_equipment::limited_equipment_in_use, scripts\zm\replaced\_zm_equipment::limited_equipment_in_use);
 	replaceFunc(maps\mp\zombies\_zm_clone::spawn_player_clone, scripts\zm\replaced\_zm_clone::spawn_player_clone);
-	replaceFunc(maps\mp\zombies\_zm_spawner::zombie_spawn_init, scripts\zm\replaced\_zm_spawner::zombie_spawn_init);
 	replaceFunc(maps\mp\zombies\_zm_spawner::zombie_damage, scripts\zm\replaced\_zm_spawner::zombie_damage);
 	replaceFunc(maps\mp\zombies\_zm_spawner::enemy_death_detection, scripts\zm\replaced\_zm_spawner::enemy_death_detection);
 	replaceFunc(maps\mp\zombies\_zm_spawner::zombie_gib_on_damage, scripts\zm\replaced\_zm_spawner::zombie_gib_on_damage);
@@ -183,7 +191,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_ai_basic::find_flesh, scripts\zm\replaced\_zm_ai_basic::find_flesh);
 	replaceFunc(maps\mp\zombies\_zm_ai_basic::inert_wakeup, scripts\zm\replaced\_zm_ai_basic::inert_wakeup);
 	replaceFunc(maps\mp\zombies\_zm_ai_basic::grenade_watcher, scripts\zm\replaced\_zm_ai_basic::grenade_watcher);
-	replaceFunc(maps\mp\zombies\_zm_ai_dogs::enable_dog_rounds, scripts\zm\replaced\_zm_ai_dogs::enable_dog_rounds);
 	replaceFunc(maps\mp\zombies\_zm_ai_dogs::special_dog_spawn, scripts\zm\replaced\_zm_ai_dogs::special_dog_spawn);
 	replaceFunc(maps\mp\zombies\_zm_ai_dogs::waiting_for_next_dog_spawn, scripts\zm\replaced\_zm_ai_dogs::waiting_for_next_dog_spawn);
 	replaceFunc(maps\mp\zombies\_zm_melee_weapon::init, scripts\zm\replaced\_zm_melee_weapon::init);
@@ -194,7 +201,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_weap_ballistic_knife::watch_use_trigger, scripts\zm\replaced\_zm_weap_ballistic_knife::watch_use_trigger);
 	replaceFunc(maps\mp\zombies\_zm_weap_ballistic_knife::pick_up, scripts\zm\replaced\_zm_weap_ballistic_knife::pick_up);
 	replaceFunc(maps\mp\zombies\_zm_weap_claymore::claymore_watch, scripts\zm\replaced\_zm_weap_claymore::claymore_watch);
-	replaceFunc(maps\mp\zombies\_zm_weap_cymbal_monkey::init, scripts\zm\replaced\_zm_weap_cymbal_monkey::init);
 	replaceFunc(maps\mp\zombies\_zm_weap_cymbal_monkey::player_handle_cymbal_monkey, scripts\zm\replaced\_zm_weap_cymbal_monkey::player_handle_cymbal_monkey);
 	replaceFunc(maps\mp\zombies\_zm_perk_divetonuke::divetonuke_precache, scripts\zm\replaced\_zm_perk_divetonuke::divetonuke_precache);
 	replaceFunc(maps\mp\zombies\_zm_perk_divetonuke::divetonuke_perk_machine_setup, scripts\zm\replaced\_zm_perk_divetonuke::divetonuke_perk_machine_setup);
@@ -213,7 +219,6 @@ main()
 	init_dvars();
 	perk_changes();
 	powerup_changes();
-	disable_navcards();
 
 	if (is_encounter())
 	{
@@ -227,12 +232,11 @@ init()
 	precache_strings();
 	precache_status_icons();
 
-	level.using_solo_revive = 0;
-	level.claymores_max_per_player = 20;
 	level.powerup_intro_vox = undefined;
 	level.hotjoin_player_setup = undefined;
 	level.player_too_many_players_check = 0;
-	level.player_starting_health = 150;
+	// vanilla health (2 hits)
+	level.player_starting_health = 100;
 	level.lowertextyalign = "CENTER";
 	level.lowertexty = 40;
 
@@ -242,6 +246,9 @@ init()
 	}
 
 	set_dvars();
+
+	// test commands (only work with "set reimagined_debug 1")
+	scripts\zm\reimagined\_zm_debug::debug_init();
 
 	add_objectives();
 
@@ -258,12 +265,6 @@ init()
 	level thread on_intermission();
 
 	level thread post_init();
-
-	level thread enemy_counter_hud();
-
-	level thread timer_hud();
-
-	level thread swap_marathon_perk();
 
 	level thread disable_story_vo();
 
@@ -388,6 +389,10 @@ spawn_mystery_box_blocks_and_collision()
 			{
 				chests_to_spawn_ents[chests_to_spawn_ents.size] = chest;
 			}
+			else if (chest.script_noteworthy == "cabin_chest") // Cabin box
+			{
+				chests_to_spawn_ents[chests_to_spawn_ents.size] = chest;
+			}
 		}
 		else if (level.script == "zm_highrise")
 		{
@@ -399,7 +404,7 @@ spawn_mystery_box_blocks_and_collision()
 			{
 				chests_to_spawn_ents[chests_to_spawn_ents.size] = chest;
 			}
-			else if (chest.script_noteworthy == "orange_level3_chest")
+			else if (chest.script_noteworthy == "blue_level5_chest") // new maze box
 			{
 				chests_to_spawn_ents[chests_to_spawn_ents.size] = chest;
 			}
@@ -571,12 +576,6 @@ on_player_spawned()
 
 			self thread init_player_fx_ent();
 
-			self thread health_bar_hud();
-			self thread zone_name_hud();
-
-			self thread damaged_blood_fx();
-			self thread veryhurt_blood_fx();
-
 			self thread last_held_primary_weapon_tracker();
 
 			self thread held_melee_weapon_world_model_fix();
@@ -610,7 +609,6 @@ on_player_spawned()
 
 		self set_perks();
 		self set_favorite_wall_weapons();
-		self disable_lean();
 	}
 }
 
@@ -632,11 +630,7 @@ on_player_downed()
 
 		self.play_damaged_blood_fx = 1;
 
-		self.statusicon = "hud_status_revive";
-
 		objective_setgamemodeflags(self.obj_ind, 2);
-
-		self thread bleedout_bar_hud();
 	}
 }
 
@@ -651,7 +645,6 @@ on_player_revived()
 
 		if (isDefined(self.e_chugabud_corpse))
 		{
-			self.statusicon = "specialty_chugabud_zombies";
 		}
 		else
 		{
@@ -664,7 +657,6 @@ on_player_revived()
 
 		if (!is_true(self.is_zombie))
 		{
-			self thread player_revive_protection();
 		}
 	}
 }
@@ -680,12 +672,9 @@ on_player_fake_revive()
 
 		if (is_true(level.zombiemode_using_chugabud_perk))
 		{
-			self.statusicon = "specialty_chugabud_zombies";
 		}
 		else if (is_true(level.zombiemode_using_afterlife))
 		{
-			self.statusicon = "hud_status_afterlife";
-
 			objective_setgamemodeflags(self.obj_ind, 0);
 		}
 	}
@@ -764,33 +753,18 @@ post_init()
 	level.ta_tellerfee = 0;
 	level.weapon_locker_online = 0;
 	level.disable_melee_wallbuy_icons = 0;
-	level.dont_link_common_wallbuys = 1;
-	level.magicbox_timeout = 9;
-	level.packapunch_timeout = 12;
-	level.perk_purchase_limit = 9;
-	level._random_zombie_perk_cost = 2500;
+	// vanilla time to take a weapon from the box (12 s) and from Pack-a-Punch (15 s)
+	level.magicbox_timeout = 12;
+	level.packapunch_timeout = 15;
 	level.flopper_network_optimized = 0;
 	level.equipment_etrap_needs_power = 0;
 	level.equipment_turret_needs_power = 0;
 	level.equipment_subwoofer_needs_power = 0;
-	level.limited_weapons["ray_gun_zm"] = 8;
-	level.limited_weapons["raygun_mark2_zm"] = 1;
 
-	if (isDefined(level.zombie_weapons["slipgun_zm"]))
-	{
-		level.zombie_weapons["slipgun_zm"].upgrade_name = "slipgun_upgraded_zm";
-		level.zombie_weapons_upgraded["slipgun_upgraded_zm"] = "slipgun_zm";
-	}
-
-	level.zombie_vars["riotshield_hit_points"] = 1500;
-	level.zombie_vars["slipgun_reslip_rate"] = 0;
 	level.zombie_vars["zombie_perk_divetonuke_min_damage"] = 1000;
 	level.zombie_vars["zombie_perk_divetonuke_max_damage"] = 5000;
-	level.players_can_damage_riotshields = 1;
-	level.speed_change_round = undefined;
 	level.playersuicideallowed = undefined;
 	level.disable_free_perks_before_power = undefined;
-	level.custom_random_perk_weights = undefined;
 	level.should_respawn_func = ::should_respawn;
 
 	disable_carpenter();
@@ -799,12 +773,11 @@ post_init()
 
 	zone_changes();
 
-	jetgun_remove_forced_weapon_switch();
-
-	level thread wallbuy_cost_changes();
+	jetgun_remove_forced_weapon_switch(); // Jet Gun change kept from Reimagined
 
 	level thread buildbuildables();
 	level thread buildcraftables();
+	level thread buildable_take_hints_original();
 }
 
 add_objectives()
@@ -860,11 +833,10 @@ set_dvars()
 
 	setDvar("playerPushAmount", 1);
 
-	setDvar("player_backSpeedScale", 1);
-	setDvar("player_strafeSpeedScale", 1);
 	setDvar("player_zombieSpeedScale", 1.1);
 	setDvar("player_zombieSprintSpeedScale", 1.1);
 
+	// Reimagined knife range kept (64, same as BO1)
 	setDvar("player_meleeRange", 64);
 	setDvar("player_zombieMeleeRange", 64);
 
@@ -873,49 +845,31 @@ set_dvars()
 	setDvar("player_breath_gasp_lerp", 0);
 
 	// can't set to exactly 90 or else looking completely up or down will cause the player to move in the opposite direction
-	setDvar("player_view_pitch_up", 89.9999);
-	setDvar("player_view_pitch_down", 89.9999);
 
 	setDvar("player_sliding_velocity_cap", 80);
 	setDvar("player_sliding_wishspeed", 800);
 
 	setDvar("player_sprintFix", 1);
 
-	setDvar("dtp_post_move_pause", 0);
-	setDvar("dtp_startup_delay", 100);
-	setDvar("dtp_exhaustion_window", 100);
-
 	setDvar("turret_SentryForceManualTarget", 1);
 
-	setDvar("penetrationCount", 100);
-
-	setDvar("perk_weapRateEnhanced", 0);
+	// Double Tap 2.0 fires 2 bullets per shot (vanilla)
+	setDvar("perk_weapRateEnhanced", 1);
 	setDvar("perk_weapSpreadAds", 1);
-	setDvar("perk_speedMultiplier", 1.1);
-
-	setDvar("riotshield_melee_damage_scale", 1);
-	setDvar("riotshield_bullet_damage_scale", 1);
-	setDvar("riotshield_explosive_damage_scale", 1);
-	setDvar("riotshield_projectile_damage_scale", 1);
-	setDvar("riotshield_deployed_health", 1500);
 
 	setDvar("g_fix_entity_leaks", 1);
 
 	setDvar("g_friendlyfireDist", 0);
 
-	setDvar("bg_fallDamageScale", 0);
-
 	setDvar("bg_burstFireInputFix", 1);
 
-	setDvar("bg_forceMinePlant", 1);
+	setDvar("bg_forceMinePlant", 0);
 
-	setDvar("bg_ladder_pitchmove", 0);
+	setDvar("bg_minigun_prevent_spin_while_not_ready", 0);
+	setDvar("bg_minigun_disable_ads_spin", 0);
 
-	setDvar("bg_minigun_prevent_spin_while_not_ready", 1);
-	setDvar("bg_minigun_disable_ads_spin", 1);
-
-	setDvar("bg_jetgun_prevent_spin_while_not_ready", 1);
-	setDvar("bg_jetgun_disable_z_thrust", 1);
+	setDvar("bg_jetgun_prevent_spin_while_not_ready", 1); // Jet Gun change kept from Reimagined
+	setDvar("bg_jetgun_disable_z_thrust", 1); // Jet Gun change kept from Reimagined
 	setDvar("bg_jetgun_fix_spin", 1);
 
 	if (maps\mp\zombies\_zm_weapons::is_weapon_included("metalstorm_mms_zm"))
@@ -929,9 +883,9 @@ set_dvars()
 		setDvar("bg_chargeShotQueueTime", 500);
 	}
 
-	setDvar("bg_chargeShotEmptyFire", 1);
-	setDvar("bg_chargeShotAllowChargingWithoutRepress", 1);
-	setDvar("bg_chargeShotPreventChargingWhileNotReady", 1);
+	setDvar("bg_chargeShotEmptyFire", 0);
+	setDvar("bg_chargeShotAllowChargingWithoutRepress", 0);
+	setDvar("bg_chargeShotPreventChargingWhileNotReady", 0);
 }
 
 set_client_dvars()
@@ -970,7 +924,7 @@ set_client_dvars()
 	    "bg_chargeShotPreventChargingWhileNotReady", getDvar("bg_chargeShotPreventChargingWhileNotReady"));
 
 	self setClientDvars(
-	    "aim_automelee_enabled", 0,
+	    "aim_automelee_enabled", 1, // vanilla knife lunge (Reimagined used 0)
 	    "cg_friendlyNameFadeIn", 0,
 	    "cg_friendlyNameFadeOut", 250,
 	    "cg_enemyNameFadeIn", 0,
@@ -996,8 +950,8 @@ set_client_dvars()
 	    "additionalPrimaryWeaponName", "",
 	    "ui_gametype_pro_lobby", getDvar("ui_gametype_pro"));
 
-	self thread set_client_dvar_loop("r_fog");
-	self thread set_client_dvar_loop("r_dof_enable");
+	self setClientDvar("r_fog", 1);
+	self setClientDvar("r_dof_enable", 1);
 }
 
 set_client_dvar_loop(dvar)
@@ -1020,9 +974,6 @@ set_client_dvar_loop(dvar)
 
 set_perks()
 {
-	self setperk("specialty_unlimitedsprint");
-	self setperk("specialty_fastmantle");
-	self setperk("specialty_fastladderclimb");
 }
 
 set_favorite_wall_weapons()
@@ -1964,41 +1915,23 @@ perk_changes()
 		return;
 	}
 
-	if (getdvar("mapname") == "zm_highrise")
+	// Stamin-Up on MOTD (Cafeteria)
+	if (getdvar("mapname") == "zm_prison")
 	{
 		level.zombiemode_using_marathon_perk = 1;
 	}
 
-	if (getdvar("mapname") == "zm_transit" || getdvar("mapname") == "zm_highrise" || getdvar("mapname") == "zm_prison" || getdvar("mapname") == "zm_buried" || getdvar("mapname") == "zm_tomb")
+	// PhD Flopper on Die Rise and Origins
+	if (getdvar("mapname") == "zm_highrise" || getdvar("mapname") == "zm_tomb")
 	{
 		level.zombiemode_using_divetonuke_perk = 1;
 		maps\mp\zombies\_zm_perk_divetonuke::enable_divetonuke_perk_for_level();
 	}
 
-	if (getdvar("mapname") == "zm_transit" || getdvar("mapname") == "zm_buried" || getdvar("mapname") == "zm_tomb")
+	// Deadshot on Origins
+	if (getdvar("mapname") == "zm_tomb")
 	{
 		level.zombiemode_using_deadshot_perk = 1;
-	}
-
-	if (getdvar("mapname") == "zm_transit" || getdvar("mapname") == "zm_prison")
-	{
-		level.zombiemode_using_additionalprimaryweapon_perk = 1;
-	}
-
-	if (getdvar("mapname") == "zm_buried")
-	{
-		level.zombiemode_using_tombstone_perk = 1;
-	}
-
-	if (getdvar("mapname") == "zm_transit")
-	{
-		level.zombiemode_using_chugabud_perk = 1;
-		level.whos_who_client_setup = 1;
-		level.vsmgr_prio_visionset_zm_whos_who = 123;
-
-		registerclientfield("actor", "clientfield_whos_who_clone_glow_shader", 5000, 1, "int");
-		registerclientfield("toplayer", "clientfield_whos_who_audio", 5000, 1, "int");
-		registerclientfield("toplayer", "clientfield_whos_who_filter", 5000, 1, "int");
 	}
 }
 
@@ -2025,31 +1958,10 @@ weapon_changes()
 
 		include_weapon("held_tazer_knuckles_zm", 0);
 		register_melee_weapon_for_level("held_tazer_knuckles_zm");
-
-		level.laststandpistol = "fnp45_zm";
-		level.default_laststandpistol = "fnp45_zm";
-		level.default_solo_laststandpistol = "fnp45_upgraded_zm";
-		level.start_weapon = "fnp45_zm";
-		include_weapon("fnp45_zm", 0);
-		include_weapon("fnp45_upgraded_zm", 0);
-		add_limited_weapon("fnp45_zm", 0);
-		add_zombie_weapon("fnp45_zm", "fnp45_upgraded_zm", &"WEAPON_FNP45", 500, "", "", undefined, 1);
 	}
 
 	if (level.script == "zm_transit")
 	{
-		include_weapon("an94_zm", 0);
-		include_weapon("an94_upgraded_zm", 0);
-		add_zombie_weapon("an94_zm", "an94_upgraded_zm", &"ZOMBIE_WEAPON_AN94", 1500, "", "", undefined, 1);
-
-		include_weapon("pdw57_zm", 0);
-		include_weapon("pdw57_upgraded_zm", 0);
-		add_zombie_weapon("pdw57_zm", "pdw57_upgraded_zm", &"ZOMBIE_WEAPON_PDW57", 1000, "", "", undefined, 1);
-
-		include_weapon("svu_zm", 0);
-		include_weapon("svu_upgraded_zm", 0);
-		add_zombie_weapon("svu_zm", "svu_upgraded_zm", &"ZOMBIE_WEAPON_SVU", 1000, "", "", undefined, 1);
-
 		include_weapon("metalstorm_mms_zm");
 		include_weapon("metalstorm_mms_upgraded_zm", 0);
 		add_limited_weapon("metalstorm_mms_zm", 1);
@@ -2078,14 +1990,6 @@ weapon_changes()
 
 		include_weapon("held_spork_zm_alcatraz", 0);
 		register_melee_weapon_for_level("held_spork_zm_alcatraz");
-
-		include_weapon("sticky_grenade_zm", 0);
-		add_zombie_weapon("sticky_grenade_zm", undefined, &"ZOMBIE_WEAPON_STICKY_GRENADE", 250, "wpck_explo", "", 250);
-		register_lethal_grenade_for_level("sticky_grenade_zm");
-
-		maps\mp\zombies\_zm_weapons::register_zombie_weapon_callback("willy_pete_zm", ::player_give_willy_pete);
-		register_tactical_grenade_for_level("willy_pete_zm");
-		level.zombie_weapons["willy_pete_zm"].is_in_box = 1;
 	}
 
 	if (level.script == "zm_tomb")
@@ -2107,69 +2011,6 @@ weapon_changes()
 
 		include_weapon("held_one_inch_punch_lightning_zm", 0);
 		register_melee_weapon_for_level("held_one_inch_punch_lightning_zm");
-
-		include_weapon("bouncingbetty_zm", 0);
-		add_zombie_weapon("bouncingbetty_zm", undefined, &"ZOMBIE_WEAPON_BOUNCINGBETTY", 1000, "wpck_explo", "", undefined, 1);
-		register_placeable_mine_for_level("bouncingbetty_zm");
-	}
-
-	if (isdefined(level.zombie_weapons["saritch_zm"]))
-	{
-		level.zombie_weapons["saritch_zm"].is_in_box = 0;
-		level.zombie_weapons["saritch_zm"].cost = 500;
-		level.zombie_weapons["saritch_zm"].ammo_cost = 250;
-		level.vox.speaker["player"].alias["weapon_pickup"]["saritch_zm"] = "";
-	}
-	else
-	{
-		include_weapon("saritch_zm", 0);
-		include_weapon("saritch_upgraded_zm", 0);
-		add_zombie_weapon("saritch_zm", "saritch_upgraded_zm", &"ZOMBIE_WEAPON_SARITCH", 500, "", "", undefined, 1);
-	}
-
-	if (!isdefined(level.zombie_weapons["ballista_zm"]))
-	{
-		include_weapon("ballista_zm", 0);
-		include_weapon("ballista_upgraded_zm", 0);
-		add_zombie_weapon("ballista_zm", "ballista_upgraded_zm", &"ZMWEAPON_BALLISTA_WALLBUY", 500, "", "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["mp5k_zm"]))
-	{
-		include_weapon("insas_zm", 0);
-		include_weapon("insas_upgraded_zm", 0);
-		add_zombie_weapon("insas_zm", "insas_upgraded_zm", &"ZOMBIE_WEAPON_INSAS", 1000, "", "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["ak74u_zm"]))
-	{
-		include_weapon("vector_zm", 0);
-		include_weapon("vector_upgraded_zm", 0);
-		add_zombie_weapon("vector_zm", "vector_upgraded_zm", &"ZOMBIE_WEAPON_VECTOR", 1200, "", "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["ak74u_extclip_zm"]))
-	{
-		level.zombie_weapons["ak74u_extclip_zm"].is_in_box = 0;
-
-		include_weapon("vector_extclip_zm");
-		include_weapon("vector_extclip_upgraded_zm", 0);
-		add_zombie_weapon("vector_extclip_zm", "vector_extclip_upgraded_zm", &"ZOMBIE_WEAPON_VECTOR", 1200, "wpck_smg", "", undefined, 1);
-		add_shared_ammo_weapon("vector_extclip_zm", "vector_zm");
-	}
-
-	if (level.script == "zm_buried")
-	{
-		include_weapon("qcw05_zm");
-		include_weapon("qcw05_upgraded_zm", 0);
-		add_zombie_weapon("qcw05_zm", "qcw05_upgraded_zm", &"ZOMBIE_WEAPON_QCW05", 1000, "wpck_chicom", "", undefined, 1);
-	}
-
-	if (level.script == "zm_nuked" || level.script == "zm_transit" || level.script == "zm_highrise" || level.script == "zm_buried")
-	{
-		include_weapon("mp7_zm");
-		include_weapon("mp7_upgraded_zm", 0);
-		add_zombie_weapon("mp7_zm", "mp7_upgraded_zm", &"WEAPON_MP7", 1000, "", "", undefined, 1);
 	}
 
 	if (level.script == "zm_nuked" || level.script == "zm_transit" || level.script == "zm_highrise" || level.script == "zm_buried" || level.script == "zm_prison" || level.script == "zm_tomb")
@@ -2184,125 +2025,12 @@ weapon_changes()
 		include_weapon("peacekeeper_zm");
 		include_weapon("peacekeeper_upgraded_zm", 0);
 		add_zombie_weapon("peacekeeper_zm", "peacekeeper_upgraded_zm", &"WEAPON_PEACEKEEPER", 1000, vox, "", undefined, 1);
-	}
 
-	if (isdefined(level.zombie_weapons["m16_zm"]))
-	{
-		include_weapon("sig556_zm", 0);
-		include_weapon("sig556_upgraded_zm", 0);
-		add_zombie_weapon("sig556_zm", "sig556_upgraded_zm", &"ZOMBIE_WEAPON_SIG556", 1200, "", "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["python_zm"]))
-	{
-		level.zombie_weapons["python_zm"].is_in_box = 0;
-	}
-
-	if (level.script == "zm_buried")
-	{
-		level.zombie_weapons["judge_zm"].is_in_box = 0;
-	}
-	else if (level.script == "zm_tomb")
-	{
-		include_weapon("judge_zm");
-		include_weapon("judge_upgraded_zm", 0);
-		add_zombie_weapon("judge_zm", "judge_upgraded_zm", &"ZOMBIE_WEAPON_JUDGE", 1000, "wpck_pistol", "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["galil_zm"]))
-	{
-		level.zombie_weapons["galil_zm"].is_in_box = 0;
-	}
-
-	if (level.script == "zm_transit" || level.script == "zm_highrise" || level.script == "zm_buried" || level.script == "zm_prison" || level.script == "zm_tomb")
-	{
-		vox = "";
-
-		if (level.script == "zm_prison")
+		// the vanilla attachment table has no Peacekeeper (Reimagined weapon): keep the default attachment Reimagined used
+		if (isdefined(level.zombie_weapons["peacekeeper_zm"]) && !isdefined(level.zombie_weapons["peacekeeper_zm"].default_attachment))
 		{
-			vox = "wpck_mg";
+			level.zombie_weapons["peacekeeper_zm"].default_attachment = "grip+reflex";
 		}
-		else if (level.script == "zm_tomb")
-		{
-			vox = "wpck_rifle";
-		}
-
-		include_weapon("hk416_zm");
-		include_weapon("hk416_upgraded_zm", 0);
-		add_zombie_weapon("hk416_zm", "hk416_upgraded_zm", &"ZOMBIE_WEAPON_HK416", 1000, vox, "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["fnfal_zm"]))
-	{
-		level.zombie_weapons["fnfal_zm"].is_in_box = 0;
-
-		vox = "wpck_fal";
-
-		if (level.script == "zm_prison")
-		{
-			vox = "wpck_mg";
-		}
-		else if (level.script == "zm_tomb")
-		{
-			vox = "wpck_rifle";
-		}
-
-		include_weapon("sa58_zm");
-		include_weapon("sa58_upgraded_zm", 0);
-		add_zombie_weapon("sa58_zm", "sa58_upgraded_zm", &"WEAPON_SA58", 1000, vox, "", undefined, 1);
-	}
-
-	if (level.script == "zm_buried")
-	{
-		include_weapon("xm8_zm");
-		include_weapon("xm8_upgraded_zm", 0);
-		add_zombie_weapon("xm8_zm", "xm8_upgraded_zm", &"ZOMBIE_WEAPON_XM8", 1000, "wpck_m8a1", "", undefined, 1);
-	}
-
-	if (level.script == "zm_buried")
-	{
-		include_weapon("type95_zm");
-		include_weapon("type95_upgraded_zm", 0);
-		add_zombie_weapon("type95_zm", "type95_upgraded_zm", &"ZOMBIE_WEAPON_TYPE95", 1000, "wpck_type25", "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["rpd_zm"]))
-	{
-		level.zombie_weapons["rpd_zm"].is_in_box = 0;
-	}
-
-	if (level.script == "zm_nuked" || level.script == "zm_transit" || level.script == "zm_highrise" || level.script == "zm_buried")
-	{
-		include_weapon("mk48_zm");
-		include_weapon("mk48_upgraded_zm", 0);
-		add_zombie_weapon("mk48_zm", "mk48_upgraded_zm", &"WEAPON_MK48", 1000, "wpck_rpd", "", undefined, 1);
-	}
-
-	if (level.script == "zm_prison")
-	{
-		include_weapon("qbb95_zm");
-		include_weapon("qbb95_upgraded_zm", 0);
-		add_zombie_weapon("qbb95_zm", "qbb95_upgraded_zm", &"WEAPON_QBB95", 1000, "wpck_mg", "", undefined, 1);
-	}
-
-	if (isdefined(level.zombie_weapons["barretm82_zm"]))
-	{
-		level.zombie_weapons["barretm82_zm"].is_in_box = 0;
-
-		vox = "wpck_m82a1";
-
-		if (level.script == "zm_transit" || level.script == "zm_nuked")
-		{
-			vox = "sniper";
-		}
-		else if (level.script == "zm_prison")
-		{
-			vox = "wpck_snipe";
-		}
-
-		include_weapon("as50_zm");
-		include_weapon("as50_upgraded_zm", 0);
-		add_zombie_weapon("as50_zm", "as50_upgraded_zm", &"WEAPON_AS50", 1000, vox, "", undefined, 1);
 	}
 
 	if (level.script == "zm_tomb")
@@ -2316,18 +2044,6 @@ weapon_changes()
 		precacheitem("crossbow_explosive_bolt_upgraded_zm");
 	}
 
-	if (isdefined(level.zombie_weapons["beretta93r_extclip_zm"]))
-	{
-		level.zombie_weapons["beretta93r_extclip_zm"].is_in_box = 0;
-	}
-
-	if (level.script == "zm_tomb")
-	{
-		level.zombie_weapons["fivesevendw_zm"].cost = 1100;
-		level.zombie_weapons["fivesevendw_zm"].ammo_cost = 550;
-		add_shared_ammo_weapon("fivesevendw_zm", "fiveseven_zm");
-	}
-
 	if (level.script == "zm_tomb")
 	{
 		include_weapon("mp44_fastads_zm");
@@ -2336,33 +2052,15 @@ weapon_changes()
 		add_shared_ammo_weapon("mp44_fastads_zm", "mp44_zm");
 	}
 
-	if (isdefined(level.zombie_weapons["evoskorpion_zm"]))
+	// Tranzit Zombie Shield in the alternate modes of maps without a shield
+	if (is_encounter() && (level.script == "zm_nuked" || level.script == "zm_highrise" || level.script == "zm_buried"))
 	{
-		level.zombie_weapons["evoskorpion_zm"].cost = 1400;
-		level.zombie_weapons["evoskorpion_zm"].ammo_cost = 700;
-	}
-
-	if (isdefined(level.zombie_weapons["scar_zm"]))
-	{
-		level.zombie_weapons["scar_zm"].cost = 1600;
-		level.zombie_weapons["scar_zm"].ammo_cost = 800;
-	}
-
-	if (isdefined(level.zombie_weapons["mg08_zm"]))
-	{
-		level.zombie_weapons["mg08_zm"].cost = 2000;
-		level.zombie_weapons["mg08_zm"].ammo_cost = 1000;
-	}
-
-	if (isdefined(level.zombie_weapons["ksg_zm"]))
-	{
-		level.zombie_weapons["ksg_zm"].cost = 1800;
-		level.zombie_weapons["ksg_zm"].ammo_cost = 900;
-	}
-
-	if (level.script == "zm_transit" || level.script == "zm_nuked" || level.script == "zm_highrise" || level.script == "zm_prison")
-	{
-		level.zombie_lethal_grenade_player_init = "sticky_grenade_zm";
+		include_equipment("riotshield_zm");
+		register_equipment_for_level("riotshield_zm");
+		include_weapon("riotshield_zm", 0);
+		add_zombie_weapon("riotshield_zm", undefined, &"ZOMBIE_WEAPON_RIOTSHIELD", 2000, "riot", "", undefined);
+		scripts\zm\reimagined\_zm_weap_riotshield::init();
+		level.zm_shield_set_health_func = scripts\zm\reimagined\_zm_weap_riotshield::player_set_shield_health;
 	}
 }
 
@@ -2695,15 +2393,9 @@ buildbuildables()
 		{
 			level.buildables_available = array("turbine", "riotshield_zm", "turret", "electric_trap", "jetgun_zm");
 
-			buildbuildable("turbine");
-			buildbuildable("electric_trap");
-			buildbuildable("turret");
-			buildbuildable("riotshield_zm");
-			buildbuildable("jetgun_zm");
+			// power switch and Pack-a-Punch come prebuilt
 			buildbuildable("powerswitch", 1);
 			buildbuildable("pap", 1);
-			buildbuildable("sq_common", 1);
-			buildbuildable("dinerhatch", 1, 0);
 
 			// power switch is not showing up from forced build
 			show_powerswitch();
@@ -2711,10 +2403,6 @@ buildbuildables()
 		else if (level.script == "zm_highrise")
 		{
 			level.buildables_available = array("springpad_zm", "slipgun_zm");
-
-			buildbuildable("slipgun_zm");
-			buildbuildable("springpad_zm");
-			buildbuildable("sq_common", 1);
 		}
 		else if (level.script == "zm_buried")
 		{
@@ -2722,18 +2410,6 @@ buildbuildables()
 			wait 1;
 
 			level.buildables_available = array("subwoofer_zm", "springpad_zm", "headchopper_zm");
-
-			removebuildable("keys_zm");
-			removebuildable("booze");
-			removebuildable("candy");
-			removebuildable("sloth");
-			buildbuildable("turbine");
-			buildbuildable("subwoofer_zm");
-			buildbuildable("springpad_zm");
-			buildbuildable("headchopper_zm");
-			buildbuildable("sq_common", 1);
-			buildbuildable("buried_sq_bt_m_tower", 0, 1, 1, ::onuseplantobject_mtower);
-			buildbuildable("buried_sq_bt_r_tower", 0, 1, 1, ::onuseplantobject_rtower);
 		}
 	}
 	else
@@ -2752,6 +2428,75 @@ buildbuildables()
 			removebuildable("turbine", "buried");
 		}
 	}
+}
+
+// Vanilla prompt for taking a finished buildable ("Hold ... for Turbine"), with no cost.
+// The Reimagined prompts with cost live in mod.ff (english/localizedstrings/reimagined.str),
+// so in classic mode they are replaced by plain text here.
+buildable_take_hints_original()
+{
+	if (!is_classic())
+	{
+		return;
+	}
+
+	flag_wait("initial_blackscreen_passed");
+	wait 3; // wait for Buried to randomize its workbenches
+
+	if (!isdefined(level.buildable_stubs))
+	{
+		return;
+	}
+
+	foreach (stub in level.buildable_stubs)
+	{
+		if (!isdefined(stub.weaponname))
+		{
+			continue;
+		}
+
+		name = get_buildable_take_name(stub.weaponname);
+
+		if (isdefined(name))
+		{
+			stub.trigger_hintstring = "Hold ^3[{+activate}]^7 for " + name;
+		}
+	}
+}
+
+get_buildable_take_name(weaponname)
+{
+	switch (weaponname)
+	{
+		case "equip_turbine_zm":
+			return "Turbine";
+
+		case "riotshield_zm":
+			return "Zombie Shield";
+
+		case "equip_turret_zm":
+			return "Turret";
+
+		case "equip_electrictrap_zm":
+			return "Electric Trap";
+
+		case "jetgun_zm":
+			return "Jet Gun";
+
+		case "slipgun_zm":
+			return "Sliquifier";
+
+		case "equip_springpad_zm":
+			return "Trample Steam";
+
+		case "equip_subwoofer_zm":
+			return "Subsurface Resonator";
+
+		case "equip_headchopper_zm":
+			return "Head Chopper";
+	}
+
+	return undefined;
 }
 
 buildbuildable(buildable, craft = 0, remove_pieces = 1, solo_pool = 0, onuse)
@@ -2955,14 +2700,9 @@ buildcraftables()
 	{
 		if (level.script == "zm_prison")
 		{
-			buildcraftable("alcatraz_shield_zm");
-			buildcraftable("packasplat");
 		}
 		else if (level.script == "zm_tomb")
 		{
-			buildcraftable("tomb_shield_zm");
-			buildcraftable("equip_dieseldrone_zm");
-			takecraftableparts("gramophone");
 		}
 	}
 }
@@ -3114,9 +2854,20 @@ jetgun_remove_forced_weapon_switch()
 	{
 		if (IsDefined(buildable.name) && buildable.name == "jetgun_zm")
 		{
-			buildable.onbuyweapon = undefined;
+			buildable.onbuyweapon = ::onbuyweapon_jetgun_weapon;
 			return;
 		}
+	}
+}
+
+// The Jet Gun is a weapon: after it is taken from the workbench it can come from the Mystery Box
+// (only 1 on the map at a time, due to the weapon limit), like the Sliquifier on Die Rise. No forced weapon switch (weapon_give already switches).
+onbuyweapon_jetgun_weapon(player)
+{
+	if (isdefined(level.zombie_weapons["jetgun_zm"]))
+	{
+		level.zombie_include_weapons["jetgun_zm"] = 1;
+		level.zombie_weapons["jetgun_zm"].is_in_box = 1;
 	}
 }
 
@@ -3128,32 +2879,11 @@ give_additional_perks()
 	{
 		self waittill_any("perk_acquired", "perk_lost");
 
-		if (self HasPerk("specialty_fastreload"))
-		{
-			self SetPerk("specialty_fastads");
-			self SetPerk("specialty_fastweaponswitch");
-			self Setperk("specialty_fasttoss");
-		}
-		else
-		{
-			self UnsetPerk("specialty_fastads");
-			self UnsetPerk("specialty_fastweaponswitch");
-
-			if (!is_true(self.is_zombie))
-			{
-				self Unsetperk("specialty_fasttoss");
-			}
-		}
-
 		if (self HasPerk("specialty_deadshot"))
 		{
-			self SetPerk("specialty_stalker");
-			self Setperk("specialty_sprintrecovery");
 		}
 		else
 		{
-			self UnsetPerk("specialty_stalker");
-			self Unsetperk("specialty_sprintrecovery");
 		}
 	}
 }
@@ -3918,4 +3648,88 @@ destroy_on_intermission()
 	}
 
 	self destroy();
+}
+
+// A powerup that lands on something moving (elevator, gondola) sticks to it instead of floating
+// in the air when it leaves. The map registers its moving entities in level.powerup_moving_platforms.
+// (the Tranzit bus and the Origins tank have their own code)
+attach_powerups_to_moving_platforms()
+{
+	level notify("attach_powerups_to_moving_platforms");
+	level endon("attach_powerups_to_moving_platforms");
+
+	while (1)
+	{
+		level waittill("powerup_dropped", powerup);
+
+		level thread attach_powerup_to_moving_platform(powerup);
+	}
+}
+
+attach_powerup_to_moving_platform(powerup)
+{
+	if (!isdefined(powerup) || !isdefined(level.powerup_moving_platforms))
+	{
+		return;
+	}
+
+	powerup endon("powerup_grabbed");
+	powerup endon("powerup_timedout");
+	powerup endon("tombstone_grabbed");
+	powerup endon("tombstone_timedout");
+	powerup endon("death");
+
+	wait 0.05;
+
+	if (!isdefined(powerup))
+	{
+		return;
+	}
+
+	// whatever is right below the powerup
+	trace = bullettrace(powerup.origin, powerup.origin - (0, 0, 128), 0, powerup);
+	ent = trace["entity"];
+
+	if (!isdefined(ent))
+	{
+		return;
+	}
+
+	platform = undefined;
+	linked = ent getlinkedent();
+
+	foreach (candidate in level.powerup_moving_platforms)
+	{
+		if (!isdefined(candidate))
+		{
+			continue;
+		}
+
+		if (ent == candidate || (isdefined(linked) && linked == candidate))
+		{
+			platform = candidate;
+			break;
+		}
+	}
+
+	if (!isdefined(platform))
+	{
+		return;
+	}
+
+	powerup.origin_diff = platform worldtolocalcoords(powerup.origin);
+
+	while (isdefined(powerup) && isdefined(platform))
+	{
+		powerup.origin = platform localtoworldcoords(powerup.origin_diff);
+
+		if (isdefined(powerup.waypoint))
+		{
+			powerup.waypoint.x = powerup.origin[0];
+			powerup.waypoint.y = powerup.origin[1];
+			powerup.waypoint.z = powerup.origin[2] + 40;
+		}
+
+		wait 0.05;
+	}
 }

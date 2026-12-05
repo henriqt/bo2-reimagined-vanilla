@@ -5,6 +5,11 @@
 
 main()
 {
+	// used to give the shield back with the same damage (Tombstone and multiplayer mode respawns)
+	level.zm_shield_set_health_func = maps\mp\zombies\_zm_weap_riotshield_tomb::player_set_shield_health;
+	// .ww test command: gives the staff with melee and the (upgraded) revive staff
+	level.debug_give_staff_func = ::debug_give_staff;
+
 	replaceFunc(maps\mp\zm_tomb::precache_personality_characters, scripts\zm\replaced\zm_tomb::precache_personality_characters);
 	replaceFunc(maps\mp\zm_tomb::give_personality_characters, scripts\zm\replaced\zm_tomb::give_personality_characters);
 	replaceFunc(maps\mp\zm_tomb::custom_vending_precaching, scripts\zm\replaced\zm_tomb::custom_vending_precaching);
@@ -21,19 +26,17 @@ main()
 	replaceFunc(maps\mp\zm_tomb_main_quest::place_staff_in_charger, scripts\zm\replaced\zm_tomb_main_quest::place_staff_in_charger);
 	replaceFunc(maps\mp\zm_tomb_main_quest::watch_for_player_pickup_staff, scripts\zm\replaced\zm_tomb_main_quest::watch_for_player_pickup_staff);
 	replaceFunc(maps\mp\zm_tomb_main_quest::staff_upgraded_reload_monitor, scripts\zm\replaced\zm_tomb_main_quest::staff_upgraded_reload_monitor);
-	replaceFunc(maps\mp\zm_tomb_main_quest::watch_staff_ammo_reload, scripts\zm\replaced\zm_tomb_main_quest::watch_staff_ammo_reload);
-	replaceFunc(maps\mp\zm_tomb_quest_crypt::run_crypt_gem_pos, scripts\zm\replaced\zm_tomb_quest_crypt::run_crypt_gem_pos);
-	replaceFunc(maps\mp\zm_tomb_quest_air::air_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_air::air_puzzle_1_run);
-	replaceFunc(maps\mp\zm_tomb_quest_elec::electric_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_elec::electric_puzzle_1_run);
-	replaceFunc(maps\mp\zm_tomb_quest_elec::electric_puzzle_2_init, scripts\zm\replaced\zm_tomb_quest_elec::electric_puzzle_2_init);
-	replaceFunc(maps\mp\zm_tomb_quest_fire::fire_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_fire::fire_puzzle_1_run);
-	replaceFunc(maps\mp\zm_tomb_quest_ice::ice_puzzle_1_init, scripts\zm\replaced\zm_tomb_quest_ice::ice_puzzle_1_init);
-	replaceFunc(maps\mp\zm_tomb_quest_ice::ice_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_ice::ice_puzzle_1_run);
-	replaceFunc(maps\mp\zm_tomb_ee_main::all_staffs_inserted_in_puzzle_room, scripts\zm\replaced\zm_tomb_ee_main::all_staffs_inserted_in_puzzle_room);
-	replaceFunc(maps\mp\zm_tomb_ee_main_step_2::create_robot_head_trigger, scripts\zm\replaced\zm_tomb_ee_main_step_2::create_robot_head_trigger);
-	replaceFunc(maps\mp\zm_tomb_ee_main_step_3::ready_to_activate, scripts\zm\replaced\zm_tomb_ee_main_step_3::ready_to_activate);
-	replaceFunc(maps\mp\zm_tomb_ee_main_step_4::stage_logic, scripts\zm\replaced\zm_tomb_ee_main_step_4::stage_logic);
-	replaceFunc(maps\mp\zm_tomb_ee_main_step_4::mechz_death_ee, scripts\zm\replaced\zm_tomb_ee_main_step_4::mechz_death_ee);
+	// classic mode keeps the vanilla staff upgrade puzzles; Reimagined skipped straight to the souls
+	if (!is_classic())
+	{
+		replaceFunc(maps\mp\zm_tomb_quest_crypt::run_crypt_gem_pos, scripts\zm\replaced\zm_tomb_quest_crypt::run_crypt_gem_pos);
+		replaceFunc(maps\mp\zm_tomb_quest_air::air_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_air::air_puzzle_1_run);
+		replaceFunc(maps\mp\zm_tomb_quest_elec::electric_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_elec::electric_puzzle_1_run);
+		replaceFunc(maps\mp\zm_tomb_quest_elec::electric_puzzle_2_init, scripts\zm\replaced\zm_tomb_quest_elec::electric_puzzle_2_init);
+		replaceFunc(maps\mp\zm_tomb_quest_fire::fire_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_fire::fire_puzzle_1_run);
+		replaceFunc(maps\mp\zm_tomb_quest_ice::ice_puzzle_1_init, scripts\zm\replaced\zm_tomb_quest_ice::ice_puzzle_1_init);
+		replaceFunc(maps\mp\zm_tomb_quest_ice::ice_puzzle_1_run, scripts\zm\replaced\zm_tomb_quest_ice::ice_puzzle_1_run);
+	}
 	replaceFunc(maps\mp\zm_tomb_ee_main_step_7::ee_zombie_killed_override, scripts\zm\replaced\zm_tomb_ee_main_step_7::ee_zombie_killed_override);
 	replaceFunc(maps\mp\zm_tomb_ee_main_step_8::stage_logic, scripts\zm\replaced\zm_tomb_ee_main_step_8::stage_logic);
 	replaceFunc(maps\mp\zm_tomb_ee_side::init, scripts\zm\replaced\zm_tomb_ee_side::init);
@@ -70,26 +73,17 @@ main()
 	replaceFunc(maps\mp\zm_tomb_craftables::staff_fullycrafted, scripts\zm\replaced\zm_tomb_craftables::staff_fullycrafted);
 	replaceFunc(maps\mp\zm_tomb_dig::init_shovel, scripts\zm\replaced\zm_tomb_dig::init_shovel);
 	replaceFunc(maps\mp\zm_tomb_dig::waittill_dug, scripts\zm\replaced\zm_tomb_dig::waittill_dug);
-	replaceFunc(maps\mp\zm_tomb_dig::increment_player_perk_purchase_limit, scripts\zm\replaced\zm_tomb_dig::increment_player_perk_purchase_limit);
 	replaceFunc(maps\mp\zm_tomb_giant_robot::init_giant_robot_glows, scripts\zm\replaced\zm_tomb_giant_robot::init_giant_robot_glows);
 	replaceFunc(maps\mp\zm_tomb_giant_robot::giant_robot_initial_spawns, scripts\zm\replaced\zm_tomb_giant_robot::giant_robot_initial_spawns);
 	replaceFunc(maps\mp\zm_tomb_giant_robot::robot_cycling, scripts\zm\replaced\zm_tomb_giant_robot::robot_cycling);
 	replaceFunc(maps\mp\zm_tomb_giant_robot::activate_kill_trigger, scripts\zm\replaced\zm_tomb_giant_robot::activate_kill_trigger);
 	replaceFunc(maps\mp\zm_tomb_giant_robot::giant_robot_close_head_entrance, scripts\zm\replaced\zm_tomb_giant_robot::giant_robot_close_head_entrance);
 	replaceFunc(maps\mp\zm_tomb_tank::init, scripts\zm\replaced\zm_tomb_tank::init);
-	replaceFunc(maps\mp\zm_tomb_tank::tank_station, scripts\zm\replaced\zm_tomb_tank::tank_station);
-	replaceFunc(maps\mp\zm_tomb_tank::wait_for_tank_cooldown, scripts\zm\replaced\zm_tomb_tank::wait_for_tank_cooldown);
 	replaceFunc(maps\mp\zm_tomb_tank::players_on_tank_update, scripts\zm\replaced\zm_tomb_tank::players_on_tank_update);
 	replaceFunc(maps\mp\zm_tomb_tank::entity_on_tank, scripts\zm\replaced\zm_tomb_tank::entity_on_tank);
-	replaceFunc(maps\mp\zm_tomb_tank::activate_tank_wait_with_no_cost, scripts\zm\replaced\zm_tomb_tank::activate_tank_wait_with_no_cost);
-	replaceFunc(maps\mp\zm_tomb_tank::tank_kill_players, scripts\zm\replaced\zm_tomb_tank::tank_kill_players);
-	replaceFunc(maps\mp\zm_tomb_teleporter::run_chamber_entrance_teleporter, scripts\zm\replaced\zm_tomb_teleporter::run_chamber_entrance_teleporter);
-	replaceFunc(maps\mp\zm_tomb_utility::dug_zombie_spawn_init, scripts\zm\replaced\zm_tomb_utility::dug_zombie_spawn_init);
-	replaceFunc(maps\mp\zm_tomb_utility::capture_zombie_spawn_init, scripts\zm\replaced\zm_tomb_utility::capture_zombie_spawn_init);
 	replaceFunc(maps\mp\zm_tomb_utility::weather_manager, scripts\zm\replaced\zm_tomb_utility::weather_manager);
 	replaceFunc(maps\mp\zm_tomb_utility::update_staff_accessories, scripts\zm\replaced\zm_tomb_utility::update_staff_accessories);
 	replaceFunc(maps\mp\zm_tomb_utility::player_slow_movement_speed_monitor, scripts\zm\replaced\zm_tomb_utility::player_slow_movement_speed_monitor);
-	replaceFunc(maps\mp\zm_tomb_utility::check_solo_status, scripts\zm\replaced\zm_tomb_utility::check_solo_status);
 	replaceFunc(maps\mp\zm_tomb_ffotd::update_charger_position, scripts\zm\replaced\zm_tomb_ffotd::update_charger_position);
 	replaceFunc(maps\mp\zm_tomb_ffotd::player_spawn_fix, scripts\zm\replaced\zm_tomb_ffotd::player_spawn_fix);
 	replaceFunc(maps\mp\zm_tomb_distance_tracking::escaped_zombies_cleanup_init, scripts\zm\replaced\zm_tomb_distance_tracking::escaped_zombies_cleanup_init);
@@ -122,35 +116,36 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_perk_random::perk_bottle_motion, scripts\zm\replaced\_zm_perk_random::perk_bottle_motion);
 	replaceFunc(maps\mp\zombies\_zm_perk_random::trigger_visible_to_player, scripts\zm\replaced\_zm_perk_random::trigger_visible_to_player);
 	replaceFunc(maps\mp\zombies\_zm_perk_random::wunderfizzstub_update_prompt, scripts\zm\replaced\_zm_perk_random::wunderfizzstub_update_prompt);
-	replaceFunc(maps\mp\zombies\_zm_powerup_zombie_blood::init, scripts\zm\replaced\_zm_powerup_zombie_blood::init);
-	replaceFunc(maps\mp\zombies\_zm_powerup_zombie_blood::zombie_blood_powerup, scripts\zm\replaced\_zm_powerup_zombie_blood::zombie_blood_powerup);
 	replaceFunc(maps\mp\zombies\_zm_riotshield_tomb::doriotshielddeploy, scripts\zm\replaced\_zm_riotshield_tomb::doriotshielddeploy);
 	replaceFunc(maps\mp\zombies\_zm_riotshield_tomb::trackriotshield, scripts\zm\replaced\_zm_riotshield_tomb::trackriotshield);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield_tomb::player_damage_shield, scripts\zm\replaced\_zm_weap_riotshield_tomb::player_damage_shield);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield_tomb::riotshield_fling_zombie, scripts\zm\replaced\_zm_weap_riotshield_tomb::riotshield_fling_zombie);
-	replaceFunc(maps\mp\zombies\_zm_weap_riotshield_tomb::riotshield_knockdown_zombie, scripts\zm\replaced\_zm_weap_riotshield_tomb::riotshield_knockdown_zombie);
 	replaceFunc(maps\mp\zombies\_zm_weap_one_inch_punch::one_inch_punch_melee_attack, scripts\zm\replaced\_zm_weap_one_inch_punch::one_inch_punch_melee_attack);
 	replaceFunc(maps\mp\zombies\_zm_weap_beacon::player_handle_beacon, scripts\zm\replaced\_zm_weap_beacon::player_handle_beacon);
-	replaceFunc(maps\mp\zombies\_zm_weap_beacon::artillery_barrage_logic, scripts\zm\replaced\_zm_weap_beacon::artillery_barrage_logic);
-	replaceFunc(maps\mp\zombies\_zm_weap_beacon::wait_and_do_weapon_beacon_damage, scripts\zm\replaced\_zm_weap_beacon::wait_and_do_weapon_beacon_damage);
 	replaceFunc(maps\mp\zombies\_zm_weap_staff_air::staff_air_find_source, scripts\zm\replaced\_zm_weap_staff_air::staff_air_find_source);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_air::staff_air_zombie_damage_response, scripts\zm\replaced\_zm_weap_staff_air::staff_air_zombie_damage_response);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_fire::fire_spread_shots, scripts\zm\replaced\_zm_weap_staff_fire::fire_spread_shots);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_fire::fire_additional_shots, scripts\zm\replaced\_zm_weap_staff_fire::fire_additional_shots);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_fire::fire_staff_area_of_effect, scripts\zm\replaced\_zm_weap_staff_fire::fire_staff_area_of_effect);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_fire::flame_damage_fx, scripts\zm\replaced\_zm_weap_staff_fire::flame_damage_fx);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_fire::get_impact_damage, scripts\zm\replaced\_zm_weap_staff_fire::get_impact_damage);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_fire::staff_fire_zombie_damage_response, scripts\zm\replaced\_zm_weap_staff_fire::staff_fire_zombie_damage_response);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_fire::fire_staff_update_grenade_fuse, scripts\zm\replaced\_zm_weap_staff_fire::fire_staff_update_grenade_fuse);
-	replaceFunc(maps\mp\zombies\_zm_weap_staff_lightning::staff_lightning_position_source, scripts\zm\replaced\_zm_weap_staff_lightning::staff_lightning_position_source);
 
 	level._effect["elec_ug_impact"] = loadfx("weapon/zmb_staff/fx_zmb_staff_elec_ug_impact");
 	level._effect["fire_ug_impact_exp_sm"] = loadfx("weapon/zmb_staff/fx_zmb_staff_fire_ug_impact_exp_sm");
 	level._effect["fire_ug_impact_exp_loop"] = loadfx("weapon/zmb_staff/fx_zmb_staff_fire_ug_impact_exp_loop");
 
 	maps\mp\_explosive_bolt::init();
-	scripts\zm\reimagined\_zm_weap_bouncingbetty::init();
 	register_clientfields();
+}
+
+// .ww test command: normal or upgraded staff (the upgraded one counts as charged on the pedestal)
+debug_give_staff(weapon)
+{
+	s_staff = maps\mp\zm_tomb_craftables::get_staff_info_from_weapon_name(weapon);
+
+	if (!isdefined(s_staff))
+	{
+		return;
+	}
+
+	if (issubstr(weapon, "upgraded"))
+	{
+		s_staff.charger.is_charged = 1;
+	}
+
+	self maps\mp\zm_tomb_utility::update_staff_accessories(s_staff.enum);
 }
 
 init()
@@ -159,9 +154,6 @@ init()
 
 	level.zombie_init_done = ::zombie_init_done;
 	level.special_weapon_magicbox_check = ::tomb_special_weapon_magicbox_check;
-
-	level.mechz_min_round_fq = 4;
-	level.mechz_max_round_fq = 6;
 
 	level.zombie_vars["below_world_check"] = -3000;
 
@@ -188,9 +180,9 @@ init()
 
 	level thread divetonuke_on();
 	level thread electric_cherry_on();
+	// powerups stay attached to the tank, like on the Tranzit bus
 	level thread attach_powerups_to_tank();
 	level thread updatecraftables();
-	level thread random_perk_machine_watch_fire_sale();
 	level thread grief_mechz_spawn_after_time();
 }
 
@@ -209,14 +201,37 @@ register_clientfields()
 
 zombie_init_done()
 {
-	self.meleedamage = 50;
 	self.allowpain = 0;
 	self thread maps\mp\zm_tomb_distance_tracking::escaped_zombies_cleanup_init();
-	self setphysparams(15, 0, 48);
 }
 
 tomb_special_weapon_magicbox_check(weapon)
 {
+	// vanilla Ray Gun / Ray Gun Mark 2 box rule (cannot have both, Mark 2 has a 33 percent chance)
+	if (isdefined(level.raygun2_included) && level.raygun2_included)
+	{
+		if (weapon == "ray_gun_zm")
+		{
+			if (self maps\mp\zombies\_zm_weapons::has_weapon_or_upgrade("raygun_mark2_zm"))
+			{
+				return 0;
+			}
+		}
+
+		if (weapon == "raygun_mark2_zm")
+		{
+			if (self maps\mp\zombies\_zm_weapons::has_weapon_or_upgrade("ray_gun_zm"))
+			{
+				return 0;
+			}
+
+			if (randomint(100) >= 33)
+			{
+				return 0;
+			}
+		}
+	}
+
 	if (weapon == "beacon_zm")
 	{
 		if (!is_classic() || is_true(self.beacon_ready))
@@ -550,6 +565,12 @@ attachpoweruptotank(powerup)
 
 updatecraftables()
 {
+	// in story mode the shield, drone and Acidgat kit are free and cannot be repaired (vanilla)
+	if (is_classic())
+	{
+		return;
+	}
+
 	flag_wait("start_zombie_round_logic");
 
 	wait 1;

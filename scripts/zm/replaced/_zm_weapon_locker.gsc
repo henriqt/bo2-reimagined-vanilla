@@ -10,8 +10,6 @@
 
 triggerweaponslockerisvalidweaponpromptupdate(player, weaponname)
 {
-	self thread show_current_weapon(player);
-
 	retrievingweapon = player wl_has_stored_weapondata();
 
 	if (!retrievingweapon)

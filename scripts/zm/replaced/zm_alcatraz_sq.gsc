@@ -74,6 +74,7 @@ track_quest_status_thread()
 		}
 
 		level notify("bridge_empty");
+		level waittill("start_of_round"); // plane only returns next round (vanilla)
 
 		if (level.n_quest_iteration_count == 2)
 		{
@@ -81,6 +82,11 @@ track_quest_status_thread()
 		}
 
 		prep_for_new_quest();
+
+		// the plane needs refueling again (vanilla)
+		waittill_crafted("refuelable_plane");
+		maps\mp\zombies\_zm_ai_brutus::transfer_plane_trigger("fuel", "fly");
+
 		t_plane_fly = getent("plane_fly_trigger", "targetname");
 		t_plane_fly sethintstring(&"ZM_PRISON_PLANE_BEGIN_TAKEOFF");
 		t_plane_fly trigger_on();
@@ -97,12 +103,34 @@ prep_for_new_quest()
 		t_electric_chair trigger_on();
 	}
 
+	// gas cans spawn again for refueling (vanilla)
+	flag_set("spawn_fuel_tanks");
+	wait 0.05;
+	flag_clear("spawn_fuel_tanks");
+
+	for (i = 0; i < level.a_uts_craftables.size; i++)
+	{
+		if (level.a_uts_craftables[i].equipname == "refuelable_plane")
+		{
+			t_plane_fuelable = level.a_uts_craftables[i];
+			level.zones["zone_roof"].plane_triggers[level.zones["zone_roof"].plane_triggers.size] = t_plane_fuelable;
+			break;
+		}
+	}
+
+	t_plane_fly = getent("plane_fly_trigger", "targetname");
+	t_plane_fly trigger_off();
+	players = get_players();
+	t_plane_fly setvisibletoall();
+	maps\mp\zombies\_zm_ai_brutus::transfer_plane_trigger("fly", "fuel");
+
 	for (i = 1; i < 5; i++)
 	{
 		m_electric_chair = getent("electric_chair_" + i, "targetname");
 		m_electric_chair notify("bridge_empty");
 	}
 
+	setup_puzzle_piece_glint();
 	m_plane_craftable = getent("plane_craftable", "targetname");
 	m_plane_craftable show();
 	playfxontag(level._effect["fx_alcatraz_plane_apear"], m_plane_craftable, "tag_origin");
@@ -217,16 +245,19 @@ plane_boarding_thread()
 
 	if (level.characters_in_nml.size == 1)
 	{
-		self thread vo_bridge_soliloquy();
+		self vo_bridge_soliloquy(); // wait for the dialogue before the zombies (vanilla)
 	}
 	else if (level.characters_in_nml.size == 4)
 	{
-		level thread vo_bridge_four_part_convo();
+		vo_bridge_four_part_convo();
 	}
+
+	wait 10; // bridge zombies take longer (vanilla)
 
 	self playsoundtoplayer("zmb_ggb_swarm_start", self);
 	flag_set("spawn_zombies");
 	level.brutus_respawn_after_despawn = 1;
+	wait 5; // vanilla
 	character_name = level.characters_in_nml[randomintrange(0, level.characters_in_nml.size)];
 	players = getplayers();
 
@@ -318,6 +349,7 @@ plane_flight_thread()
 		veh_plane_flyable waittill("reached_end_node");
 
 		veh_plane_flyable setinvisibletoall();
+		wait 20; // plane takes longer to respawn (vanilla)
 
 		if (!level.final_flight_activated)
 		{
@@ -331,11 +363,13 @@ plane_flight_thread()
 			}
 		}
 
+		flag_clear("plane_built"); // vanilla refueling
 		flag_clear("plane_boarded");
 		flag_clear("plane_departed");
 		flag_clear("plane_approach_bridge");
 		flag_clear("plane_zapped");
 		flag_clear("plane_crashed");
+		level.n_plane_fuel_count = 0; // vanilla refueling
 	}
 }
 
@@ -401,6 +435,7 @@ manage_electric_chairs()
 			}
 
 			flag_wait("plane_crashed");
+			wait 60; // electric chairs appear 60 s after the fall (vanilla)
 			exploder(666);
 
 			for (i = 1; i < 5; i++)
@@ -415,6 +450,7 @@ manage_electric_chairs()
 
 			wait 3;
 			electric_chair_vo();
+			wait 6; // vanilla
 		}
 
 		flag_waitopen("plane_approach_bridge");

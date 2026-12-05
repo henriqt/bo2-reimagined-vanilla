@@ -211,6 +211,7 @@ zombie_acid_damage()
 {
 	self endon("death");
 	self setclientfield("acid_trap_death_fx", 1);
+	wait(randomfloatrange(0.25, 2.0)); // acid doesn't kill instantly (vanilla)
 
 	if (!isdefined(self.is_brutus))
 	{
@@ -238,8 +239,12 @@ player_acid_damage(t_damage)
 		self.is_in_acid = 1;
 		self thread player_acid_damage_cooldown();
 
-		self dodamage(75, self.origin, t_damage, t_damage, "none", "MOD_UNKNOWN", 0, "none");
-		wait 1;
+		// half max health per second inside the acid (vanilla)
+		while (self istouching(t_damage) && !self player_is_in_laststand() && !self.afterlife)
+		{
+			self dodamage(self.maxhealth / 2, self.origin);
+			wait 1;
+		}
 	}
 }
 
@@ -259,11 +264,6 @@ tower_trap_trigger_think()
 	self.upgrade_trigger.cost = 1000;
 	self.upgrade_trigger.in_use = 0;
 	self.upgrade_trigger.is_available = 1;
-
-	if (is_gametype_active("zclassic"))
-	{
-		self thread tower_upgrade_trigger_think();
-	}
 
 	while (true)
 	{
@@ -316,13 +316,27 @@ tower_trap_trigger_think()
 					who maps\mp\zombies\_zm_stats::increment_client_stat("prison_sniper_tower_used", 0);
 					self.sndtowerent playsound("zmb_trap_tower_start");
 					self.sndtowerent playloopsound("zmb_trap_tower_loop", 1);
+					self tower_trap_weapon(); // back to the normal weapon on every activation
 					self thread activate_tower_trap();
 					self thread tower_trap_timer();
+
+					if (is_gametype_active("zclassic"))
+					{
+						self thread tower_upgrade_trigger_think_original();
+						level thread open_tower_trap_upgrade_panel();
+						level thread tower_trap_upgrade_panel_closes_early();
+					}
 
 					self waittill("tower_trap_off");
 
 					self.sndtowerent stoploopsound(1);
 					self.sndtowerent playsound("zmb_trap_tower_end");
+
+					if (is_gametype_active("zclassic"))
+					{
+						self.upgrade_trigger notify("afterlife_interact_reset");
+					}
+
 					self.active = 0;
 					self sethintstring(&"ZOMBIE_TRAP_COOLDOWN");
 					zapper_light_red(light_name);
@@ -330,6 +344,12 @@ tower_trap_trigger_think()
 					self playsound("zmb_trap_available");
 					self notify("available");
 					self.in_use = 0;
+
+					if (is_gametype_active("zclassic"))
+					{
+						self.upgrade_trigger notify("available");
+						self.upgrade_trigger.in_use = 0;
+					}
 				}
 			}
 		}
@@ -462,5 +482,27 @@ tower_trap_fires(a_zombies)
 			arrayremovevalue(a_zombies, e_target, 0);
 			continue;
 		}
+	}
+}
+
+// vanilla tower upgrade: only while the trap is active, and it restarts the timer
+tower_upgrade_trigger_think_original()
+{
+	self endon("tower_trap_off");
+	self.upgrade_trigger.cost = 1000;
+	self.upgrade_trigger.in_use = 0;
+	self.upgrade_trigger.is_available = 1;
+
+	while (true)
+	{
+		level waittill(self.upgrade_trigger.script_string);
+		level.trapped_track["tower_upgrade"] = 1;
+		level notify("tower_trap_upgraded");
+		level notify("close_tower_trap_upgrade_panel");
+		self upgrade_tower_trap_weapon();
+		self notify("tower_trap_reset_timer");
+		self thread tower_trap_timer();
+		self waittill("tower_trap_off");
+		wait 25;
 	}
 }

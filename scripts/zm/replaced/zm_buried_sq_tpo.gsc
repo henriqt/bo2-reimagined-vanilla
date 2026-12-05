@@ -30,6 +30,9 @@ stage_logic()
 
 stage_logic_maxis()
 {
+	// the wisp must be saved with the Time Bomb again (vanilla)
+	flag_wait("sq_wisp_saved_with_time_bomb");
+
 	flag_clear("sq_wisp_success");
 	flag_clear("sq_wisp_failed");
 
@@ -122,7 +125,8 @@ special_round_end()
 	make_super_zombies(0);
 	level._time_bomb.functionality_override = 0;
 	flag_set("time_bomb_detonation_enabled");
-	scripts\zm\replaced\_zm_weap_time_bomb::time_bomb_detonation();
+	// vanilla Time Bomb: rewinds at the end of the special round
+	maps\mp\zombies\_zm_weap_time_bomb::time_bomb_restores_saved_data();
 
 	a_players = get_players();
 

@@ -2,6 +2,8 @@
 #include common_scripts\utility;
 #include maps\mp\zombies\_zm_utility;
 
+// vanilla health regen (2.4 s / 5 s delay, instant regen, low health = 20%)
+
 playerhealthregen()
 {
 	self notify("playerHealthRegen");
@@ -9,13 +11,13 @@ playerhealthregen()
 	self endon("death");
 	self endon("disconnect");
 
-	if (!isDefined(self.flag))
+	if (!isdefined(self.flag))
 	{
 		self.flag = [];
 		self.flags_lock = [];
 	}
 
-	if (!isDefined(self.flag["player_has_red_flashing_overlay"]))
+	if (!isdefined(self.flag["player_has_red_flashing_overlay"]))
 	{
 		self player_flag_init("player_has_red_flashing_overlay");
 		self player_flag_init("player_is_invulnerable");
@@ -24,58 +26,46 @@ playerhealthregen()
 	self player_flag_clear("player_has_red_flashing_overlay");
 	self player_flag_clear("player_is_invulnerable");
 	self thread maps\mp\zombies\_zm_playerhealth::healthoverlay();
-
-	level.playerhealth_regularregendelay = 2000;
-	level.longregentime = 4000;
-
 	oldratio = 1;
+	health_add = 0;
+	regenrate = 0.1;
 	veryhurt = 0;
 	playerjustgotredflashing = 0;
 	invultime = 0;
 	hurttime = 0;
 	newhealth = 0;
 	lastinvulratio = 1;
-	healthoverlaycutoff = 0.2;
-
 	self thread maps\mp\zombies\_zm_playerhealth::playerhurtcheck();
 
-	if (!isDefined(self.veryhurt))
+	if (!isdefined(self.veryhurt))
 	{
 		self.veryhurt = 0;
 	}
 
 	self.bolthit = 0;
 
-	if (getDvar("scr_playerInvulTimeScale") == "")
+	if (getdvar("scr_playerInvulTimeScale") == "")
 	{
-		setdvar("scr_playerInvulTimeScale", 1);
+		setdvar("scr_playerInvulTimeScale", 1.0);
 	}
 
-	playerinvultimescale = getDvarFloat("scr_playerInvulTimeScale");
+	playerinvultimescale = getdvarfloat("scr_playerInvulTimeScale");
 
 	for (;;)
 	{
 		wait 0.05;
 		waittillframeend;
 
-		health_ratio = self.health / self.maxhealth;
-		maxhealthratio = self.maxhealth / 100;
-		regenrate = 0.05 / maxhealthratio;
-		regularregendelay = level.playerhealth_regularregendelay;
-		longregendelay = level.longregentime;
-
+		// kept from Reimagined: players turned into zombies (Turned/Grief) don't regen here
 		if (is_true(self.is_zombie))
 		{
 			continue;
 		}
 
-		if (self hasPerk("specialty_quickrevive"))
-		{
-			regularregendelay *= 0.75;
-			longregendelay *= 0.75;
-		}
+		regularregendelay = level.playerhealth_regularregendelay;
+		longregendelay = level.longregentime;
 
-		if (self.health > 50)
+		if (self.health == self.maxhealth)
 		{
 			if (self player_flag("player_has_red_flashing_overlay"))
 			{
@@ -85,27 +75,25 @@ playerhealthregen()
 			lastinvulratio = 1;
 			playerjustgotredflashing = 0;
 			veryhurt = 0;
-
-			if (self.health == self.maxhealth)
-			{
-				oldratio = 1;
-				continue;
-			}
+			continue;
 		}
-		else if (self.health <= 0)
+
+		if (self.health <= 0)
 		{
 			return;
 		}
 
 		wasveryhurt = veryhurt;
+		health_ratio = self.health / self.maxhealth;
 
-		if (self.health <= 50)
+		if (health_ratio <= level.healthoverlaycutoff)
 		{
 			veryhurt = 1;
 
 			if (!wasveryhurt)
 			{
-				hurttime = getTime();
+				hurttime = gettime();
+				self startfadingblur(3.6, 2); // vanilla blur
 				self player_flag_set("player_has_red_flashing_overlay");
 				playerjustgotredflashing = 1;
 			}
@@ -113,37 +101,36 @@ playerhealthregen()
 
 		if (self.hurtagain)
 		{
-			hurttime = getTime();
+			hurttime = gettime();
 			self.hurtagain = 0;
 		}
 
 		if (health_ratio >= oldratio)
 		{
-			if ((getTime() - hurttime) < regularregendelay)
+			if (gettime() - hurttime < regularregendelay)
 			{
 				continue;
 			}
-			else
+
+			if (veryhurt)
 			{
-				self.veryhurt = veryhurt;
+				self.veryhurt = 1;
 				newhealth = health_ratio;
 
-				if (veryhurt)
+				if (gettime() > hurttime + longregendelay)
 				{
-					if ((getTime() - hurttime) >= longregendelay)
-					{
-						newhealth += regenrate;
-					}
-				}
-				else
-				{
-					newhealth += regenrate;
+					newhealth = newhealth + regenrate;
 				}
 			}
-
-			if (newhealth > 1)
+			else
 			{
 				newhealth = 1;
+				self.veryhurt = 0;
+			}
+
+			if (newhealth > 1.0)
+			{
+				newhealth = 1.0;
 			}
 
 			if (newhealth <= 0)
@@ -155,54 +142,51 @@ playerhealthregen()
 			oldratio = self.health / self.maxhealth;
 			continue;
 		}
-		else
-		{
-			invulworthyhealthdrop = (lastinvulratio - health_ratio) > level.worthydamageratio;
-		}
+
+		invulworthyhealthdrop = lastinvulratio - health_ratio > level.worthydamageratio;
 
 		if (self.health <= 1)
 		{
-			self setnormalhealth(1 / self.maxhealth);
+			self setnormalhealth(2 / self.maxhealth);
 			invulworthyhealthdrop = 1;
 		}
 
 		oldratio = self.health / self.maxhealth;
-		self notify("hit_again");
-		hurttime = getTime();
+		self notify("hit_again"); // kept from Reimagined (used by Grief)
+		level notify("hit_again");
+		health_add = 0;
+		hurttime = gettime();
+		self startfadingblur(3, 0.8); // vanilla blur
 
-		if (!invulworthyhealthdrop || playerinvultimescale <= 0)
+		if (!invulworthyhealthdrop || playerinvultimescale <= 0.0)
 		{
 			continue;
 		}
+
+		if (self player_flag("player_is_invulnerable"))
+		{
+			continue;
+		}
+
+		self player_flag_set("player_is_invulnerable");
+		level notify("player_becoming_invulnerable");
+
+		if (playerjustgotredflashing)
+		{
+			invultime = level.invultime_onshield;
+			playerjustgotredflashing = 0;
+		}
+		else if (veryhurt)
+		{
+			invultime = level.invultime_postshield;
+		}
 		else
 		{
-			if (self player_flag("player_is_invulnerable"))
-			{
-				continue;
-			}
-			else
-			{
-				self player_flag_set("player_is_invulnerable");
-				level notify("player_becoming_invulnerable");
-
-				if (playerjustgotredflashing)
-				{
-					invultime = level.invultime_onshield;
-					playerjustgotredflashing = 0;
-				}
-				else if (veryhurt)
-				{
-					invultime = level.invultime_postshield;
-				}
-				else
-				{
-					invultime = level.invultime_preshield;
-				}
-
-				invultime *= playerinvultimescale;
-				lastinvulratio = self.health / self.maxhealth;
-				self thread maps\mp\zombies\_zm_playerhealth::playerinvul(invultime);
-			}
+			invultime = level.invultime_preshield;
 		}
+
+		invultime = invultime * playerinvultimescale;
+		lastinvulratio = self.health / self.maxhealth;
+		self thread maps\mp\zombies\_zm_playerhealth::playerinvul(invultime);
 	}
 }

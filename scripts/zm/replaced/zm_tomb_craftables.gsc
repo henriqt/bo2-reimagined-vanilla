@@ -251,10 +251,7 @@ onfullycrafted_quadrotor(player)
 	pickup_trig = level.quadrotor_status.pickup_trig;
 	level.quadrotor_status.str_zone = maps\mp\zombies\_zm_zonemgr::get_zone_from_position(pickup_trig.origin, 1);
 	level.quadrotor_status.pickup_indicator = spawn("script_model", pickup_trig.model.origin + vectorscale((0, 0, -1), 10.0));
-	level.quadrotor_status.pickup_indicator.angles = pickup_trig.model.angles;
 	level.quadrotor_status.pickup_indicator setmodel("p6_zm_tm_quadrotor_stand");
-	pickup_trig.model.origin += (0, 0, 7);
-	pickup_trig.model.angles += (0, -90, 0);
 
 	level notify("quest_progressed", player, 1);
 	return 1;
@@ -280,8 +277,6 @@ quadrotor_control_thread()
 				continue;
 			}
 
-			self increment_is_drinking();
-
 			self waittill("weapon_change_complete");
 
 			self playsound("veh_qrdrone_takeoff");
@@ -302,10 +297,8 @@ quadrotor_control_thread()
 				self takeweapon("equip_dieseldrone_zm");
 
 				melee = self scripts\zm\replaced\zm_tomb_utility::get_melee_weapon_from_held();
-				self setactionslot(2, "weapon", "held_" + melee);
+				self setactionslot(2, "");
 			}
-
-			self decrement_is_drinking();
 
 			str_vehicle = "heli_quadrotor_zm";
 
@@ -340,8 +333,12 @@ setup_quadrotor_purchase(player)
 			return true;
 		}
 
-		player maps\mp\zombies\_zm_score::minus_to_player_score(self.stub.cost);
-		self play_sound_on_ent("purchase");
+		// the drone is free in classic mode (vanilla); the cost only exists in Encounter
+		if (isdefined(self.stub.cost))
+		{
+			player maps\mp\zombies\_zm_score::minus_to_player_score(self.stub.cost);
+			self play_sound_on_ent("purchase");
+		}
 
 		quadrotor_set_unavailable();
 		player giveweapon("equip_dieseldrone_zm");
@@ -361,10 +358,7 @@ setup_quadrotor_purchase(player)
 		level thread quadrotor_watcher(player);
 		player thread maps\mp\zombies\_zm_audio::create_and_play_dialog("general", "build_dd_plc");
 
-		self.stub.hint_string = &"ZM_TOMB_BOUGHT_QUADROTOR";
 		self sethintstring(self.stub.hint_string);
-
-		player thread show_equipment_hint(self.stub.weaponname);
 
 		return true;
 	}
@@ -393,6 +387,7 @@ quadrotor_watcher(player)
 quadrotor_set_unavailable()
 {
 	level.quadrotor_status.picked_up = 1;
+	level.quadrotor_status.pickup_trig trigger_off(); // vanilla
 	level.quadrotor_status.pickup_trig.model ghost();
 }
 
@@ -422,7 +417,8 @@ quadrotor_set_available()
 
 	vox_line = "vox_maxi_drone_cool_down_3";
 	thread maxissay(vox_line, level.quadrotor_status.pickup_trig.model);
-	wait 30;
+	// vanilla 60 s cooldown
+	wait 60;
 	flag_clear("quadrotor_cooling_down");
 	setclientfield("cooldown_steam", 0);
 	level.quadrotor_status.pickup_trig trigger_on();
@@ -434,7 +430,8 @@ quadrotor_timer()
 {
 	self endon("death");
 	level endon("drone_available");
-	wait 50;
+	// vanilla active time
+	wait 80;
 	vox_line = "vox_maxi_drone_cool_down_" + randomintrange(0, 2);
 	self thread maps\mp\zm_tomb_vo::maxissay(vox_line, self);
 	wait 10;

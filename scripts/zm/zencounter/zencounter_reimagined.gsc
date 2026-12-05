@@ -510,6 +510,9 @@ on_player_spawned()
 
 		self thread scripts\zm\replaced\_zm::player_spawn_protection();
 
+		// in the alternative modes humans spawn with the map's shield on their back
+		self give_spawn_shield();
+
 		if (self.grief_initial_spawn)
 		{
 			self.grief_initial_spawn = false;
@@ -536,6 +539,93 @@ on_player_spawned()
 		if (is_respawn_gamemode())
 		{
 			self thread player_spawn();
+		}
+	}
+}
+
+give_spawn_shield()
+{
+	if (!isdefined(level.riotshield_name))
+	{
+		return;
+	}
+
+	if (!isdefined(level.zombie_equipment) || !isdefined(level.zombie_equipment[level.riotshield_name]))
+	{
+		return;
+	}
+
+	// a broken shield does not come back on respawn (only with Max Ammo, like ammo)
+	if (is_true(self.shield_broken))
+	{
+		return;
+	}
+
+	// keep the equipment the player already had (e.g. given back on Grief reset)
+	if (isdefined(self.current_equipment) && self hasweapon(self.current_equipment))
+	{
+		return;
+	}
+
+	if (!isdefined(self.shielddamagetaken))
+	{
+		self.shielddamagetaken = 0;
+	}
+
+	if (isdefined(self.player_shield_reset_health))
+	{
+		self [[self.player_shield_reset_health]]();
+	}
+
+	self.do_not_display_equipment_pickup_hint = 1;
+	self maps\mp\zombies\_zm_equipment::equipment_give(level.riotshield_name);
+	self.do_not_display_equipment_pickup_hint = undefined;
+
+	if (isdefined(self.player_shield_reset_location))
+	{
+		self [[self.player_shield_reset_location]]();
+	}
+}
+
+// Max Ammo gives back a broken shield
+restore_broken_shield()
+{
+	if (!is_true(self.shield_broken))
+	{
+		return;
+	}
+
+	if (is_true(self.is_zombie) || self.sessionstate != "playing")
+	{
+		return;
+	}
+
+	self.shield_broken = undefined;
+	self.shielddamagetaken = 0;
+	self give_spawn_shield();
+}
+
+turned_deployed_shield_damage_watcher()
+{
+	self endon("death");
+
+	while (1)
+	{
+		self waittill("damage", damage, attacker);
+
+		if (!isdefined(self.owner) || !isdefined(attacker) || !isplayer(attacker))
+		{
+			continue;
+		}
+
+		if (!is_true(attacker.is_zombie) || is_true(self.owner.is_zombie))
+		{
+			continue;
+		}
+
+		if (isdefined(self.owner.player_shield_apply_damage))
+		{
+			self.owner [[self.owner.player_shield_apply_damage]](100, 0);
 		}
 	}
 }
@@ -2004,6 +2094,7 @@ grief_laststand_weapon_save(einflictor, attacker, idamage, smeansofdeath, sweapo
 		self.grief_savedweapon_weaponsammo_clip_alt[i] = self getweaponammoclip(weaponAltWeaponName(self.grief_savedweapon_weapons[i]));
 		self.grief_savedweapon_weaponsammo_stock_alt[i] = self getweaponammostock(weaponAltWeaponName(self.grief_savedweapon_weapons[i]));
 
+		// refill the clip from the reserve (as if the player reloaded before dying)
 		if (isDefined(self.grief_savedweapon_weaponsammo_clip[i]))
 		{
 			clip_missing = weaponClipSize(self.grief_savedweapon_weapons[i]) - self.grief_savedweapon_weaponsammo_clip[i];
@@ -2062,6 +2153,7 @@ grief_laststand_weapon_save(einflictor, attacker, idamage, smeansofdeath, sweapo
 	if (isDefined(self.hasriotshield) && self.hasriotshield)
 	{
 		self.grief_hasriotshield = 1;
+		self.grief_shielddamage = self.shielddamagetaken; // how damaged the shield was
 	}
 
 	if (self hasweapon("time_bomb_zm") || self hasweapon("time_bomb_detonator_zm"))
@@ -2208,7 +2300,6 @@ grief_laststand_weapons_return()
 		self giveweapon(self.grief_savedweapon_melee);
 		self set_player_melee_weapon(self.grief_savedweapon_melee);
 		self giveweapon("held_" + self.grief_savedweapon_melee);
-		self setactionslot(2, "weapon", "held_" + self.grief_savedweapon_melee);
 	}
 
 	if (isDefined(self.grief_savedweapon_grenades))
@@ -2218,15 +2309,7 @@ grief_laststand_weapons_return()
 
 		if (isDefined(self.grief_savedweapon_grenades_clip))
 		{
-			if (is_respawn_gamemode())
-			{
-				self.grief_savedweapon_grenades_clip += 2;
-
-				if (self.grief_savedweapon_grenades_clip > weaponClipSize(self.grief_savedweapon_grenades))
-				{
-					self.grief_savedweapon_grenades_clip = weaponClipSize(self.grief_savedweapon_grenades);
-				}
-			}
+			// exact grenade count on respawn (used to give +2)
 
 			self setweaponammoclip(self.grief_savedweapon_grenades, self.grief_savedweapon_grenades_clip);
 		}
@@ -2245,15 +2328,7 @@ grief_laststand_weapons_return()
 
 	if (isDefined(self.grief_savedweapon_mine))
 	{
-		if (is_respawn_gamemode())
-		{
-			self.grief_savedweapon_mine_clip += 2;
-
-			if (self.grief_savedweapon_mine_clip > weaponClipSize(self.grief_savedweapon_mine))
-			{
-				self.grief_savedweapon_mine_clip = weaponClipSize(self.grief_savedweapon_mine);
-			}
-		}
+		// exact mine count on respawn (used to give +2)
 
 		self giveweapon(self.grief_savedweapon_mine);
 		self set_player_placeable_mine(self.grief_savedweapon_mine);
@@ -2279,6 +2354,9 @@ grief_laststand_weapons_return()
 		{
 			self [[self.player_shield_reset_health]]();
 		}
+
+		self scripts\zm\replaced\_zm_tombstone::shield_restore_damage(self.grief_shielddamage); // keep the shield damage from before dying
+		self.grief_shielddamage = undefined;
 	}
 
 	if (is_true(self.grief_hastimebomb))

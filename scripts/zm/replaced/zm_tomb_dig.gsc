@@ -38,6 +38,29 @@ init_shovel()
 	precachemodel("t6_wpn_claymore_world");
 	maps\mp\zombies\_zm_audio_announcer::createvox("blood_money", "powerup_blood_money");
 
+	// shovels spawn on the map again (vanilla)
+	a_shovel_pos = getstructarray("shovel_location", "targetname");
+	a_shovel_zone = [];
+
+	foreach (s_shovel_pos in a_shovel_pos)
+	{
+		if (!isdefined(a_shovel_zone[s_shovel_pos.script_noteworthy]))
+		{
+			a_shovel_zone[s_shovel_pos.script_noteworthy] = [];
+		}
+
+		a_shovel_zone[s_shovel_pos.script_noteworthy][a_shovel_zone[s_shovel_pos.script_noteworthy].size] = s_shovel_pos;
+	}
+
+	foreach (a_zone in a_shovel_zone)
+	{
+		s_pos = a_zone[randomint(a_zone.size)];
+		m_shovel = spawn("script_model", s_pos.origin);
+		m_shovel.angles = s_pos.angles;
+		m_shovel setmodel("p6_zm_tm_shovel");
+		generate_shovel_unitrigger(m_shovel);
+	}
+
 	level.get_player_perk_purchase_limit = ::get_player_perk_purchase_limit;
 	level.bonus_points_powerup_override = ::bonus_points_powerup_override;
 	level thread dig_powerups_tracking();
@@ -53,14 +76,14 @@ init_shovel_player()
 		return;
 	}
 
-	self.dig_vars["has_shovel"] = 1;
+	// start without a shovel (vanilla)
+	self.dig_vars["has_shovel"] = 0;
 	self.dig_vars["has_upgraded_shovel"] = 0;
 	self.dig_vars["has_helmet"] = 0;
 	self.dig_vars["n_spots_dug"] = 0;
 	self.dig_vars["n_losing_streak"] = 0;
 
 	n_player = self getentitynumber() + 1;
-	level setclientfield("shovel_player" + n_player, 1);
 
 	self thread dig_disconnect_watch(n_player);
 }
@@ -108,9 +131,10 @@ waittill_dug(s_dig_spot)
 				{
 					if (!player.dig_vars["has_helmet"])
 					{
-						player.dig_vars["n_spots_dug"]++;
+						// golden helmet: 5% chance per dig after the golden shovel (vanilla); Reimagined gave it at 40 digs
+						n_helmet_roll = randomint(100);
 
-						if (player.dig_vars["n_spots_dug"] >= 40)
+						if (n_helmet_roll >= 95)
 						{
 							player.dig_vars["has_helmet"] = 1;
 							n_player = player getentitynumber() + 1;
@@ -157,7 +181,8 @@ waittill_dug(s_dig_spot)
 			{
 				player.dig_vars["n_spots_dug"]++;
 
-				if (player.dig_vars["n_spots_dug"] >= 20)
+				// golden shovel at 30 digs (vanilla); Reimagined used 20
+				if (player.dig_vars["n_spots_dug"] >= 30)
 				{
 					player.dig_vars["has_upgraded_shovel"] = 1;
 					player thread ee_zombie_blood_dig();
@@ -210,6 +235,12 @@ ee_zombie_blood_dig()
 		s_z_spot.n_player = self getentitynumber();
 		s_z_spot thread create_zombie_blood_dig_spot(self);
 		n_z_spots_found++;
+
+		// one bottle dig spot per round instead of all 4 at once (vanilla)
+		if (n_z_spots_found < 4)
+		{
+			level waittill("end_of_round");
+		}
 	}
 }
 
@@ -293,7 +324,8 @@ dig_up_weapon(digger)
 
 	if (digger.dig_vars["has_upgraded_shovel"])
 	{
-		a_rare_weapons = combinearrays(a_rare_weapons, array("bouncingbetty_zm", "vector_zm", "ksg_zm", "mp40_zm", "mp44_zm"));
+		// Bouncing Betty -> Claymore (vanilla)
+		a_rare_weapons = combinearrays(a_rare_weapons, array("claymore_zm", "ak74u_zm", "ksg_zm", "mp40_zm", "mp44_zm"));
 	}
 
 	str_weapon = undefined;
@@ -311,9 +343,9 @@ dig_up_weapon(digger)
 	v_spawnang = (0, 0, 0);
 	str_spec_model = undefined;
 
-	if (str_weapon == "bouncingbetty_zm")
+	if (str_weapon == "claymore_zm")
 	{
-		str_spec_model = "t6_wpn_bouncing_betty_world";
+		str_spec_model = "t6_wpn_claymore_world";
 		v_spawnang += vectorscale((0, 1, 0), 90.0);
 	}
 
@@ -321,9 +353,9 @@ dig_up_weapon(digger)
 	v_angles = (0, v_angles[1], 0) + vectorscale((0, 1, 0), 90.0) + v_spawnang;
 	m_weapon = spawn_weapon_model(str_weapon, str_spec_model, v_spawnpt, v_angles);
 
-	if (str_weapon == "bouncingbetty_zm")
+	if (str_weapon == "claymore_zm")
 	{
-		m_weapon setmodel("t6_wpn_bouncing_betty_world");
+		m_weapon setmodel("t6_wpn_claymore_world");
 		v_spawnang += vectorscale((0, 0, 1), 90.0);
 	}
 
@@ -372,12 +404,13 @@ swap_weapon(str_weapon, e_player)
 {
 	str_current_weapon = e_player getcurrentweapon();
 
-	if (str_weapon == "bouncingbetty_zm")
+	// Bouncing Betty -> Claymore (vanilla)
+	if (str_weapon == "claymore_zm")
 	{
 		if (!e_player hasweapon(str_weapon))
 		{
-			e_player thread scripts\zm\reimagined\_zm_weap_bouncingbetty::show_betty_hint("betty_purchased");
-			e_player thread scripts\zm\reimagined\_zm_weap_bouncingbetty::betty_setup();
+			e_player thread maps\mp\zombies\_zm_weap_claymore::show_claymore_hint("claymore_purchased");
+			e_player thread maps\mp\zombies\_zm_weap_claymore::claymore_setup();
 			e_player thread maps\mp\zombies\_zm_audio::create_and_play_dialog("weapon_pickup", "grenade");
 		}
 		else

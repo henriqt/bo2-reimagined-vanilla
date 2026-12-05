@@ -11,3 +11,9 @@ onuseplantobject_turbine(player)
 {
 	check_for_buildable_turbine_vox(level.turbine_buildable, 1);
 }
+
+// Jet Gun is a weapon: the workbench gives it only once (like the Sliquifier, persistent 2)
+jetgunbuildable()
+{
+	level.jetgun_buildable = maps\mp\zombies\_zm_buildables::buildable_trigger_think("jetgun_zm_buildable_trigger", "jetgun_zm", "jetgun_zm", &"ZOMBIE_GRAB_JETGUN", 1, 2);
+}
