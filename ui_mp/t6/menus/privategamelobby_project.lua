@@ -1,4 +1,96 @@
 CoD.PrivateGameLobby.GameTypeSettings = {}
+-- Custom Games options (Difficulty, Starting Round, Headshots Only...) same as the unmodded game
+CoD.PrivateGameLobby.GameTypeSettings[1] = {}
+CoD.PrivateGameLobby.GameTypeSettings[1].id = "zmDifficulty"
+CoD.PrivateGameLobby.GameTypeSettings[1].name = "ZMUI_DIFFICULTY_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[1].hintText = "ZMUI_DIFFICULTY_DESC"
+CoD.PrivateGameLobby.GameTypeSettings[1].labels = {}
+CoD.PrivateGameLobby.GameTypeSettings[1].labels[1] =  "ZMUI_DIFFICULTY_EASY_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[1].labels[2] =  "ZMUI_DIFFICULTY_NORMAL_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[1].values = {}
+CoD.PrivateGameLobby.GameTypeSettings[1].values[1] = 0
+CoD.PrivateGameLobby.GameTypeSettings[1].values[2] = 1
+CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes = {}
+CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes[1] = "zclassic"
+CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes[2] = "zstandard"
+CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes[3] = "zgrief"
+CoD.PrivateGameLobby.GameTypeSettings[2] = {}
+CoD.PrivateGameLobby.GameTypeSettings[2].id = "startRound"
+CoD.PrivateGameLobby.GameTypeSettings[2].name = "ZMUI_STARTING_ROUND_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[2].hintText = "ZMUI_STARTING_ROUND_DESC"
+CoD.PrivateGameLobby.GameTypeSettings[2].labels = {}
+CoD.PrivateGameLobby.GameTypeSettings[2].labels[1] = "1"
+CoD.PrivateGameLobby.GameTypeSettings[2].labels[2] = "5"
+CoD.PrivateGameLobby.GameTypeSettings[2].labels[3] = "10"
+CoD.PrivateGameLobby.GameTypeSettings[2].labels[4] = "15"
+CoD.PrivateGameLobby.GameTypeSettings[2].labels[5] = "20"
+CoD.PrivateGameLobby.GameTypeSettings[2].labels[6] = "25"
+CoD.PrivateGameLobby.GameTypeSettings[2].labels[7] = "30"
+CoD.PrivateGameLobby.GameTypeSettings[2].values = {}
+CoD.PrivateGameLobby.GameTypeSettings[2].values[1] = 1
+CoD.PrivateGameLobby.GameTypeSettings[2].values[2] = 5
+CoD.PrivateGameLobby.GameTypeSettings[2].values[3] = 10
+CoD.PrivateGameLobby.GameTypeSettings[2].values[4] = 15
+CoD.PrivateGameLobby.GameTypeSettings[2].values[5] = 20
+CoD.PrivateGameLobby.GameTypeSettings[2].values[6] = 25
+CoD.PrivateGameLobby.GameTypeSettings[2].values[7] = 30
+CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes = {}
+CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes[1] = "zclassic"
+CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes[2] = "zstandard"
+CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes[3] = "zgrief"
+CoD.PrivateGameLobby.GameTypeSettings[3] = {}
+CoD.PrivateGameLobby.GameTypeSettings[3].id = "magic"
+CoD.PrivateGameLobby.GameTypeSettings[3].name = "ZMUI_MAGIC_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[3].hintText = "ZMUI_MAGIC_DESC"
+CoD.PrivateGameLobby.GameTypeSettings[3].labels = {}
+CoD.PrivateGameLobby.GameTypeSettings[3].labels[1] = "MENU_ENABLED_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[3].labels[2] = "MENU_DISABLED_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[3].values = {}
+CoD.PrivateGameLobby.GameTypeSettings[3].values[1] = 1
+CoD.PrivateGameLobby.GameTypeSettings[3].values[2] = 0
+CoD.PrivateGameLobby.GameTypeSettings[3].gameTypes = {}
+CoD.PrivateGameLobby.GameTypeSettings[3].gameTypes[1] = "zstandard"
+CoD.PrivateGameLobby.GameTypeSettings[3].gameTypes[2] = "zgrief"
+CoD.PrivateGameLobby.GameTypeSettings[4] = {}
+CoD.PrivateGameLobby.GameTypeSettings[4].id = "headshotsonly"
+CoD.PrivateGameLobby.GameTypeSettings[4].name = "ZMUI_HEADSHOTS_ONLY_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[4].hintText = "ZMUI_HEADSHOTS_ONLY_DESC"
+CoD.PrivateGameLobby.GameTypeSettings[4].labels = {}
+CoD.PrivateGameLobby.GameTypeSettings[4].labels[1] = "MENU_DISABLED_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[4].labels[2] = "MENU_ENABLED_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[4].values = {}
+CoD.PrivateGameLobby.GameTypeSettings[4].values[1] = 0
+CoD.PrivateGameLobby.GameTypeSettings[4].values[2] = 1
+CoD.PrivateGameLobby.GameTypeSettings[4].gameTypes = {}
+CoD.PrivateGameLobby.GameTypeSettings[4].gameTypes[1] = "zclassic"
+CoD.PrivateGameLobby.GameTypeSettings[4].gameTypes[2] = "zstandard"
+CoD.PrivateGameLobby.GameTypeSettings[4].gameTypes[3] = "zgrief"
+CoD.PrivateGameLobby.GameTypeSettings[5] = {}
+CoD.PrivateGameLobby.GameTypeSettings[5].id = "allowdogs"
+CoD.PrivateGameLobby.GameTypeSettings[5].name = "ZMUI_DOGS_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[5].hintText = "ZMUI_DOGS_DESC"
+CoD.PrivateGameLobby.GameTypeSettings[5].labels = {}
+CoD.PrivateGameLobby.GameTypeSettings[5].labels[1] = "MENU_DISABLED_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[5].labels[2] = "MENU_ENABLED_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[5].values = {}
+CoD.PrivateGameLobby.GameTypeSettings[5].values[1] = 0
+CoD.PrivateGameLobby.GameTypeSettings[5].values[2] = 1
+CoD.PrivateGameLobby.GameTypeSettings[5].gameTypes = {}
+CoD.PrivateGameLobby.GameTypeSettings[5].gameTypes[1] = "zstandard"
+CoD.PrivateGameLobby.GameTypeSettings[5].maps = {}
+CoD.PrivateGameLobby.GameTypeSettings[5].maps[1] = "zm_transit"
+CoD.PrivateGameLobby.GameTypeSettings[6] = {}
+CoD.PrivateGameLobby.GameTypeSettings[6].id = "cleansedLoadout"
+CoD.PrivateGameLobby.GameTypeSettings[6].name = "ZMUI_CLEANSED_LOADOUT_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[6].hintText = "ZMUI_CLEANSED_LOADOUT_DESC"
+CoD.PrivateGameLobby.GameTypeSettings[6].labels = {}
+CoD.PrivateGameLobby.GameTypeSettings[6].labels[1] = "ZMUI_CLEANSED_LOADOUT_SHOTGUN_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[6].labels[2] = "ZMUI_CLEANSED_LOADOUT_GUN_GAME_CAPS"
+CoD.PrivateGameLobby.GameTypeSettings[6].values = {}
+CoD.PrivateGameLobby.GameTypeSettings[6].values[1] = 0
+CoD.PrivateGameLobby.GameTypeSettings[6].values[2] = 1
+CoD.PrivateGameLobby.GameTypeSettings[6].gameTypes = {}
+CoD.PrivateGameLobby.GameTypeSettings[6].gameTypes[1] = "zcleansed"
 CoD.PrivateGameLobby.DvarDefaults = {}
 CoD.PrivateGameLobby.DvarDefaults["ui_gametype_pro"] = 0
 CoD.PrivateGameLobby.Dvars = {}
@@ -19,6 +111,29 @@ CoD.PrivateGameLobby.Dvars[1].gameTypes[3] = "zrace"
 CoD.PrivateGameLobby.Dvars[1].gameTypes[4] = "zcontain"
 CoD.PrivateGameLobby.Dvars[1].gameTypes[5] = "zmeat"
 CoD.PrivateGameLobby.Dvars[1].gameTypes[6] = "zturned"
+-- Target Assist and Cheats same as the unmodded game
+CoD.PrivateGameLobby.DvarDefaults["sv_allowAimAssist"] = 1
+CoD.PrivateGameLobby.DvarDefaults["sv_cheats"] = 0
+CoD.PrivateGameLobby.Dvars[2] = {}
+CoD.PrivateGameLobby.Dvars[2].id = "sv_allowAimAssist"
+CoD.PrivateGameLobby.Dvars[2].name = "MENU_TARGET_ASSIST_CAPS"
+CoD.PrivateGameLobby.Dvars[2].hintText = "Allow aim assist option for all controller players."
+CoD.PrivateGameLobby.Dvars[2].labels = {}
+CoD.PrivateGameLobby.Dvars[2].labels[1] = "MENU_DISABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[2].labels[2] = "MENU_ENABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[2].values = {}
+CoD.PrivateGameLobby.Dvars[2].values[1] = 0
+CoD.PrivateGameLobby.Dvars[2].values[2] = 1
+CoD.PrivateGameLobby.Dvars[3] = {}
+CoD.PrivateGameLobby.Dvars[3].id = "sv_cheats"
+CoD.PrivateGameLobby.Dvars[3].name = "CHEATS"
+CoD.PrivateGameLobby.Dvars[3].hintText = "Enable cheats on server."
+CoD.PrivateGameLobby.Dvars[3].labels = {}
+CoD.PrivateGameLobby.Dvars[3].labels[1] = "MENU_DISABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[3].labels[2] = "MENU_ENABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[3].values = {}
+CoD.PrivateGameLobby.Dvars[3].values[1] = 0
+CoD.PrivateGameLobby.Dvars[3].values[2] = 1
 
 CoD.PrivateGameLobby.ButtonPrompt_TeamPrev = function(f1_arg0, ClientInstance)
 	if Engine.PartyHostIsReadyToStart() == true then
@@ -221,7 +336,42 @@ CoD.PrivateGameLobby.PopulateFlyoutButtons_Project_Multiplayer = function(Privat
 	PrivateGameLobbyButtonPane.body.setupGameFlyoutContainer.editGameOptionsButton:registerEventHandler("button_update", CoD.PrivateGameLobby.Button_UpdateHostButton)
 end
 
-local AddGameOptionsButtons = function(PrivateGameLobbyButtonPane, GameOptions, GameOptionsType)
+-- how many options are shown for the current mode/map (to fit the list in the menu)
+local CountGameOptionsButtons = function(GameOptions)
+	local Gametype = UIExpression.DvarString(nil, "ui_gameType")
+	local Mapname = UIExpression.DvarString(nil, "ui_mapname")
+	local Count = 0
+	for GameOptionsIndex = 1, #GameOptions, 1 do
+		local GametypeIsValid = false
+		if GameOptions[GameOptionsIndex].gameTypes ~= nil then
+			for GametypeIndex = 1, #GameOptions[GameOptionsIndex].gameTypes, 1 do
+				if GameOptions[GameOptionsIndex].gameTypes[GametypeIndex] == Gametype then
+					GametypeIsValid = true
+				end
+			end
+		else
+			GametypeIsValid = true
+		end
+		if GameOptions[GameOptionsIndex].maps ~= nil then
+			local MapIsValid = false
+			for MapIndex = 1, #GameOptions[GameOptionsIndex].maps, 1 do
+				if GameOptions[GameOptionsIndex].maps[MapIndex] == Mapname then
+					MapIsValid = true
+					break
+				end
+			end
+			if not MapIsValid then
+				GametypeIsValid = false
+			end
+		end
+		if GametypeIsValid then
+			Count = Count + 1
+		end
+	end
+	return Count
+end
+
+local AddGameOptionsButtons = function(PrivateGameLobbyButtonPane, GameOptions, GameOptionsType, RowHeight)
 	local Gametype = UIExpression.DvarString(nil, "ui_gameType")
 	local f13_local1 = 220
 	if Gametype == "zcleansed" then
@@ -259,6 +409,36 @@ local AddGameOptionsButtons = function(PrivateGameLobbyButtonPane, GameOptions, 
 			elseif GameOptionsType == "dvar" then
 				GameOptionsButton = PrivateGameLobbyButtonPane.body.buttonList:addDvarLeftRightSelector(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].name), GameOptions[GameOptionsIndex].id, Engine.Localize(GameOptions[GameOptionsIndex].hintText), f13_local1)
 			end
+			-- slightly shorter rows when there are many options (Survival/Grief), so they do not go under the map image
+			if RowHeight and RowHeight < CoD.CoD9Button.Height then
+				-- setTopBottom alone was not enough: the button's "default" state (normal height) came back and the list
+				-- kept the old spacing; now the "default" state itself has the shorter height
+				GameOptionsButton:registerAnimationState("default", {
+					leftAnchor = true,
+					rightAnchor = true,
+					left = 0,
+					right = 0,
+					topAnchor = true,
+					bottomAnchor = false,
+					top = 0,
+					bottom = RowHeight
+				})
+				GameOptionsButton:animateToState("default")
+				-- option font shrinks with the row (before only the row shrank and the text got cramped)
+				local OptionTextHeight = CoD.CoD9Button.TextHeight * RowHeight / CoD.CoD9Button.Height
+				if GameOptionsButton.label then
+					GameOptionsButton.label:setTopBottom(false, false, -OptionTextHeight / 2, OptionTextHeight / 2)
+				end
+				if GameOptionsButton.choiceText then
+					GameOptionsButton.choiceText:setTopBottom(false, false, -OptionTextHeight / 2, OptionTextHeight / 2)
+				end
+				if GameOptionsButton.leftArrow then
+					GameOptionsButton.leftArrow:setTopBottom(false, false, -OptionTextHeight / 2, OptionTextHeight / 2)
+				end
+				if GameOptionsButton.rightArrow then
+					GameOptionsButton.rightArrow:setTopBottom(false, false, -OptionTextHeight / 2, OptionTextHeight / 2)
+				end
+			end
 			for LabelIndex = 1, #GameOptions[GameOptionsIndex].labels, 1 do
 				GameOptionsButton:addChoice(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].labels[LabelIndex]), GameOptions[GameOptionsIndex].values[LabelIndex])
 			end
@@ -281,7 +461,51 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 		PrivateGameLobbyButtonPane.body.changeGameModeButton.hintText = Engine.Localize("MPUI_CHANGE_GAME_MODE_DESC")
 		PrivateGameLobbyButtonPane.body.changeGameModeButton:setActionEventName("open_change_game_mode")
 		PrivateGameLobbyButtonPane.body.changeGameModeButton:registerEventHandler("button_update", CoD.PrivateGameLobby.Button_UpdateHostButton)
+		-- The spacing between the buttons and the options, and the option height, depend on how many options the mode has:
+		-- 5 options fit with the full spacing (Classic); with more options (Survival/Grief) the rows shrink
+		local OptionsIsCustomGame = Engine.GameModeIsMode(CoD.GAMEMODE_PRIVATE_MATCH) == true and UIExpression.DvarBool(nil, "party_solo") == 0
+		local OptionsDvars = {}
+		for DvarIndex = 1, #CoD.PrivateGameLobby.Dvars, 1 do
+			if OptionsIsCustomGame or CoD.PrivateGameLobby.Dvars[DvarIndex].id == "ui_gametype_pro" then
+				OptionsDvars[#OptionsDvars + 1] = CoD.PrivateGameLobby.Dvars[DvarIndex]
+			end
+		end
+		local OptionsCount = CountGameOptionsButtons(OptionsDvars)
+		if OptionsIsCustomGame then
+			OptionsCount = OptionsCount + CountGameOptionsButtons(CoD.PrivateGameLobby.GameTypeSettings)
+		end
+		local OptionsMaxRows = 5
+		local OptionsRowHeight = CoD.CoD9Button.Height
+		local OptionsBaseHint = nil
+		-- The spacer after Change Game Mode always stays; with more than 5 options, the rows, their font
+		-- and the description shrink to fit the same space as 5 options
 		PrivateGameLobbyButtonPane.body.buttonList:addSpacer(CoD.CoD9Button.Height * 1)
+		if OptionsCount > OptionsMaxRows then
+			-- same total height as 5 options, counting the spacing between list rows
+			local OptionsSpacing = CoD.ButtonList.ButtonSpacing or 0
+			-- options and description (2 lines) scaled together by the same ratio, so they end where
+			-- they end in Classic (5 options + normal description): the distance to the map image stays the same
+			local OptionsHintLines = 2
+			local OptionsClassicHeight = OptionsMaxRows * (CoD.CoD9Button.Height + OptionsSpacing) + OptionsHintLines * CoD.HintText.Height
+			-- base = rows in the space of 5 options and a description 4 smaller; everything scaled by the same factor
+			local OptionsBaseRow = (CoD.CoD9Button.Height + OptionsSpacing) * OptionsMaxRows / OptionsCount - OptionsSpacing
+			OptionsBaseHint = CoD.HintText.Height - 4
+			local OptionsFactor = (OptionsClassicHeight - OptionsCount * OptionsSpacing) / (OptionsCount * OptionsBaseRow + OptionsHintLines * OptionsBaseHint)
+			OptionsRowHeight = OptionsBaseRow * OptionsFactor
+			OptionsBaseHint = OptionsBaseHint * OptionsFactor
+		end
+		local OptionsHint = PrivateGameLobbyButtonPane.body.buttonList.hintText
+		if OptionsHint and OptionsHint.hint and OptionsHint.hintArrow then
+			local OptionsHintHeight = CoD.HintText.Height
+			if OptionsBaseHint then
+				OptionsHintHeight = OptionsBaseHint
+			end
+			local OptionsHintArrow = OptionsHintHeight - 8
+			OptionsHint.hintArrow:setLeftRight(true, false, -5, -5 + OptionsHintArrow)
+			OptionsHint.hintArrow:setTopBottom(false, false, -OptionsHintArrow / 2, OptionsHintArrow / 2)
+			OptionsHint.hint:setLeftRight(true, true, -5 + OptionsHintArrow, 0)
+			OptionsHint.hint:setTopBottom(true, false, 0, OptionsHintHeight)
+		end
 		-- local SetupGameText = Engine.Localize("MPUI_SETUP_GAME_CAPS")
 		-- local f9_local1_1, f9_local1_2, f9_local1_3, f9_local1_4 = GetTextDimensions(SetupGameText, CoD.CoD9Button.Font, CoD.CoD9Button.TextHeight)
 		-- PrivateGameLobbyButtonPane.body.setupGameButton = PrivateGameLobbyButtonPane.body.buttonList:addButton(SetupGameText)
@@ -291,8 +515,26 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 		-- if PrivateGameLobbyButtonPane.body.widestButtonTextWidth < f9_local1_3 then
 		-- 	PrivateGameLobbyButtonPane.body.widestButtonTextWidth = f9_local1_3
 		-- end
-		AddGameOptionsButtons(PrivateGameLobbyButtonPane, CoD.PrivateGameLobby.GameTypeSettings, "gts")
-		AddGameOptionsButtons(PrivateGameLobbyButtonPane, CoD.PrivateGameLobby.Dvars, "dvar")
+		-- Custom Games options only show in Custom Games (solo and online use the defaults)
+		local IsCustomGame = Engine.GameModeIsMode(CoD.GAMEMODE_PRIVATE_MATCH) == true and UIExpression.DvarBool(nil, "party_solo") == 0
+		local LobbyDvars = {}
+		for DvarIndex = 1, #CoD.PrivateGameLobby.Dvars, 1 do
+			local DvarId = CoD.PrivateGameLobby.Dvars[DvarIndex].id
+			if IsCustomGame or DvarId == "ui_gametype_pro" then
+				LobbyDvars[#LobbyDvars + 1] = CoD.PrivateGameLobby.Dvars[DvarIndex]
+			else
+				Engine.SetDvar(DvarId, CoD.PrivateGameLobby.DvarDefaults[DvarId])
+			end
+		end
+		if IsCustomGame then
+			AddGameOptionsButtons(PrivateGameLobbyButtonPane, CoD.PrivateGameLobby.GameTypeSettings, "gts", OptionsRowHeight)
+		else
+			for SettingIndex = 1, #CoD.PrivateGameLobby.GameTypeSettings, 1 do
+				local SettingId = CoD.PrivateGameLobby.GameTypeSettings[SettingIndex].id
+				Engine.SetGametypeSetting(SettingId, Engine.GetGametypeSetting(SettingId, true))
+			end
+		end
+		AddGameOptionsButtons(PrivateGameLobbyButtonPane, LobbyDvars, "dvar", OptionsRowHeight)
 		PrivateGameLobbyButtonPane:registerEventHandler("start_game", CoD.PrivateGameLobby.ButtonStartGame)
 		PrivateGameLobbyButtonPane:registerEventHandler("enable_sliding_zm", CoD.PrivateGameLobby.EnableSlidingZombie)
 		PrivateGameLobbyButtonPane.defaultFocusButton = PrivateGameLobbyButtonPane.body.startMatchButton

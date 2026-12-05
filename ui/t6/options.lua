@@ -558,23 +558,7 @@ CoD.OptionsSettings.CreateModTab = function(ModTab, LocalClientIndex)
 	ModTabContainer.buttonList = ModTabButtonList
 	ModTabContainer:addElement(ModTabButtonList)
 
-	local EnemyCounterSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_ENEMY_COUNTER_CAPS"), "ui_hud_enemy_counter")
-	EnemyCounterSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-	EnemyCounterSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_ENABLED_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-
-	local TimerSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_TIMER_CAPS"), "ui_hud_timer")
-	TimerSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-	TimerSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_ENABLED_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-
-	local HealthBarSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_HEALTH_BAR_CAPS"), "ui_hud_health_bar")
-	HealthBarSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-	HealthBarSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_ENABLED_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-
-	local ZoneNameSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_ZONE_NAME_CAPS"), "ui_hud_zone_name")
-	ZoneNameSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-	ZoneNameSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_ENABLED_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-
-	ModTabButtonList:addSpacer(CoD.CoD9Button.Height / 2)
+	-- Reimagined HUD extras removed (vanilla HUD)
 
 	local GameModeNameSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_GAME_MODE_NAME_CAPS"), "ui_hud_game_mode_name")
 	GameModeNameSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
@@ -591,24 +575,9 @@ CoD.OptionsSettings.CreateModTab = function(ModTab, LocalClientIndex)
 
 	ModTabButtonList:addSpacer(CoD.CoD9Button.Height / 2)
 
-	local HeadIconSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_HEAD_ICONS_CAPS"), "ui_hud_head_icons")
-	HeadIconSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
-	HeadIconSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_ENABLED_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChanged)
+	-- overhead icons and action slot options removed (vanilla HUD)
 
-	local ActionSlotAreaSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_ACTION_SLOT_AREA_CAPS"), "ui_hud_action_slot_area")
-	ActionSlotAreaSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_AUTOMATIC_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChangedUpdateActionSlots)
-	ActionSlotAreaSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DPAD_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChangedUpdateActionSlots)
-	ActionSlotAreaSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_KEY_PROMPT_CAPS"), 2, nil, CoD.OptionsSettings.Button_ApplyDvarChangedUpdateActionSlots)
-
-	ModTabButtonList:addSpacer(CoD.CoD9Button.Height / 2)
-
-	local FogSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("MENU_FOG_CAPS"), "r_fog_settings")
-	FogSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChangedSendMenuResponse)
-	FogSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_ENABLED_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChangedSendMenuResponse)
-
-	local DofSelector = ModTabButtonList:addDvarLeftRightSelector(LocalClientIndex, Engine.Localize("PLATFORM_DEPTH_OF_FIELD_CAPS"), "r_dof_enable_settings")
-	DofSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_DISABLED_CAPS"), 0, nil, CoD.OptionsSettings.Button_ApplyDvarChangedSendMenuResponse)
-	DofSelector:addChoice(LocalClientIndex, Engine.Localize("MENU_ENABLED_CAPS"), 1, nil, CoD.OptionsSettings.Button_ApplyDvarChangedSendMenuResponse)
+	-- fog and depth of field always as in vanilla
 
 	ModTabButtonList:addSpacer(CoD.CoD9Button.Height / 2)
 
@@ -633,7 +602,8 @@ CoD.OptionsSettings.Button_ApplyDvarChangedUpdateActionSlots = function(Button)
 	Button.parentSelectorButton.dvarChangedCount = Button.parentSelectorButton.dvarChangedCount + 1
 
 	-- don't process event unless button was clicked
-	if Button.parentSelectorButton.dvarChangedCount > 2 then
+	-- AmmoAreaZombie is no longer used (vanilla D-pad)
+	if Button.parentSelectorButton.dvarChangedCount > 2 and CoD.AmmoAreaZombie ~= nil and CoD.AmmoAreaZombie.Widget ~= nil then
 		CoD.AmmoAreaZombie.Widget:processEvent({
 			name = "hud_update_actionslots",
 			controller = Button.parentSelectorButton.m_currentController,
@@ -704,9 +674,15 @@ LUI.createMenu.OptionsSettingsMenu = function(LocalClientIndex)
 	SettingsTabs:addTab(LocalClientIndex, "MENU_ADVANCED_CAPS", CoD.OptionsSettings.CreateAdvancedTab)
 	SettingsTabs:addTab(LocalClientIndex, "MENU_SOUND_CAPS", CoD.OptionsSettings.CreateSoundTab)
 	SettingsTabs:addTab(LocalClientIndex, "MENU_VOICECHAT_CAPS", CoD.OptionsSettings.CreateVoiceChatTab)
-	SettingsTabs:addTab(LocalClientIndex, "MENU_GAME_CAPS", CoD.OptionsSettings.CreateGameTab)
-	SettingsTabs:addTab(LocalClientIndex, "MENU_MOD_CAPS", CoD.OptionsSettings.CreateModTab)
-	if CoD.OptionsSettings.CurrentTabIndex then
+	-- only add the GAME tab if Plutonium provides CreateGameTab; without it the game crashed
+	local SettingsTabCount = 4
+	if CoD.OptionsSettings.CreateGameTab ~= nil then
+		SettingsTabs:addTab(LocalClientIndex, "MENU_GAME_CAPS", CoD.OptionsSettings.CreateGameTab)
+		SettingsTabCount = 5
+	end
+	-- MOD tab removed (its options keep their default values)
+	-- avoid loading a tab that doesn't exist (Game/Mod)
+	if CoD.OptionsSettings.CurrentTabIndex and CoD.OptionsSettings.CurrentTabIndex <= SettingsTabCount then
 		SettingsTabs:loadTab(LocalClientIndex, CoD.OptionsSettings.CurrentTabIndex)
 	else
 		SettingsTabs:refreshTab(LocalClientIndex)

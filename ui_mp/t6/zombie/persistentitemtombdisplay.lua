@@ -149,6 +149,15 @@ CoD.PersistentItemTombDisplay.AddPersistentStatusDisplay = function(f2_arg0, f2_
 		f2_local7 = f2_local7 + CoD.PersistentItemTombDisplay.IconSize + CoD.PersistentItemTombDisplay.IconSpacing
 	end
 	CoD.PersistentItemTombDisplay.StatusIconsCount = #f2_arg0.statusIcons
+	-- elemental gem slot: when empty it cycles the 4 dimmed gems every 1.5 s
+	local GemSlot = f2_arg0.statusIcons[CoD.PersistentItemTombDisplay.GetCurrentStatusIndex(f2_arg0, CoD.PersistentItemTombDisplay.PersistentClientFieldName)]
+	if GemSlot then
+		GemSlot.gemHintIndex = 1
+		GemSlot.gemEmpty = true
+		CoD.PersistentItemTombDisplay.ShowGemHint(GemSlot)
+		GemSlot:registerEventHandler("persistent_gem_hint_cycle", CoD.PersistentItemTombDisplay.CycleGemHint)
+		GemSlot:addElement(LUI.UITimer.new(1500, "persistent_gem_hint_cycle", false, GemSlot))
+	end
 	f2_arg0:addElement(self)
 	return f2_local0 + f2_local4 + f2_arg1
 end
@@ -276,8 +285,34 @@ CoD.PersistentItemTombDisplay.UpdatePersistentGemIconStates = function(f11_arg0,
 		f11_arg0.icon:setImage(CoD.PersistentItemTombDisplay.GemClientFieldNames[f11_arg1].material)
 	else
 		f11_arg0:setAlpha(1)
-		f11_arg0.icon:setAlpha(0)
+		f11_arg0.gemEmpty = true
+		CoD.PersistentItemTombDisplay.ShowGemHint(f11_arg0)
+		return
 	end
+	f11_arg0.gemEmpty = nil -- holding a gem
+	f11_arg0.icon:setRGB(1, 1, 1)
+end
+
+-- empty elemental gem slot hint (dimmed icon, like missing parts)
+CoD.PersistentItemTombDisplay.ShowGemHint = function(GemSlot)
+	if not GemSlot or not GemSlot.icon then
+		return
+	end
+	local HintIndex = GemSlot.gemHintIndex or 1
+	local GemInfo = CoD.PersistentItemTombDisplay.GemClientFieldNames[HintIndex]
+	if GemInfo and GemInfo.material then
+		GemSlot.icon:setImage(GemInfo.material)
+	end
+	GemSlot.icon:setRGB(1, 1, 1)
+	GemSlot.icon:setAlpha(CoD.PersistentItemTombDisplay.NeedItemAlpha)
+end
+
+CoD.PersistentItemTombDisplay.CycleGemHint = function(GemSlot, Event)
+	if not GemSlot.gemEmpty then
+		return
+	end
+	GemSlot.gemHintIndex = (GemSlot.gemHintIndex or 1) % #CoD.PersistentItemTombDisplay.GemClientFieldNames + 1
+	CoD.PersistentItemTombDisplay.ShowGemHint(GemSlot)
 end
 
 CoD.PersistentItemTombDisplay.UpdateHighlight = function(f12_arg0, f12_arg1, f12_arg2)

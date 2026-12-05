@@ -8,7 +8,7 @@ LUI.createMenu.ReimaginedArea = function(LocalClientIndex)
 	enemyCounterWidget:setLeftRight(true, true, 7, 7)
 	enemyCounterWidget:setTopBottom(true, false, 3, 3)
 	enemyCounterWidget:setAlpha(0)
-	safeArea:addElement(enemyCounterWidget)
+	-- Reimagined zombie counter hidden (vanilla HUD)
 
 	local enemyCounterText = LUI.UIText.new()
 	enemyCounterText:setLeftRight(true, true, 0, 0)
@@ -39,7 +39,7 @@ LUI.createMenu.ReimaginedArea = function(LocalClientIndex)
 	timerWidget:setLeftRight(true, true, -7, -7)
 	timerWidget:setTopBottom(true, false, 18, 18)
 	timerWidget:setAlpha(0)
-	safeArea:addElement(timerWidget)
+	-- Reimagined timer hidden (vanilla HUD)
 
 	local totalTimerText = LUI.UIText.new()
 	totalTimerText:setLeftRight(true, true, 0, 0)
@@ -100,7 +100,7 @@ LUI.createMenu.ReimaginedArea = function(LocalClientIndex)
 	healthBarWidget.width = 169
 	healthBarWidget.height = 13
 	healthBarWidget.bgDiff = 2
-	safeArea:addElement(healthBarWidget)
+	-- Reimagined health bar hidden (vanilla HUD)
 
 	local healthBarBg = LUI.UIImage.new()
 	healthBarBg:setLeftRight(true, false, 0, 0 + healthBarWidget.width)
@@ -158,7 +158,7 @@ LUI.createMenu.ReimaginedArea = function(LocalClientIndex)
 	zoneNameWidget:setLeftRight(true, true, 7, 7)
 	zoneNameWidget:setTopBottom(false, true, -167, -167)
 	zoneNameWidget:setAlpha(0)
-	safeArea:addElement(zoneNameWidget)
+	-- Reimagined zone name hidden (vanilla HUD)
 
 	local zoneNameText = LUI.UIText.new()
 	zoneNameText:setLeftRight(true, true, 0, 0)
@@ -197,7 +197,7 @@ LUI.createMenu.ReimaginedArea = function(LocalClientIndex)
 	questTimerWidget:setLeftRight(true, true, 0, 0)
 	questTimerWidget:setTopBottom(false, false, -200, -200)
 	questTimerWidget:setAlpha(0)
-	safeArea:addElement(questTimerWidget)
+	-- Reimagined quest timer hidden (vanilla HUD)
 
 	local questTimerText = LUI.UIText.new()
 	questTimerText:setLeftRight(true, true, 0, 0)
@@ -494,7 +494,7 @@ end
 CoD.Reimagined.HealthBarArea = {}
 CoD.Reimagined.HealthBarArea.UpdateVisibility = function(Menu, ClientInstance)
 	local controller = ClientInstance.controller
-	if UIExpression.DvarBool(nil, "ui_hud_health_bar") == 1 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_HUD_VISIBLE) == 1 and UIExpression.IsVisibilityBitSet(f2_local0, CoD.BIT_IS_PLAYER_IN_AFTERLIFE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_EMP_ACTIVE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_DEMO_CAMERA_MODE_MOVIECAM) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_DEMO_ALL_GAME_HUD_HIDDEN) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_VEHICLE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_GUIDED_MISSILE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_REMOTE_KILLSTREAK_STATIC) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_AMMO_COUNTER_HIDE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IS_FLASH_BANGED) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_UI_ACTIVE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_SCOREBOARD_OPEN) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_KILLCAM) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IS_SCOPED) == 0 and (not CoD.IsShoutcaster(controller) or CoD.ExeProfileVarBool(controller, "shoutcaster_scorestreaks") and Engine.IsSpectatingActiveClient(controller)) and CoD.FSM_VISIBILITY(controller) == 0 then
+	if false and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_HUD_VISIBLE) == 1 and UIExpression.IsVisibilityBitSet(f2_local0, CoD.BIT_IS_PLAYER_IN_AFTERLIFE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_EMP_ACTIVE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_DEMO_CAMERA_MODE_MOVIECAM) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_DEMO_ALL_GAME_HUD_HIDDEN) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_VEHICLE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_GUIDED_MISSILE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_REMOTE_KILLSTREAK_STATIC) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_AMMO_COUNTER_HIDE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IS_FLASH_BANGED) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_UI_ACTIVE) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_SCOREBOARD_OPEN) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IN_KILLCAM) == 0 and UIExpression.IsVisibilityBitSet(controller, CoD.BIT_IS_SCOPED) == 0 and (not CoD.IsShoutcaster(controller) or CoD.ExeProfileVarBool(controller, "shoutcaster_scorestreaks") and Engine.IsSpectatingActiveClient(controller)) and CoD.FSM_VISIBILITY(controller) == 0 then
 		if Menu.visible ~= true then
 			Menu:setAlpha(1)
 			Menu.visible = true

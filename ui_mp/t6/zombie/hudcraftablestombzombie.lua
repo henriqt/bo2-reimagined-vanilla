@@ -15,7 +15,8 @@ CoD.CraftablesTomb.ZONE_LOST = 2
 CoD.CraftablesTomb.TotalZoneCount = 6
 CoD.CraftablesTomb.ZoneWheelBlueColor = CoD.greenBlue
 CoD.CraftablesTomb.ZoneWheelRedColor = CoD.red
-CoD.CraftablesTomb.TabletTopStart = -CoD.Perks.TopStart + 99
+-- One Inch Punch tablet right above the perks
+CoD.CraftablesTomb.TabletTopStart = -CoD.Perks.TopStart + 5
 CoD.CraftablesTomb.OneInchIconWidth = 50
 CoD.CraftablesTomb.OneInchIconHeight = CoD.CraftablesTomb.OneInchIconWidth
 CoD.CraftablesTomb.NEED_TABLET = 0
@@ -25,8 +26,9 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 	local f1_local0 = CoD.Menu.NewSafeAreaFromState("CraftablesTombArea", f1_arg0)
 	f1_local0:setOwner(f1_arg0)
 	f1_local0.topLeftScaleContainer = CoD.SplitscreenScaler.new(nil, CoD.Zombie.SplitscreenMultiplier)
-	f1_local0.topLeftScaleContainer:setLeftRight(true, false, 8, 8)
-	f1_local0.topLeftScaleContainer:setTopBottom(true, false, 30, 30)
+	-- vanilla position (Reimagined made room for its HUD extras)
+	f1_local0.topLeftScaleContainer:setLeftRight(true, false, 0, 0)
+	f1_local0.topLeftScaleContainer:setTopBottom(true, false, 0, 0)
 	f1_local0:addElement(f1_local0.topLeftScaleContainer)
 	local f1_local1 = CoD.QuestItemTombDisplay.IconSize
 	local f1_local2 = CoD.QuestItemTombDisplay.ContainerSize / 4
@@ -35,8 +37,7 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 	f1_local4:setLeftRight(true, true, 0, 0)
 	f1_local4:setTopBottom(true, false, 0, CoD.CraftablesTomb.ContainerHeight)
 	local f1_local5 = CoD.PersistentItemTombDisplay.new(f1_local4)
-	f1_local5.shouldFadeOutQuestStatus = true
-	f1_local5.highlightRecentItem = true
+	-- persistent items don't fade from the HUD, like vanilla
 	f1_local0.topLeftScaleContainer:addElement(f1_local5)
 	CoD.PersistentItemTombDisplay.AddPersistentStatusDisplay(f1_local5, f1_local2, f1_local3)
 	local f1_local6 = 90
@@ -50,7 +51,8 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 		f1_local8.shouldFadeOutQuestStatus = true
 		f1_local8.highlightRecentItem = true
 	end
-	local f1_local9 = f1_local6 + 90
+	-- vanilla position (Reimagined made room for its HUD extras)
+	local f1_local9 = f1_local6 + 100
 	local f1_local10 = LUI.UIVerticalList.new()
 	f1_local10:setLeftRight(true, true, 0, 0)
 	f1_local10:setTopBottom(true, false, f1_local9, f1_local9 + CoD.CraftablesTomb.ContainerHeight)
@@ -65,8 +67,9 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 	f1_local0.topRightScaleContainer:setLeftRight(false, true, 0, 0)
 	f1_local0.topRightScaleContainer:setTopBottom(true, false, 0, 0)
 	f1_local0:addElement(f1_local0.topRightScaleContainer)
-	local f1_local12 = 0
-	local f1_local13 = 60
+	-- vanilla position (Reimagined made room for its HUD extras)
+	local f1_local12 = 10
+	local f1_local13 = 10
 	local f1_local14 = 120
 	local Widget = LUI.UIElement.new()
 	Widget:setLeftRight(false, true, -f1_local14 - f1_local12, -f1_local12)

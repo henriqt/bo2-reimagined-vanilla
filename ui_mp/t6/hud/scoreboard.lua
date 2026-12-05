@@ -30,6 +30,7 @@ local f0_local40 = CoD.MPZM(0, 4 * f0_local29)
 local f0_local41 = f0_local40
 local SCOREBOARD_MAX_ROWS = CoD.MPZM(23, 18)
 local IsDLCMap2, IsDLCMap4, IsClassic = nil, nil, nil
+local IsSharedBuildablesMap = nil
 
 CoD.ScoreboardRow = InheritFrom(LUI.UIElement)
 
@@ -280,7 +281,13 @@ LUI.createMenu.Scoreboard = function(LocalClientIndex)
 		if IsDLCMap4 == true then
 			require("T6.Zombie.ScoreboardCraftablesTombZombie")
 		end
-		if (IsDLCMap2 == true or IsDLCMap4 == true) and IsClassic == true then
+		-- shared buildable parts on the scoreboard (TranZit, Die Rise and Buried)
+		require("T6.Zombie.SharedBuildableItemDisplay")
+		IsSharedBuildablesMap = CoD.SharedBuildableItemDisplay.IsSharedMap()
+		if IsSharedBuildablesMap == true then
+			require("T6.Zombie.ScoreboardSharedBuildablesZombie")
+		end
+		if (IsDLCMap2 == true or IsDLCMap4 == true or IsSharedBuildablesMap == true) and IsClassic == true then
 			BodyVerticalOffset = f0_local41 + 75
 		end
 	end
@@ -288,12 +295,14 @@ LUI.createMenu.Scoreboard = function(LocalClientIndex)
 	ScoreboardWidget:setLeftRight(false, false, -CoD.SDSafeWidth / 2 + f0_local14 / 2, CoD.SDSafeWidth / 2 - f0_local14 / 2)
 	ScoreboardWidget:setTopBottom(false, false, -CoD.SDSafeHeight / 2 + BodyVerticalOffset, CoD.SDSafeHeight / 2)
 	ScoreboardWidget:setOwner(LocalClientIndex)
-	if (IsDLCMap2 == true or IsDLCMap4 == true) and IsClassic == true then
+	if (IsDLCMap2 == true or IsDLCMap4 == true or IsSharedBuildablesMap == true) and IsClassic == true then
 		local CraftablesVerticalOffset = f0_local30 + f0_local6
 		if IsDLCMap2 == true then
 			CoD.ScoreboardCraftablesZombie.new(ScoreboardWidget, CraftablesVerticalOffset)
 		elseif IsDLCMap4 == true then
 			CoD.ScoreboardCraftablesTombZombie.new(ScoreboardWidget, CraftablesVerticalOffset)
+		elseif IsSharedBuildablesMap == true then
+			CoD.ScoreboardSharedBuildablesZombie.new(ScoreboardWidget, CraftablesVerticalOffset)
 		end
 	end
 	CreateScoreBoardBody(ScoreboardWidget, LocalClientIndex)

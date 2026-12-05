@@ -1,5 +1,6 @@
 CoD.HudChallengeMedals = {}
-CoD.HudChallengeMedals.MedalTopStart = CoD.Perks.TopStart - 45
+-- challenge medals above the One Inch Punch tablet
+CoD.HudChallengeMedals.MedalTopStart = CoD.Perks.TopStart - 55
 CoD.HudChallengeMedals.IconWidth = 50
 CoD.HudChallengeMedals.IconHeight = CoD.HudChallengeMedals.IconWidth
 CoD.HudChallengeMedals.ONSCREEN_DURATION = 3000

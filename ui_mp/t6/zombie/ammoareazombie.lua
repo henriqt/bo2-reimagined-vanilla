@@ -400,6 +400,73 @@ CoD.AmmoAreaZombie.GetThreeDigits = function(f5_arg0)
 	return f5_local0, f5_local1, f5_arg0 - f5_local1 * 10
 end
 
+-- overheat pulse: the text alternates between opaque and half transparent
+-- (like the vanilla Jet Gun counter, "pulse_high" with alpha 0.5 every 500 ms)
+CoD.AmmoAreaZombie.OverheatPulseTime = 500
+CoD.AmmoAreaZombie.OverheatPulseAlpha = 0.5
+
+CoD.AmmoAreaZombie.OverheatPulseDim = function(element, event)
+	if (event and event.interrupted) or not element.overheatPulsing then
+		return
+	end
+	element:beginAnimation("overheat_dim", CoD.AmmoAreaZombie.OverheatPulseTime)
+	element:setAlpha(CoD.AmmoAreaZombie.OverheatPulseAlpha)
+end
+
+CoD.AmmoAreaZombie.OverheatPulseBright = function(element, event)
+	if (event and event.interrupted) or not element.overheatPulsing then
+		return
+	end
+	element:beginAnimation("overheat_bright", CoD.AmmoAreaZombie.OverheatPulseTime)
+	element:setAlpha(1)
+end
+
+CoD.AmmoAreaZombie.SetOverheatPulse = function(widget, count, pulse)
+	local startedPulsing = false
+
+	for i = 1, #widget.ammoDigits, 1 do
+		local foreground = widget.ammoDigits[i].foreground
+		if pulse and i <= count then
+			if not foreground.overheatHandlers then
+				foreground.overheatHandlers = true
+				foreground:registerEventHandler("transition_complete_overheat_dim", CoD.AmmoAreaZombie.OverheatPulseBright)
+				foreground:registerEventHandler("transition_complete_overheat_bright", CoD.AmmoAreaZombie.OverheatPulseDim)
+			end
+			if not foreground.overheatPulsing then
+				foreground.overheatPulsing = true
+				startedPulsing = true
+			end
+		elseif foreground.overheatPulsing then
+			foreground.overheatPulsing = nil
+			foreground:completeAnimation()
+			foreground:setAlpha(1)
+		end
+	end
+
+	-- all digits pulse together
+	if startedPulsing then
+		widget.overheatPulseActive = true
+		for i = 1, #widget.ammoDigits, 1 do
+			local foreground = widget.ammoDigits[i].foreground
+			if foreground.overheatPulsing then
+				foreground:completeAnimation()
+				foreground:setAlpha(1)
+				CoD.AmmoAreaZombie.OverheatPulseDim(foreground)
+			end
+		end
+	end
+
+	if not pulse then
+		widget.overheatPulseActive = nil
+	end
+end
+
+CoD.AmmoAreaZombie.StopOverheatPulse = function(widget)
+	if widget.overheatPulseActive and widget.ammoDigits then
+		CoD.AmmoAreaZombie.SetOverheatPulse(widget, 0, false)
+	end
+end
+
 CoD.AmmoAreaZombie.SyncDigitsPulse = function(arg0)
 	local startedPulsing = false
 
@@ -427,6 +494,9 @@ CoD.AmmoAreaZombie.SyncDigitsPulse = function(arg0)
 end
 
 CoD.AmmoAreaZombie.UpdateAmmo = function(f6_arg0, f6_arg1)
+	-- normal ammo counter: no overheat pulse
+	CoD.AmmoAreaZombie.StopOverheatPulse(f6_arg0)
+
 	if f6_arg1.ammoInClip == 0 and f6_arg1.ammoStock == 0 and f6_arg1.lowClip ~= true then
 		return
 	end
@@ -542,15 +612,32 @@ CoD.AmmoAreaZombie.UpdateFuel = function(f7_arg0, f7_arg1) end
 
 CoD.AmmoAreaZombie.UpdateOverheat = function(f8_arg0, f8_arg1)
 	if CoD.AmmoAreaZombie.ShouldHideOverheatCounter(f8_arg0, f8_arg1) then
+		-- weapon switched: release the overheat lock
+		f8_arg0.overheatOverride = nil
+		f8_arg0.heatPercentOverride = nil
+		CoD.AmmoAreaZombie.StopOverheatPulse(f8_arg0)
 		return
 	end
 
+	-- Vanilla: any event without data (engine events arrive every frame) cleared the lock, so the state
+	-- flipped between the engine and the GSC and the pulse restarted endlessly (solid red text)
+
+	-- the lock only changes through GSC events (with data):
+	-- 1 = overheated (locked at 100%), 2 = the engine takes over the overheat, 0 = clear
 	if f8_arg1.data ~= nil then
-		f8_arg0.overheatOverride = f8_arg1.data[1]
-		f8_arg0.heatPercentOverride = f8_arg1.data[2]
-	else
+		local overheatState = f8_arg1.data[1]
 		f8_arg0.overheatOverride = nil
 		f8_arg0.heatPercentOverride = nil
+
+		if overheatState == 1 then
+			f8_arg0.overheatOverride = true
+			f8_arg0.heatPercentOverride = 100
+		elseif overheatState == 2 then
+			f8_arg0.overheat = true
+			f8_arg0.heatPercent = 100
+		else
+			f8_arg0.overheat = false
+		end
 	end
 
 	if f8_arg1.overheat == nil then
@@ -573,6 +660,9 @@ CoD.AmmoAreaZombie.UpdateOverheat = function(f8_arg0, f8_arg1)
 		f8_arg1.heatPercent = f8_arg0.heatPercentOverride
 	end
 
+	-- always an integer from 0 to 100 (avoids invalid digits)
+	f8_arg1.heatPercent = math.floor(math.max(0, math.min(100, f8_arg1.heatPercent or 0)))
+
 	local f8_local1 = #f8_arg0.ammoDigits
 	if f8_arg0.hideAmmo then
 		for f8_local2 = 1, f8_local1, 1 do
@@ -580,7 +670,9 @@ CoD.AmmoAreaZombie.UpdateOverheat = function(f8_arg0, f8_arg1)
 		end
 		return
 	else
-		local f8_local0 = f8_arg1.overheat
+		-- overheated pulses white/half transparent like other weapons, without the red
+		local overheatPulse = f8_arg1.overheat == true
+		local f8_local0 = nil
 		local f8_local2 = CoD.AmmoAreaZombie.Right - 82
 		local f8_local3 = CoD.HUDDigit.Width
 		local f8_local4 = CoD.HUDDigit.Spacing + 2
@@ -648,6 +740,8 @@ CoD.AmmoAreaZombie.UpdateOverheat = function(f8_arg0, f8_arg1)
 			f8_arg0.ammoDigits[f8_local11]:setAlpha(0)
 		end
 
+		CoD.AmmoAreaZombie.SetOverheatPulse(f8_arg0, f8_local10 - 1, overheatPulse)
+
 		CoD.AmmoAreaZombie.SyncDigitsPulse(f8_arg0)
 
 		f8_arg0:dispatchEventToChildren(f8_arg1)
@@ -701,6 +795,12 @@ CoD.AmmoAreaZombie.UpdateAmmoVisibility = function(f11_arg0, f11_arg1)
 end
 
 CoD.AmmoAreaZombie.UpdateWeapon = function(f12_arg0, f12_arg1)
+	-- weapon switched: release the overheat lock
+	if f12_arg1.weapon ~= nil and f12_arg1.weapon ~= f12_arg0.weapon then
+		f12_arg0.overheatOverride = nil
+		f12_arg0.heatPercentOverride = nil
+	end
+
 	if f12_arg1.inventorytype == 3 then
 		f12_arg0.useAltWeaponName = true
 	else

@@ -36,6 +36,8 @@ CoD.SelectMapListZombie.GameModes[8] = {
 	ui_zm_gamemodegroup = "zencounter",
 	ui_gametype = "zturned",
 }
+
+-- maps in release order: TranZit, Nuketown, Die Rise, Mob of the Dead, Buried, Origins
 CoD.SelectMapListZombie.Maps = {}
 CoD.SelectMapListZombie.Maps[1] = {
 	ui_mapname = "zm_transit",
@@ -46,12 +48,12 @@ CoD.SelectMapListZombie.Maps[2] = {
 	ui_zm_mapstartlocation = "rooftop",
 }
 CoD.SelectMapListZombie.Maps[3] = {
-	ui_mapname = "zm_buried",
-	ui_zm_mapstartlocation = "processing",
-}
-CoD.SelectMapListZombie.Maps[4] = {
 	ui_mapname = "zm_prison",
 	ui_zm_mapstartlocation = "prison",
+}
+CoD.SelectMapListZombie.Maps[4] = {
+	ui_mapname = "zm_buried",
+	ui_zm_mapstartlocation = "processing",
 }
 CoD.SelectMapListZombie.Maps[5] = {
 	ui_mapname = "zm_tomb",
@@ -59,12 +61,13 @@ CoD.SelectMapListZombie.Maps[5] = {
 }
 CoD.SelectMapListZombie.Locations = {}
 CoD.SelectMapListZombie.Locations[1] = {
-	ui_mapname = "zm_nuked",
-	ui_zm_mapstartlocation = "nuked",
-}
-CoD.SelectMapListZombie.Locations[2] = {
 	ui_mapname = "zm_transit",
 	ui_zm_mapstartlocation = "transit",
+}
+-- TranZit locations in classic progression order (was: diner, farm, power, town, tunnel, cornfield)
+CoD.SelectMapListZombie.Locations[2] = {
+	ui_mapname = "zm_transit",
+	ui_zm_mapstartlocation = "tunnel",
 }
 CoD.SelectMapListZombie.Locations[3] = {
 	ui_mapname = "zm_transit",
@@ -76,19 +79,19 @@ CoD.SelectMapListZombie.Locations[4] = {
 }
 CoD.SelectMapListZombie.Locations[5] = {
 	ui_mapname = "zm_transit",
-	ui_zm_mapstartlocation = "power",
+	ui_zm_mapstartlocation = "cornfield",
 }
 CoD.SelectMapListZombie.Locations[6] = {
 	ui_mapname = "zm_transit",
-	ui_zm_mapstartlocation = "town",
+	ui_zm_mapstartlocation = "power",
 }
 CoD.SelectMapListZombie.Locations[7] = {
 	ui_mapname = "zm_transit",
-	ui_zm_mapstartlocation = "tunnel",
+	ui_zm_mapstartlocation = "town",
 }
 CoD.SelectMapListZombie.Locations[8] = {
-	ui_mapname = "zm_transit",
-	ui_zm_mapstartlocation = "cornfield",
+	ui_mapname = "zm_nuked",
+	ui_zm_mapstartlocation = "nuked",
 }
 CoD.SelectMapListZombie.Locations[9] = {
 	ui_mapname = "zm_highrise",
@@ -103,20 +106,20 @@ CoD.SelectMapListZombie.Locations[11] = {
 	ui_zm_mapstartlocation = "sweatshop",
 }
 CoD.SelectMapListZombie.Locations[12] = {
-	ui_mapname = "zm_buried",
-	ui_zm_mapstartlocation = "street",
-}
-CoD.SelectMapListZombie.Locations[13] = {
-	ui_mapname = "zm_buried",
-	ui_zm_mapstartlocation = "maze",
-}
-CoD.SelectMapListZombie.Locations[14] = {
 	ui_mapname = "zm_prison",
 	ui_zm_mapstartlocation = "cellblock",
 }
-CoD.SelectMapListZombie.Locations[15] = {
+CoD.SelectMapListZombie.Locations[13] = {
 	ui_mapname = "zm_prison",
 	ui_zm_mapstartlocation = "docks",
+}
+CoD.SelectMapListZombie.Locations[14] = {
+	ui_mapname = "zm_buried",
+	ui_zm_mapstartlocation = "street",
+}
+CoD.SelectMapListZombie.Locations[15] = {
+	ui_mapname = "zm_buried",
+	ui_zm_mapstartlocation = "maze",
 }
 CoD.SelectMapListZombie.Locations[16] = {
 	ui_mapname = "zm_tomb",

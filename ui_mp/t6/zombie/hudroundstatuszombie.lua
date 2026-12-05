@@ -2,11 +2,12 @@ CoD.RoundStatus = {}
 CoD.RoundStatus.FactionIconLeftOffset = 7
 CoD.RoundStatus.FactionIconSize = 91
 CoD.RoundStatus.RoundIconLeftOffset = 0
-CoD.RoundStatus.TextLeftOffset = 7
+-- round number position like vanilla TranZit
+CoD.RoundStatus.TextLeftOffset = 0
 CoD.RoundStatus.LeftOffset = 0
 CoD.RoundStatus.ChalkTop = -96
 CoD.RoundStatus.ChalkSize = 96
-CoD.RoundStatus.SpecialLeftOffset = 3
+CoD.RoundStatus.SpecialLeftOffset = 0
 CoD.RoundStatus.SpecialRoundIconSize = 85
 CoD.RoundStatus.RoundCenterHeight = 80
 CoD.RoundStatus.Chalks = {}
@@ -14,7 +15,8 @@ CoD.RoundStatus.FirstRoundDuration = 1000
 CoD.RoundStatus.FirstRoundIdleDuration = 3000
 CoD.RoundStatus.FirstRoundFallDuration = 2000
 CoD.RoundStatus.RoundPulseDuration = 500
-CoD.RoundStatus.RoundPulseTimes = 10
+-- vanilla round pulses
+CoD.RoundStatus.RoundPulseTimes = 2
 CoD.RoundStatus.RoundPulseTimesDelta = 5
 CoD.RoundStatus.RoundPulseTimesMin = 2
 CoD.RoundStatus.RoundMax = 100
@@ -31,11 +33,12 @@ LUI.createMenu.RoundStatus = function(LocalClientIndex)
 		g = 1,
 		b = 1,
 	}
-	CoD.RoundStatus.Chalks[1] = RegisterMaterial("chalkmarks_hellcatraz_1")
-	CoD.RoundStatus.Chalks[2] = RegisterMaterial("chalkmarks_hellcatraz_2")
-	CoD.RoundStatus.Chalks[3] = RegisterMaterial("chalkmarks_hellcatraz_3")
-	CoD.RoundStatus.Chalks[4] = RegisterMaterial("chalkmarks_hellcatraz_4")
-	CoD.RoundStatus.Chalks[5] = RegisterMaterial("chalkmarks_hellcatraz_5")
+	-- vanilla TranZit chalk on every map
+	CoD.RoundStatus.Chalks[1] = RegisterMaterial("hud_chalk_1")
+	CoD.RoundStatus.Chalks[2] = RegisterMaterial("hud_chalk_2")
+	CoD.RoundStatus.Chalks[3] = RegisterMaterial("hud_chalk_3")
+	CoD.RoundStatus.Chalks[4] = RegisterMaterial("hud_chalk_4")
+	CoD.RoundStatus.Chalks[5] = RegisterMaterial("hud_chalk_5")
 	RoundStatusWidget.gameTypeGroup = UIExpression.DvarString(nil, "ui_zm_gamemodegroup")
 	RoundStatusWidget.gameType = UIExpression.DvarString(nil, "ui_gametype")
 	RoundStatusWidget.startRound = Engine.GetGametypeSetting("startRound")
@@ -150,6 +153,8 @@ CoD.RoundStatus.UpdateRoundsPlayed = function(RoundStatusWidget, ClientInstance)
 	end
 
 	if RoundStatusWidget.gameType == CoD.Zombie.GAMETYPE_ZCLASSIC or RoundStatusWidget.gameType == CoD.Zombie.GAMETYPE_ZSTANDARD then
+		-- vanilla: the more rounds played, the fewer pulses
+		CoD.RoundStatus.RoundPulseTimes = math.ceil(CoD.RoundStatus.RoundPulseTimesMin + (1 - math.min(ClientInstance.roundsPlayed, CoD.RoundStatus.RoundMax) / CoD.RoundStatus.RoundMax) * CoD.RoundStatus.RoundPulseTimesDelta)
 		if RoundStatusWidget.startRound == ClientInstance.roundsPlayed then
 			if ClientInstance.wasDemoJump == false and RoundStatusWidget.timebombOverride == false and CoD.Zombie.AllowRoundAnimation == 1 then
 				CoD.RoundStatus.ShowFirstRound(RoundStatusWidget, ClientInstance.roundsPlayed)

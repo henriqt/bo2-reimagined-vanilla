@@ -12,7 +12,8 @@ CoD.CompetitiveScoreboard.IsDLC2Map = CoD.Zombie.IsDLCMap(CoD.Zombie.DLC2Maps)
 CoD.CompetitiveScoreboard.IsDLC3Map = CoD.Zombie.IsDLCMap(CoD.Zombie.DLC3Maps)
 CoD.CompetitiveScoreboard.IsDLC4Map = CoD.Zombie.IsDLCMap(CoD.Zombie.DLC4Maps)
 
-CoD.CompetitiveScoreboard.Bottom = -125
+-- vanilla TranZit HUD layout on every map
+CoD.CompetitiveScoreboard.Bottom = -90
 CoD.CompetitiveScoreboard.LeftOffset = 0
 CoD.CompetitiveScoreboard.TeamPlayerCount = 8
 
@@ -74,6 +75,7 @@ CoD.CompetitiveScoreboard.HAVE_SHOVEL = 1
 CoD.CompetitiveScoreboard.HAVE_UG_SHOVEL = 2
 CoD.CompetitiveScoreboard.NEED_HELMET = 0
 CoD.CompetitiveScoreboard.HAVE_HELMET = 1
+-- character name on every map (Reimagined list)
 CoD.Zombie.CharacterNameDisplayMaps = {}
 CoD.Zombie.CharacterNameDisplayMaps[1] = CoD.Zombie.MAP_ZM_TRANSIT
 CoD.Zombie.CharacterNameDisplayMaps[2] = CoD.Zombie.MAP_ZM_HIGHRISE
@@ -677,8 +679,7 @@ CoD.CompetitiveScoreboard.UpdateCharacterName = function(CompetitiveScoreboardWi
 		if CharacterNameIndex > 0 and PlayerScoreListWidget.characterName then
 			PlayerScoreListWidget.characterName:setText(CoD.CompetitiveScoreboard.CharacterNames[CharacterNameIndex].name)
 			PlayerScoreListWidget.playerModelName = ClientInstanceModelName
-			PlayerScoreListWidget.characterName.fadeOutTimer = LUI.UITimer.new(CoD.CompetitiveScoreboard.CHARACTER_NAME_ONSCREEN_DURATION, "character_name_fade_out", true, CompetitiveScoreboardWidget)
-			PlayerScoreListWidget.characterName:addElement(PlayerScoreListWidget.characterName.fadeOutTimer)
+			-- the name stays visible on every map, like MOTD and Origins
 		end
 	end
 end

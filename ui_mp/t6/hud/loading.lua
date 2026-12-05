@@ -227,7 +227,8 @@ LUI.createMenu.Loading = function(LocalClientIndex)
 	local Gametype = Dvar.ui_gametype:get()
 	local LoadscreenName = "loadscreen_" .. Mapname
 	if CoD.isZombie == true then
-		if Engine.GameModeIsMode(CoD.GAMEMODE_THEATER) == false and Dvar.party_maxplayers:get() == 1 and (Mapname == CoD.Zombie.MAP_ZM_HIGHRISE or Mapname == CoD.Zombie.MAP_ZM_PRISON or Mapname == CoD.Zombie.MAP_ZM_BURIED or Mapname == CoD.Zombie.MAP_ZM_TOMB) and Gametype == CoD.Zombie.GAMETYPE_ZCLASSIC then
+		-- vanilla loading movie condition (solo/offline on DLC maps)
+		if (not (CoD.isOnlineGame() ~= false or Engine.SessionModeIsMode(CoD.SESSIONMODE_SYSTEMLINK) ~= false) or Dvar.party_maxplayers:get() == 1) and Engine.GameModeIsMode(CoD.GAMEMODE_THEATER) == false and (Mapname == CoD.Zombie.MAP_ZM_HIGHRISE or Mapname == CoD.Zombie.MAP_ZM_PRISON or Mapname == CoD.Zombie.MAP_ZM_BURIED or Mapname == CoD.Zombie.MAP_ZM_TOMB) and Gametype == CoD.Zombie.GAMETYPE_ZCLASSIC then
 			LoadscreenName = "black"
 			UseLoadingMovie = true
 		else
@@ -459,12 +460,97 @@ LUI.createMenu.Loading = function(LocalClientIndex)
 	return LoadingWidget
 end
 
-function GetMapLoadscreenName(map, location, gametype)
-	if gametype ~= "zclassic" then
-		gametype = "zstandard"
-	end
+-- only vanilla loadscreens (the Reimagined ones for new locations are no longer used)
+-- loadscreens that exist in vanilla (map, mode, location)
+local OriginalLoadscreens = {
+	zm_transit = {
+		zclassic = { transit = true },
+		zstandard = { transit = true, town = true, farm = true },
+		zgrief = { town = true, farm = true },
+	},
+	-- vanilla TranZit Turned (separate map "zm_transit_dr")
+	zm_transit_dr = {
+		zcleansed = { diner = true },
+	},
+	zm_nuked = {
+		zstandard = { nuked = true },
+	},
+	zm_highrise = {
+		zclassic = { rooftop = true },
+	},
+	zm_prison = {
+		zclassic = { prison = true },
+		zgrief = { cellblock = true },
+	},
+	zm_buried = {
+		zclassic = { processing = true },
+		zgrief = { street = true },
+		zcleansed = { street = true },
+	},
+	zm_tomb = {
+		zclassic = { tomb = true },
+	},
+}
 
-	return "loadscreen_" .. map .. "_" .. gametype .. "_" .. location
+-- Reimagined location -> closest vanilla location (same map area)
+local OriginalLoadscreenLocations = {
+	zm_transit = { power = "transit", tunnel = "transit", cornfield = "farm" },
+	zm_highrise = { shopping_mall = "rooftop", dragon_rooftop = "rooftop", sweatshop = "rooftop" },
+	zm_prison = { docks = "prison" },
+	zm_buried = { maze = "processing" },
+	zm_tomb = { trenches = "tomb", excavation_site = "tomb", church = "tomb", crazy_place = "tomb" },
+}
+
+-- vanilla mode preference order for each mode
+local OriginalLoadscreenGametypes = {
+	zclassic = { "zclassic", "zstandard", "zgrief", "zcleansed" },
+	zstandard = { "zstandard", "zgrief", "zclassic", "zcleansed" },
+	zgrief = { "zgrief", "zstandard", "zcleansed", "zclassic" },
+	zcleansed = { "zcleansed", "zstandard", "zgrief", "zclassic" },
+}
+
+local FindOriginalLoadscreen = function(map, location, gametype)
+	local MapLoadscreens = OriginalLoadscreens[map]
+	if not MapLoadscreens or not location then
+		return nil
+	end
+	local Order = OriginalLoadscreenGametypes[gametype]
+	if not Order then
+		-- Reimagined modes (Race, Containment, Meat, Turned, Search & Rezurrect): same screen as the location's Survival
+		Order = OriginalLoadscreenGametypes.zstandard
+	end
+	for OrderIndex = 1, #Order, 1 do
+		local Locations = MapLoadscreens[Order[OrderIndex]]
+		if Locations and Locations[location] then
+			return "loadscreen_" .. map .. "_" .. Order[OrderIndex] .. "_" .. location
+		end
+	end
+	return nil
+end
+
+function GetMapLoadscreenName(map, location, gametype)
+	-- TranZit Diner: the vanilla Diner screen is the Turned one
+	if map == "zm_transit" and location == "diner" then
+		return "loadscreen_zm_transit_dr_zcleansed_diner"
+	end
+	local LoadscreenName = FindOriginalLoadscreen(map, location, gametype)
+	if not LoadscreenName and OriginalLoadscreenLocations[map] and location then
+		LoadscreenName = FindOriginalLoadscreen(map, OriginalLoadscreenLocations[map][location], gametype)
+	end
+	if not LoadscreenName and OriginalLoadscreens[map] then
+		-- fallback: the map's main loadscreen
+		for Gametype, Locations in pairs(OriginalLoadscreens[map]) do
+			for Location, Exists in pairs(Locations) do
+				if Gametype == "zclassic" or map == "zm_nuked" then
+					LoadscreenName = "loadscreen_" .. map .. "_" .. Gametype .. "_" .. Location
+				end
+			end
+		end
+	end
+	if not LoadscreenName then
+		LoadscreenName = "loadscreen_" .. map .. "_" .. gametype .. "_" .. location
+	end
+	return LoadscreenName
 end
 
 CoD.Loading.GetDidYouKnowString = function()

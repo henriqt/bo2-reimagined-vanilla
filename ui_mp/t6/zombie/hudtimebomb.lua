@@ -8,7 +8,8 @@ LUI.createMenu.TimeBombArea = function(f1_arg0)
 	f1_local0.scaleContainer:setLeftRight(true, false, 0, 0)
 	f1_local0.scaleContainer:setTopBottom(false, true, 0, 0)
 	f1_local0:addElement(f1_local0.scaleContainer)
-	local f1_local1 = CoD.RoundStatus.ChalkSize + 94
+	-- Time Bomb right above the perks (perks sit near the round, like TranZit)
+	local f1_local1 = -CoD.Perks.TopStart + 5
 	local Widget = LUI.UIElement.new()
 	Widget:setLeftRight(true, false, 0, CoD.HudTimeBomb.IconWidth)
 	Widget:setTopBottom(false, true, -CoD.HudTimeBomb.IconHeight - f1_local1, -f1_local1)
@@ -70,9 +71,9 @@ end
 CoD.HudTimeBomb.DisplayTimeBomb = function(f3_arg0, f3_arg1)
 	if f3_arg1.newValue == 0 then
 		f3_arg0.timeBombContainer:setAlpha(0)
-		-- f3_arg0.roundText:setText("")
+		f3_arg0.roundText:setText("")
 	else
 		f3_arg0.timeBombContainer:setAlpha(1)
-		-- f3_arg0.roundText:setText(f3_arg1.newValue)
+		f3_arg0.roundText:setText(f3_arg1.newValue)
 	end
 end

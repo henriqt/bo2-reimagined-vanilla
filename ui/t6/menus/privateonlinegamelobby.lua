@@ -68,14 +68,27 @@ CoD.PrivateGameLobby.ShouldDisableStartButton_Zombie = function(StartMatchButton
 	local GamemodeGroup = UIExpression.DvarString(nil, "ui_zm_gamemodegroup")
 	local Gametype = UIExpression.DvarString(nil, "ui_gametype")
 	local PartyPlayerCount = Engine.PartyGetPlayerCount()
+	-- fixes a crash when returning to the lobby (e.g. after Grief): the current mode may have no
+	-- team player limit, and the party count may not exist yet while the lobby loads
+	local GameTypeGroup = CoD.Zombie.GameTypeGroups[Gametype]
+	if not GameTypeGroup then
+		GameTypeGroup = CoD.Zombie.GameTypeGroups[CoD.Zombie.GAMETYPE_ZCLASSIC]
+	end
+	local MaxPlayers = GameTypeGroup.maxPlayers or 4
+	local MinPlayers = GameTypeGroup.minPlayers or 1
+	local MaxTeamPlayers = GameTypeGroup.maxTeamPlayers or MaxPlayers
+	local MinTeamPlayers = GameTypeGroup.minTeamPlayers or 1
+	if not PartyPlayerCount then
+		PartyPlayerCount = 0
+	end
 
 	if Engine.GameModeIsMode(CoD.GAMEMODE_LOCAL_SPLITSCREEN) == true and PartyPlayerCount > 2 then
 		if true == Dvar.r_dualPlayEnable:get() then
 			DisableStartButton = true
-			StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_DUALVIEW_DISABLED_DESC", CoD.Zombie.GameTypeGroups[Gametype].maxPlayers)
+			StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_DUALVIEW_DISABLED_DESC", MaxPlayers)
 		elseif true == Dvar.r_stereo3DOn:get() then
 			DisableStartButton = true
-			StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_STEREOSCOPIC3D_DISABLED_DESC", CoD.Zombie.GameTypeGroups[Gametype].maxPlayers)
+			StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_STEREOSCOPIC3D_DISABLED_DESC", MaxPlayers)
 		else
 			StartMatchButton.hintText = Engine.Localize("MPUI_START_MATCH_DESC")
 		end
@@ -85,25 +98,26 @@ CoD.PrivateGameLobby.ShouldDisableStartButton_Zombie = function(StartMatchButton
 		end
 	end
 
-	if Engine.GetGametypeSetting("teamCount") > 1 then
-		local PartyTeamAlliesCount = Engine.PartyGetTeamMemberCount(CoD.TEAM_ALLIES)
-		local PartyTeamAxisCount = Engine.PartyGetTeamMemberCount(CoD.TEAM_AXIS)
+	local TeamCount = Engine.GetGametypeSetting("teamCount") or 1
+	if TeamCount > 1 then
+		local PartyTeamAlliesCount = Engine.PartyGetTeamMemberCount(CoD.TEAM_ALLIES) or 0
+		local PartyTeamAxisCount = Engine.PartyGetTeamMemberCount(CoD.TEAM_AXIS) or 0
 
-		if PartyTeamAlliesCount > CoD.Zombie.GameTypeGroups[Gametype].maxTeamPlayers or PartyTeamAxisCount > CoD.Zombie.GameTypeGroups[Gametype].maxTeamPlayers then
+		if PartyTeamAlliesCount > MaxTeamPlayers or PartyTeamAxisCount > MaxTeamPlayers then
 			DisableStartButton = true
-			StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_MAX_TEAM_PLAYERS_DESC", CoD.Zombie.GameTypeGroups[Gametype].maxTeamPlayers)
-		elseif PartyTeamAlliesCount < CoD.Zombie.GameTypeGroups[Gametype].minTeamPlayers or PartyTeamAxisCount < CoD.Zombie.GameTypeGroups[Gametype].minTeamPlayers then
+			StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_MAX_TEAM_PLAYERS_DESC", MaxTeamPlayers)
+		elseif PartyTeamAlliesCount < MinTeamPlayers or PartyTeamAxisCount < MinTeamPlayers then
 			DisableStartButton = true
 			StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_MIN_TEAM_PLAYERS_DESC")
 		else
 			StartMatchButton.hintText = Engine.Localize("MPUI_START_MATCH_DESC")
 		end
-	elseif PartyPlayerCount > CoD.Zombie.GameTypeGroups[Gametype].maxPlayers then
+	elseif PartyPlayerCount > MaxPlayers then
 		DisableStartButton = true
-		StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_MAX_TOTAL_PLAYERS_DESC", CoD.Zombie.GameTypeGroups[Gametype].maxPlayers)
-	elseif PartyPlayerCount < CoD.Zombie.GameTypeGroups[Gametype].minPlayers then
+		StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_MAX_TOTAL_PLAYERS_DESC", MaxPlayers)
+	elseif PartyPlayerCount < MinPlayers then
 		DisableStartButton = true
-		StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_MIN_TOTAL_PLAYERS_DESC", CoD.Zombie.GameTypeGroups[Gametype].minPlayers)
+		StartMatchButton.hintText = Engine.Localize("ZMUI_START_MATCH_MIN_TOTAL_PLAYERS_DESC", MinPlayers)
 	else
 		StartMatchButton.hintText = Engine.Localize("MPUI_START_MATCH_DESC")
 	end

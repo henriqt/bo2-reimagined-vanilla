@@ -5,10 +5,11 @@ LUI.createMenu.CraftablesArea = function(f1_arg0)
 	local f1_local0 = CoD.Menu.NewSafeAreaFromState("CraftablesArea", f1_arg0)
 	f1_local0:setOwner(f1_arg0)
 	f1_local0.scaleContainer = CoD.SplitscreenScaler.new(nil, CoD.Zombie.SplitscreenMultiplier)
-	f1_local0.scaleContainer:setLeftRight(true, false, 8, 8)
-	f1_local0.scaleContainer:setTopBottom(true, false, 30, 30)
+	-- vanilla position (Reimagined made room for its HUD extras)
+	f1_local0.scaleContainer:setLeftRight(true, false, 0, 0)
+	f1_local0.scaleContainer:setTopBottom(true, false, 0, 0)
 	f1_local0:addElement(f1_local0.scaleContainer)
-	local f1_local1 = LUI.UIVerticalList.new()
+	local f1_local1 = LUI.UIHorizontalList.new()
 	f1_local1:setLeftRight(true, true, 0, 0)
 	f1_local1:setTopBottom(true, true, 0, 0)
 	local f1_local2 = CoD.QuestItemDisplay.new(f1_local1)
@@ -16,7 +17,7 @@ LUI.createMenu.CraftablesArea = function(f1_arg0)
 	local f1_local3 = CoD.QuestItemDisplay.ContainerSize / 4
 	if CoD.Zombie.SoloQuestMode == false then
 		CoD.QuestItemDisplay.AddPersistentIcon(f1_local2)
-		f1_local2:addSpacer(90 - CoD.QuestItemDisplay.ContainerSize)
+		f1_local2:addSpacer(f1_local3 * 2)
 	end
 	local f1_local4 = false
 	local f1_local5 = true
@@ -30,7 +31,7 @@ LUI.createMenu.CraftablesArea = function(f1_arg0)
 	end
 	local f1_local6 = LUI.UIVerticalList.new()
 	f1_local6:setLeftRight(true, true, 0, 0)
-	f1_local6:setTopBottom(true, true, 180, 0)
+	f1_local6:setTopBottom(true, true, 100, 0)
 	local f1_local7 = CoD.CraftableItemDisplay.new(f1_local6)
 	f1_local0.scaleContainer:addElement(f1_local7)
 	if not CoD.Zombie.LocalSplitscreenMultiplePlayers then

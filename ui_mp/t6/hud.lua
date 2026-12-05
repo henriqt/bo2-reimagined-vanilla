@@ -33,6 +33,178 @@ if CoD.isZombie == true then
 	require("T6.Zombie.HudRoundStatusZombie")
 	require("T6.Zombie.HudTimerZombie")
 	require("T6.Zombie.OtherAmmoCounters")
+
+	-- Overheated: the text pulses between white and red, like the low ammo warning of other weapons.
+	-- Vanilla painted it red and, because of the "pluse_low" typo, the pulse stopped after the
+	-- first cycle (solid red). It also pulses while the trigger is held at 100% (GSC warning: data 1 = on, 0/2 = off).
+	CoD.OtherAmmoCounters.HeatPulseDim = function(element, event)
+		if (event and event.interrupted) or not element.heatPulsing then
+			return
+		end
+		element:beginAnimation("heat_dim", CoD.OtherAmmoCounters.LowAmmoFadeTime)
+		-- pulse to red, like low ammo
+		element:setRGB(1, 0, 0)
+	end
+
+	CoD.OtherAmmoCounters.HeatPulseBright = function(element, event)
+		if (event and event.interrupted) or not element.heatPulsing then
+			return
+		end
+		element:beginAnimation("heat_bright", CoD.OtherAmmoCounters.LowAmmoFadeTime)
+		element:setRGB(1, 1, 1)
+	end
+
+	-- Same as the vanilla function, but ignores overheat events without heatPercent: the Jet Gun is now a weapon
+	-- and the Reimagined hud_update_overheat event reached the vanilla D-pad counter and crashed it (nil .. "%").
+	CoD.OtherAmmoCounters.UpdateHeat = function(Widget, ClientInstance)
+		local label = Widget.ammoLabel
+
+		if ClientInstance.data ~= nil then
+			Widget.heatLatch = ClientInstance.data[1] == 1 or nil
+		end
+
+		if ClientInstance.heatPercent ~= nil then
+			Widget.heatPercent = ClientInstance.heatPercent
+			Widget.engineOverheat = ClientInstance.overheat == true or nil
+		end
+
+		if Widget.heatPercent == nil then
+			return
+		end
+
+		local heatPercent = Widget.heatPercent
+		if Widget.heatLatch then
+			heatPercent = 100
+		end
+		label:setText(math.floor(heatPercent) .. "%")
+
+		local overheat = Widget.heatLatch or Widget.engineOverheat
+
+		if not label.heatHandlers then
+			label.heatHandlers = true
+			label:registerEventHandler("transition_complete_heat_dim", CoD.OtherAmmoCounters.HeatPulseBright)
+			label:registerEventHandler("transition_complete_heat_bright", CoD.OtherAmmoCounters.HeatPulseDim)
+		end
+
+		if overheat and not label.heatPulsing then
+			label.heatPulsing = true
+			label:completeAnimation()
+			label:setAlpha(1)
+			label:setRGB(1, 1, 1)
+			CoD.OtherAmmoCounters.HeatPulseDim(label)
+		elseif not overheat and label.heatPulsing then
+			label.heatPulsing = nil
+			label:completeAnimation()
+			label:setAlpha(1)
+		end
+
+		-- the color is part of the pulse: only go back to white when not pulsing
+		if not label.heatPulsing then
+			label:setRGB(CoD.OtherAmmoCounters.NormalColor.r, CoD.OtherAmmoCounters.NormalColor.g, CoD.OtherAmmoCounters.NormalColor.b)
+		end
+	end
+
+	-- Low ammo: the whole ammo counter pulses between white and red (like Buried, MOTD and Origins),
+	-- on every map and weapon. The vanilla Tranzit counter only pulsed its transparency.
+	CoD.AmmoCounter.UpdateAmmoOriginal = CoD.AmmoCounter.UpdateAmmo
+	CoD.AmmoCounter.UpdateAmmo = function(Widget, ClientInstance)
+		local label = Widget.ammoLabel
+		if label ~= nil and not label.lowAmmoRed then
+			label.lowAmmoRed = true
+			label:registerAnimationState("default", {
+				alpha = 1,
+				red = 1,
+				green = 1,
+				blue = 1
+			})
+			label:registerAnimationState("pulse_low", {
+				alpha = 1,
+				red = 1,
+				green = 1,
+				blue = 1
+			})
+			label:registerAnimationState("pulse_high", {
+				alpha = 1,
+				red = 1,
+				green = 0,
+				blue = 0
+			})
+		end
+		CoD.AmmoCounter.UpdateAmmoOriginal(Widget, ClientInstance)
+	end
+
+	-- weapon switched: release the GSC 100% warning
+	CoD.OtherAmmoCounters.UpdateVisibilityOriginal = CoD.OtherAmmoCounters.UpdateVisibility
+	CoD.OtherAmmoCounters.UpdateVisibility = function(Widget, ClientInstance)
+		if ClientInstance.weapon ~= nil and ClientInstance.weapon ~= Widget.weapon then
+			Widget.heatLatch = nil
+		end
+		CoD.OtherAmmoCounters.UpdateVisibilityOriginal(Widget, ClientInstance)
+	end
+
+	-- With keyboard/mouse the D-pad keeps its controller look (circle, arrows and items in the
+	-- D-pad positions). Vanilla hid the circle and listed the items with the key next to them.
+	-- Now only the key is shown, small, outside each item.
+	CoD.DPadArea.KeyPromptHeight = 14
+	CoD.DPadArea.PositionKeyPrompt = function(Slot)
+		local prompt = Slot.keyPrompt
+		local h = CoD.DPadArea.KeyPromptHeight
+		if Slot.slotIndex == 1 then
+			-- up: above the item
+			prompt:setLeftRight(false, false, -60, 60)
+			prompt:setTopBottom(true, false, -h, 0)
+			prompt:setAlignment(LUI.Alignment.Center)
+		elseif Slot.slotIndex == 2 then
+			-- down: below the item
+			prompt:setLeftRight(false, false, -60, 60)
+			prompt:setTopBottom(false, true, 0, h)
+			prompt:setAlignment(LUI.Alignment.Center)
+		elseif Slot.slotIndex == 3 then
+			-- left: left of the item
+			prompt:setLeftRight(true, false, -120, -2)
+			prompt:setTopBottom(false, false, -h / 2, h / 2)
+			prompt:setAlignment(LUI.Alignment.Right)
+		elseif Slot.slotIndex == 4 then
+			-- right: right of the item
+			prompt:setLeftRight(false, true, 2, 120)
+			prompt:setTopBottom(false, false, -h / 2, h / 2)
+			prompt:setAlignment(LUI.Alignment.Left)
+		end
+	end
+
+	CoD.DPadArea.ActionSlotInputSourceChanged = function(Slot, Event)
+		if not CoD.isPC then
+			return
+		end
+		Slot:animateToState("default")
+		if Slot.keyPrompt == nil then
+			return
+		end
+		if CoD.useController and Event.source == 0 then
+			Slot.keyPrompt:setAlpha(0)
+		else
+			CoD.DPadArea.PositionKeyPrompt(Slot)
+			CoD.DPadArea.SetKeyBind(Slot)
+			Slot.keyPrompt:setAlpha(0.8)
+		end
+	end
+
+	CoD.DPadArea.InputSourceChanged = function(Widget, Event)
+		if not CoD.isPC then
+			return
+		end
+		if Widget.carouselArrows ~= nil then
+			Widget.carouselArrows:setAlpha(1)
+		end
+		if Widget.circleBackground ~= nil then
+			Widget.circleBackground:setAlpha(1)
+		end
+		if Widget.actionSlots ~= nil then
+			for _, Slot in pairs(Widget.actionSlots) do
+				CoD.DPadArea.ActionSlotInputSourceChanged(Slot, Event)
+			end
+		end
+	end
 else
 	require("T6.VcsMenu")
 	require("T6.HUD.AirVehicleHUD")
@@ -402,6 +574,16 @@ function HUD_FirstSnapshot_Multiplayer(HUDWidget, ClientInstance)
 	end
 end
 
+-- vanilla D-pad visibility + hidden in afterlife (MOTD)
+function DPadArea_UpdateVisibilityAfterlife(Widget, Event)
+	CoD.DPadArea.UpdateVisibility(Widget, Event)
+	if UIExpression.IsVisibilityBitSet(Event.controller, CoD.BIT_IS_PLAYER_IN_AFTERLIFE) == 1 and Widget.visible == true then
+		Widget:setAlpha(0)
+		Widget.m_inputDisabled = true
+		Widget.visible = nil
+	end
+end
+
 function HUD_FirstSnapshot_Zombie(HUDWidget, ClientInstance)
 	local Widget = LUI.UIElement.new()
 	Widget:setLeftRight(true, true, 0, 0)
@@ -410,7 +592,6 @@ function HUD_FirstSnapshot_Zombie(HUDWidget, ClientInstance)
 
 	require("T6.HUD.gametypes.GametypeBase")
 	require("T6.Zombie.HudReimaginedWaypoint")
-	Widget:addElement(LUI.createMenu.PlayerHeadIconArea(ClientInstance.controller))
 	Widget:addElement(LUI.createMenu.TombstoneWaypointArea(ClientInstance.controller))
 	Widget:addElement(LUI.createMenu.PlayerAliveWaypointArea(ClientInstance.controller))
 	Widget:addElement(LUI.createMenu.PlayerDownWaypointArea(ClientInstance.controller))
@@ -448,6 +629,12 @@ function HUD_FirstSnapshot_Zombie(HUDWidget, ClientInstance)
 		end
 	else
 		Widget:addElement(LUI.createMenu.BuildablesArea(ClientInstance.controller))
+		-- shared parts (MOTD/Origins style) on Tranzit, Die Rise and Buried
+		require("T6.Zombie.SharedBuildableItemDisplay")
+		if CoD.SharedBuildableItemDisplay.IsSharedMap() then
+			require("T6.Zombie.HudSharedBuildablesZombie")
+			Widget:addElement(LUI.createMenu.SharedBuildablesArea(ClientInstance.controller))
+		end
 	end
 
 	Widget:addElement(LUI.createMenu.PerksArea(ClientInstance.controller))
@@ -457,14 +644,36 @@ function HUD_FirstSnapshot_Zombie(HUDWidget, ClientInstance)
 		require("T6.Zombie.HudTimeBomb")
 		Widget:addElement(LUI.createMenu.TimeBombArea(ClientInstance.controller))
 	end
+	-- D-pad added before the score, so the character name draws on top
+	-- vanilla Tranzit D-pad and ammo counter on every map
+	local f19_local2 = LUI.createMenu.DPadArea(ClientInstance.controller)
+	f19_local2:setUseGameTime(true)
+	-- starts hidden so it does not flash when entering the map (Reimagined did the same in AmmoAreaZombie)
+	f19_local2:setAlpha(0)
+	f19_local2.visible = nil
+	Widget:addElement(f19_local2)
+	-- D-pad hides in the MOTD afterlife, like the vanilla ammo counter
+	f19_local2:registerEventHandler("hud_update_refresh", DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_HUD_VISIBLE, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_EMP_ACTIVE, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_DEMO_CAMERA_MODE_MOVIECAM, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_DEMO_ALL_GAME_HUD_HIDDEN, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_IN_VEHICLE, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_IN_GUIDED_MISSILE, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_IN_REMOTE_KILLSTREAK_STATIC, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_AMMO_COUNTER_HIDE, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_IS_FLASH_BANGED, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_UI_ACTIVE, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_SPECTATING_CLIENT, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_SCOREBOARD_OPEN, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_PLAYER_DEAD, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_IS_SCOPED, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_IS_PLAYER_ZOMBIE, DPadArea_UpdateVisibilityAfterlife)
+	f19_local2:registerEventHandler("hud_update_bit_" .. CoD.BIT_IS_PLAYER_IN_AFTERLIFE, DPadArea_UpdateVisibilityAfterlife)
+
 	local f19_local1 = LUI.createMenu.CompetitiveScoreboard(ClientInstance.controller)
 	f19_local1:setUseGameTime(true)
 	Widget:addElement(f19_local1)
-
-	require("T6.Zombie.AmmoAreaZombie")
-	local f19_local2 = LUI.createMenu.AmmoAreaZombie(ClientInstance.controller)
-	f19_local2:setUseGameTime(true)
-	Widget:addElement(f19_local2)
 
 	if CoD.Zombie.GAMETYPE_ZCLEANSED == Dvar.ui_gametype:get() then
 		local f19_local2 = LUI.createMenu.TimerAreaZM(ClientInstance.controller)

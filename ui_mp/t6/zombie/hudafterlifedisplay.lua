@@ -111,24 +111,14 @@ CoD.HudAfterlifeDisplay.UpdateVisibility = function(f2_arg0, f2_arg1)
 	f2_arg0:dispatchEventToChildren(f2_arg1)
 end
 
+-- afterlife count is shown again (3 lives solo), like vanilla
 CoD.HudAfterlifeDisplay.UpdatePlayerLives = function(f3_arg0, f3_arg1)
-	f3_arg0.playerLives = f3_arg1.newValue
-
-	-- f3_arg0.afterlifeInventoryCount:setText(f3_arg1.newValue)
-
-	if f3_arg0.inAfterlife then
-		return
-	end
-
-	if f3_arg1.newValue == 0 then
-		f3_arg0.afterLifeInventoryContainer:setAlpha(0.5)
-	end
-
+	f3_arg0.afterlifeInventoryCount:setText(f3_arg1.newValue)
 	if f3_arg1.oldValue < f3_arg1.newValue then
 		if f3_arg0.afterLifeInventoryContainer.alternatorTimer then
 			f3_arg0.afterLifeInventoryContainer:closeStateAlternator()
 		end
-		f3_arg0.afterLifeInventoryContainer:alternateStates(CoD.HudAfterlifeDisplay.PULSE_DURATION + 500, CoD.HudAfterlifeDisplay.PulseOn, CoD.HudAfterlifeDisplay.PulseOff, 500, 500, CoD.HudAfterlifeDisplay.PulseOn)
+		f3_arg0.afterLifeInventoryContainer:alternateStates(CoD.HudAfterlifeDisplay.PULSE_DURATION, CoD.HudAfterlifeDisplay.PulseOff, CoD.HudAfterlifeDisplay.PulseOn, 500, 500, CoD.HudAfterlifeDisplay.PulseOn)
 	end
 end
 
@@ -148,11 +138,8 @@ CoD.HudAfterlifeDisplay.UpdatePlayerInAfterlife = function(f4_arg0, f4_arg1)
 		f4_arg0.afterlifeIconContainer:setAlpha(0)
 		f4_arg0.afterlifeIcon:setShaderVector(0, 1, 0, 0, 0)
 
-		if f4_arg0.playerLives == 0 then
-			f4_arg0.afterLifeInventoryContainer:setAlpha(0.5)
-		else
-			f4_arg0.afterLifeInventoryContainer:setAlpha(1)
-		end
+		-- vanilla: the icon is not dimmed with no lives
+		f4_arg0.afterLifeInventoryContainer:setAlpha(1)
 
 		f4_arg0.clientNum = f4_arg1.entNum
 	end
