@@ -175,12 +175,37 @@
 						{
 							"baseMaterial": "mc/mtl_t6_wpn_ar_an94_camo3",
 							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_an94_camo2",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
 						}
 					],
 					"shaderConsts": [
 						5.5,
 						4.53000020980835,
 						0.8399999737739563,
+						1.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"useColorMap": false,
+					"useNormalMap": true,
+					"useSpecularMap": true
+				},
+				{
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_an94_camo4",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+						}
+					],
+					"shaderConsts": [
+						6.5,
+						6.5,
+						0.6000000238418579,
 						1.0,
 						0.0,
 						0.0,

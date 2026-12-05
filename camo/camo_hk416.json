@@ -194,7 +194,11 @@
 						},
 						{
 							"baseMaterial": "mc/mtl_t6_wpn_ar_hk416_camo4",
-							"camoMaterial": "mc/mtl_weapon_camo_zombies_2"
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_hk416_grip_camo2",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
 						}
 					],
 					"shaderConsts": [
@@ -210,6 +214,31 @@
 					"useColorMap": false,
 					"useNormalMap": true,
 					"useSpecularMap": false
+				},
+				{
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_hk416_camo3",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_hk416_grip",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt_1"
+						}
+					],
+					"shaderConsts": [
+						10.0,
+						10.0,
+						0.5,
+						1.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"useColorMap": false,
+					"useNormalMap": true,
+					"useSpecularMap": true
 				}
 			]
 		},

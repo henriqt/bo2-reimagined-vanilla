@@ -157,8 +157,12 @@
 				{
 					"materialOverrides": [
 						{
-							"baseMaterial": "mc/mtl_t6_wpn_pistol_fnp45_camo2",
+							"baseMaterial": "mc/mtl_t6_wpn_pistol_fnp45",
 							"camoMaterial": "mc/mtl_weapon_camo_zombies"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_pistol_fnp45_camo2",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
 						}
 					],
 					"shaderConsts": [
@@ -174,6 +178,27 @@
 					"useColorMap": false,
 					"useNormalMap": true,
 					"useSpecularMap": false
+				},
+				{
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_pistol_fnp45_camo3",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+						}
+					],
+					"shaderConsts": [
+						7.0,
+						7.0,
+						0.5,
+						1.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"useColorMap": false,
+					"useNormalMap": true,
+					"useSpecularMap": true
 				}
 			]
 		},

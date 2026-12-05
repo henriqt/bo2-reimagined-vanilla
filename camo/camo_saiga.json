@@ -163,6 +163,14 @@
 						{
 							"baseMaterial": "mc/mtl_t6_wpn_shotty_saiga",
 							"camoMaterial": "mc/mtl_weapon_camo_zombies"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotty_saiga_camo2",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotgun_shells_red",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
 						}
 					],
 					"shaderConsts": [
@@ -178,6 +186,31 @@
 					"useColorMap": false,
 					"useNormalMap": true,
 					"useSpecularMap": false
+				},
+				{
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotty_saiga_camo1",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotty_saiga_camo3",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt_1"
+						}
+					],
+					"shaderConsts": [
+						10.0,
+						10.0,
+						0.5,
+						1.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"useColorMap": false,
+					"useNormalMap": true,
+					"useSpecularMap": true
 				}
 			]
 		},

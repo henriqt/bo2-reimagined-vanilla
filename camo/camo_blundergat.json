@@ -113,7 +113,12 @@
 		{
 			"materials": [
 				{
-					"materialOverrides": [],
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_zmb_blundergat",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies"
+						}
+					],
 					"shaderConsts": [
 						1.0,
 						1.0,

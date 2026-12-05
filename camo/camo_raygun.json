@@ -136,6 +136,27 @@
 					"useColorMap": false,
 					"useNormalMap": true,
 					"useSpecularMap": false
+				},
+				{
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_zmb_raygun",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+						}
+					],
+					"shaderConsts": [
+						6.5,
+						6.5,
+						0.6000000238418579,
+						1.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"useColorMap": false,
+					"useNormalMap": true,
+					"useSpecularMap": true
 				}
 			]
 		},

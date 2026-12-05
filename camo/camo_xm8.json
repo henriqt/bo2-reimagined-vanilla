@@ -172,6 +172,39 @@
 					"useColorMap": false,
 					"useNormalMap": true,
 					"useSpecularMap": false
+				},
+				{
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_xm8",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_xm8_camo2",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt_1"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_xm8_camo3",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt_2"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_ar_xm8_detail",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt_3"
+						}
+					],
+					"shaderConsts": [
+						9.0,
+						9.0,
+						0.5,
+						1.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"useColorMap": false,
+					"useNormalMap": true,
+					"useSpecularMap": true
 				}
 			]
 		},

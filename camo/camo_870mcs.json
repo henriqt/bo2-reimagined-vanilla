@@ -151,11 +151,19 @@
 				{
 					"materialOverrides": [
 						{
-							"baseMaterial": "mc/mtl_t6_wpn_shotty_870mcs",
+							"baseMaterial": "mc/mtl_t6_wpn_shotty_870mcs_camo3",
 							"camoMaterial": "mc/mtl_weapon_camo_zombies"
 						},
 						{
-							"baseMaterial": "mc/mtl_t6_wpn_shotty_870mcs_camo3",
+							"baseMaterial": "mc/mtl_t6_wpn_shotty_870mcs",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotgun_shells",
+							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotgun_shells_red",
 							"camoMaterial": "mc/mtl_weapon_camo_zombies_1"
 						}
 					],
@@ -172,6 +180,31 @@
 					"useColorMap": false,
 					"useNormalMap": true,
 					"useSpecularMap": false
+				},
+				{
+					"materialOverrides": [
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotty_870mcs_camo1",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+						},
+						{
+							"baseMaterial": "mc/mtl_t6_wpn_shotty_870mcs_camo2",
+							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt_1"
+						}
+					],
+					"shaderConsts": [
+						6.5,
+						6.5,
+						0.6000000238418579,
+						1.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					],
+					"useColorMap": false,
+					"useNormalMap": true,
+					"useSpecularMap": true
 				}
 			]
 		},
