@@ -636,7 +636,7 @@ CoD.Reimagined.GameModeNameArea.UpdateGameModeName = function(Menu, ClientInstan
 		reference_gametype = UIExpression.TableLookup(nil, CoD.gametypesTable, 0, 0, 1, gametype, 7)
 	end
 
-	if UIExpression.DvarBool(nil, "ui_gametype_pro") == 1 then
+	if UIExpression.DvarBool(nil, "ui_gametype_pro") == 1 and UIExpression.DvarString(nil, "ui_zm_gamemodegroup") == CoD.Zombie.GAMETYPEGROUP_ZENCOUNTER then
 		reference_gametype = reference_gametype .. "_PRO"
 	end
 

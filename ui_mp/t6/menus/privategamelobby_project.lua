@@ -13,7 +13,8 @@ CoD.PrivateGameLobby.GameTypeSettings[1].values[2] = 1
 CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes = {}
 CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes[1] = "zclassic"
 CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes[2] = "zstandard"
-CoD.PrivateGameLobby.GameTypeSettings[1].gameTypes[3] = "zgrief"
+-- not in Grief: easy only makes zombies speed up slower each round (and turns off the easter eggs),
+-- and Grief zombies have a fixed speed and never finish a round
 CoD.PrivateGameLobby.GameTypeSettings[2] = {}
 CoD.PrivateGameLobby.GameTypeSettings[2].id = "startRound"
 CoD.PrivateGameLobby.GameTypeSettings[2].name = "ZMUI_STARTING_ROUND_CAPS"
@@ -37,7 +38,7 @@ CoD.PrivateGameLobby.GameTypeSettings[2].values[7] = 30
 CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes = {}
 CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes[1] = "zclassic"
 CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes[2] = "zstandard"
-CoD.PrivateGameLobby.GameTypeSettings[2].gameTypes[3] = "zgrief"
+-- not in Grief: its zombies have fixed health and speed and never finish a round, so the starting round does nothing
 CoD.PrivateGameLobby.GameTypeSettings[3] = {}
 CoD.PrivateGameLobby.GameTypeSettings[3].id = "magic"
 CoD.PrivateGameLobby.GameTypeSettings[3].name = "ZMUI_MAGIC_CAPS"
@@ -50,7 +51,7 @@ CoD.PrivateGameLobby.GameTypeSettings[3].values[1] = 1
 CoD.PrivateGameLobby.GameTypeSettings[3].values[2] = 0
 CoD.PrivateGameLobby.GameTypeSettings[3].gameTypes = {}
 CoD.PrivateGameLobby.GameTypeSettings[3].gameTypes[1] = "zstandard"
-CoD.PrivateGameLobby.GameTypeSettings[3].gameTypes[2] = "zgrief"
+-- the multiplayer modes use the Magic option with 3 levels below
 CoD.PrivateGameLobby.GameTypeSettings[4] = {}
 CoD.PrivateGameLobby.GameTypeSettings[4].id = "headshotsonly"
 CoD.PrivateGameLobby.GameTypeSettings[4].name = "ZMUI_HEADSHOTS_ONLY_CAPS"
@@ -91,49 +92,108 @@ CoD.PrivateGameLobby.GameTypeSettings[6].values[1] = 0
 CoD.PrivateGameLobby.GameTypeSettings[6].values[2] = 1
 CoD.PrivateGameLobby.GameTypeSettings[6].gameTypes = {}
 CoD.PrivateGameLobby.GameTypeSettings[6].gameTypes[1] = "zcleansed"
+-- Magic in the multiplayer modes: one option with 3 levels that sets both the vanilla "magic" setting
+-- and Reimagined's Pro mode (ui_gametype_pro). Enabled: everything; Pro: no Mystery Box, Pack-a-Punch
+-- and Der Wunderfizz; Disabled: no perks, power-ups, Mystery Box and Pack-a-Punch
+table.insert(CoD.PrivateGameLobby.GameTypeSettings, 4, {
+	id = "magic",
+	name = "ZMUI_MAGIC_CAPS",
+	hintText = "ZMUI_MAGIC_PRO_DESC",
+	labels = { "MENU_ENABLED_CAPS", "MPUI_PRO_CAPS", "MENU_DISABLED_CAPS" },
+	values = { 0, 1, 2 },
+	gameTypes = { "zsr", "zgrief", "zrace", "zcontain" },
+	magicPro = true,
+})
+-- current level of the Magic option with 3 levels
+CoD.PrivateGameLobby.GetMagicProValue = function()
+	if Engine.GetGametypeSetting("magic") == 0 then
+		return 2
+	elseif UIExpression.DvarBool(nil, "ui_gametype_pro") == 1 then
+		return 1
+	end
+	return 0
+end
+CoD.PrivateGameLobby.MagicProSelectionChanged = function(Params)
+	local Value = tonumber(Params.value)
+	if Value == 2 then
+		Engine.SetGametypeSetting("magic", 0)
+	else
+		Engine.SetGametypeSetting("magic", 1)
+	end
+	if Value == 1 then
+		Engine.SetDvar("ui_gametype_pro", 1)
+	else
+		Engine.SetDvar("ui_gametype_pro", 0)
+	end
+	-- same mark the other game options show when they are not on their default
+	Params.parentSelectorButton:showStarIcon(Value ~= 0)
+end
 CoD.PrivateGameLobby.DvarDefaults = {}
-CoD.PrivateGameLobby.DvarDefaults["ui_gametype_pro"] = 0
 CoD.PrivateGameLobby.Dvars = {}
-CoD.PrivateGameLobby.Dvars[1] = {}
-CoD.PrivateGameLobby.Dvars[1].id = "ui_gametype_pro"
-CoD.PrivateGameLobby.Dvars[1].name = "MPUI_PRO_CAPS"
-CoD.PrivateGameLobby.Dvars[1].hintText = "ZMUI_PRO_DESC"
-CoD.PrivateGameLobby.Dvars[1].labels = {}
-CoD.PrivateGameLobby.Dvars[1].labels[1] = "MENU_DISABLED_CAPS"
-CoD.PrivateGameLobby.Dvars[1].labels[2] = "MENU_ENABLED_CAPS"
-CoD.PrivateGameLobby.Dvars[1].values = {}
-CoD.PrivateGameLobby.Dvars[1].values[1] = 0
-CoD.PrivateGameLobby.Dvars[1].values[2] = 1
-CoD.PrivateGameLobby.Dvars[1].gameTypes = {}
-CoD.PrivateGameLobby.Dvars[1].gameTypes[1] = "zsr"
-CoD.PrivateGameLobby.Dvars[1].gameTypes[2] = "zgrief"
-CoD.PrivateGameLobby.Dvars[1].gameTypes[3] = "zrace"
-CoD.PrivateGameLobby.Dvars[1].gameTypes[4] = "zcontain"
-CoD.PrivateGameLobby.Dvars[1].gameTypes[5] = "zmeat"
-CoD.PrivateGameLobby.Dvars[1].gameTypes[6] = "zturned"
+-- Score to win and starting points for the multiplayer modes. The value 0 is the mode's default
+-- (shown as its number); the scripts only override the default when the value is above 0
+CoD.PrivateGameLobby.AddDvarOption = function(id, name, hintText, labels, values, gameTypes)
+	CoD.PrivateGameLobby.DvarDefaults[id] = 0
+	CoD.PrivateGameLobby.Dvars[#CoD.PrivateGameLobby.Dvars + 1] = {
+		id = id,
+		name = name,
+		hintText = hintText,
+		labels = labels,
+		values = values,
+		gameTypes = gameTypes,
+	}
+end
+-- used by every dvar option in Custom Games: sets the dvar and shows the not-default mark,
+-- like the game's own options do
+CoD.PrivateGameLobby.DefaultMarkedDvarSelectionChanged = function(Params)
+	local Selector = Params.parentSelectorButton
+	local Default = CoD.PrivateGameLobby.DvarDefaults[Selector.m_dvarName]
+	Engine.SetDvar(Selector.m_dvarName, Params.value)
+	if Default ~= nil then
+		Selector:showStarIcon(tonumber(Params.value) ~= tonumber(Default))
+	end
+end
+-- score to win is not in Turned: its team scores count down to 0, starting from the number of players
+CoD.PrivateGameLobby.AddDvarOption("ui_zm_scorelimit", "ZMUI_ROUNDS_TO_WIN_CAPS", "ZMUI_ROUNDS_TO_WIN_DESC", { "1", "2", "3", "4", "5" }, { 1, 2, 0, 4, 5 }, { "zsr" })
+CoD.PrivateGameLobby.AddDvarOption("ui_zm_scorelimit", "ZMUI_SCORE_TO_WIN_CAPS", "ZMUI_SCORE_TO_WIN_DESC", { "5", "10", "15", "20", "25" }, { 5, 0, 15, 20, 25 }, { "zgrief" })
+CoD.PrivateGameLobby.AddDvarOption("ui_zm_scorelimit", "ZMUI_SCORE_TO_WIN_CAPS", "ZMUI_SCORE_TO_WIN_DESC", { "250", "500", "750", "1000" }, { 250, 0, 750, 1000 }, { "zrace" })
+CoD.PrivateGameLobby.AddDvarOption("ui_zm_scorelimit", "ZMUI_SCORE_TO_WIN_CAPS", "ZMUI_SCORE_TO_WIN_DESC", { "150", "250", "350", "500" }, { 150, 0, 350, 500 }, { "zcontain" })
+CoD.PrivateGameLobby.AddDvarOption("ui_zm_scorelimit", "ZMUI_SCORE_TO_WIN_CAPS", "ZMUI_SCORE_TO_WIN_DESC", { "100", "200", "300", "400" }, { 100, 0, 300, 400 }, { "zmeat" })
+CoD.PrivateGameLobby.AddDvarOption("ui_zm_startingpoints", "ZMUI_STARTING_POINTS_CAPS", "ZMUI_STARTING_POINTS_DESC", { "500", "2500", "5000", "10000", "20000" }, { 500, 2500, 5000, 0, 20000 }, { "zsr", "zgrief", "zrace", "zcontain", "zmeat", "zturned" })
 -- Target Assist and Cheats same as the unmodded game
 CoD.PrivateGameLobby.DvarDefaults["sv_allowAimAssist"] = 1
 CoD.PrivateGameLobby.DvarDefaults["sv_cheats"] = 0
-CoD.PrivateGameLobby.Dvars[2] = {}
-CoD.PrivateGameLobby.Dvars[2].id = "sv_allowAimAssist"
-CoD.PrivateGameLobby.Dvars[2].name = "MENU_TARGET_ASSIST_CAPS"
-CoD.PrivateGameLobby.Dvars[2].hintText = "Allow aim assist option for all controller players."
-CoD.PrivateGameLobby.Dvars[2].labels = {}
-CoD.PrivateGameLobby.Dvars[2].labels[1] = "MENU_DISABLED_CAPS"
-CoD.PrivateGameLobby.Dvars[2].labels[2] = "MENU_ENABLED_CAPS"
-CoD.PrivateGameLobby.Dvars[2].values = {}
-CoD.PrivateGameLobby.Dvars[2].values[1] = 0
-CoD.PrivateGameLobby.Dvars[2].values[2] = 1
-CoD.PrivateGameLobby.Dvars[3] = {}
-CoD.PrivateGameLobby.Dvars[3].id = "sv_cheats"
-CoD.PrivateGameLobby.Dvars[3].name = "CHEATS"
-CoD.PrivateGameLobby.Dvars[3].hintText = "Enable cheats on server."
-CoD.PrivateGameLobby.Dvars[3].labels = {}
-CoD.PrivateGameLobby.Dvars[3].labels[1] = "MENU_DISABLED_CAPS"
-CoD.PrivateGameLobby.Dvars[3].labels[2] = "MENU_ENABLED_CAPS"
-CoD.PrivateGameLobby.Dvars[3].values = {}
-CoD.PrivateGameLobby.Dvars[3].values[1] = 0
-CoD.PrivateGameLobby.Dvars[3].values[2] = 1
+CoD.PrivateGameLobby.Dvars[7] = {}
+CoD.PrivateGameLobby.Dvars[7].id = "sv_allowAimAssist"
+CoD.PrivateGameLobby.Dvars[7].name = "MENU_TARGET_ASSIST_CAPS"
+CoD.PrivateGameLobby.Dvars[7].hintText = "Allow aim assist option for all controller players."
+CoD.PrivateGameLobby.Dvars[7].labels = {}
+CoD.PrivateGameLobby.Dvars[7].labels[1] = "MENU_DISABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[7].labels[2] = "MENU_ENABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[7].values = {}
+CoD.PrivateGameLobby.Dvars[7].values[1] = 0
+CoD.PrivateGameLobby.Dvars[7].values[2] = 1
+CoD.PrivateGameLobby.Dvars[8] = {}
+CoD.PrivateGameLobby.Dvars[8].id = "sv_cheats"
+CoD.PrivateGameLobby.Dvars[8].name = "CHEATS"
+CoD.PrivateGameLobby.Dvars[8].hintText = "Enable cheats on server."
+CoD.PrivateGameLobby.Dvars[8].labels = {}
+CoD.PrivateGameLobby.Dvars[8].labels[1] = "MENU_DISABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[8].labels[2] = "MENU_ENABLED_CAPS"
+CoD.PrivateGameLobby.Dvars[8].values = {}
+CoD.PrivateGameLobby.Dvars[8].values[1] = 0
+CoD.PrivateGameLobby.Dvars[8].values[2] = 1
+-- Meat and Turned keep Reimagined's Pro option instead of Magic: the meat and Turned's first zombie
+-- both come from power-ups, so Magic disabled would break them
+CoD.PrivateGameLobby.DvarDefaults["ui_gametype_pro"] = 0
+table.insert(CoD.PrivateGameLobby.Dvars, 1, {
+	id = "ui_gametype_pro",
+	name = "MPUI_PRO_CAPS",
+	hintText = "ZMUI_PRO_DESC",
+	labels = { "MENU_DISABLED_CAPS", "MENU_ENABLED_CAPS" },
+	values = { 0, 1 },
+	gameTypes = { "zmeat", "zturned" },
+})
 
 CoD.PrivateGameLobby.ButtonPrompt_TeamPrev = function(f1_arg0, ClientInstance)
 	if Engine.PartyHostIsReadyToStart() == true then
@@ -404,7 +464,17 @@ local AddGameOptionsButtons = function(PrivateGameLobbyButtonPane, GameOptions, 
 		end
 		if GametypeIsValid then
 			local GameOptionsButton = nil
-			if GameOptionsType == "gts" then
+			local ChoiceCallback = nil
+			if GameOptionsType == "dvar" then
+				ChoiceCallback = CoD.PrivateGameLobby.DefaultMarkedDvarSelectionChanged
+			end
+			if GameOptions[GameOptionsIndex].magicPro then
+				-- built as a dvar selector (Pro dvar), but its value and choices handle both settings
+				GameOptionsButton = PrivateGameLobbyButtonPane.body.buttonList:addDvarLeftRightSelector(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].name), "ui_gametype_pro", Engine.Localize(GameOptions[GameOptionsIndex].hintText), f13_local1)
+				GameOptionsButton.getCurrentValue = CoD.PrivateGameLobby.GetMagicProValue
+				GameOptionsButton.currentValue = CoD.PrivateGameLobby.GetMagicProValue()
+				ChoiceCallback = CoD.PrivateGameLobby.MagicProSelectionChanged
+			elseif GameOptionsType == "gts" then
 				GameOptionsButton = PrivateGameLobbyButtonPane.body.buttonList:addGametypeSettingLeftRightSelector(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].name), GameOptions[GameOptionsIndex].id, Engine.Localize(GameOptions[GameOptionsIndex].hintText), f13_local1)
 			elseif GameOptionsType == "dvar" then
 				GameOptionsButton = PrivateGameLobbyButtonPane.body.buttonList:addDvarLeftRightSelector(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].name), GameOptions[GameOptionsIndex].id, Engine.Localize(GameOptions[GameOptionsIndex].hintText), f13_local1)
@@ -438,9 +508,18 @@ local AddGameOptionsButtons = function(PrivateGameLobbyButtonPane, GameOptions, 
 				if GameOptionsButton.rightArrow then
 					GameOptionsButton.rightArrow:setTopBottom(false, false, -OptionTextHeight / 2, OptionTextHeight / 2)
 				end
+				-- the selection brackets are sized from the label width at the normal font size, so they ended up
+				-- wider than the smaller text; the width scales with the font, and focus/unfocus reuse textWidth
+				local BracketContainer = GameOptionsButton.container
+				if BracketContainer and BracketContainer.textWidth then
+					BracketContainer.textWidth = BracketContainer.textWidth * OptionTextHeight / CoD.CoD9Button.TextHeight
+					local BracketOffset = BracketContainer.leftOffset or 0
+					local BracketGap = CoD.CoD9Button.BracketSpacer + CoD.CoD9Button.BracketAnimDistance
+					BracketContainer:setLeftRight(true, false, BracketOffset - BracketGap, BracketOffset + BracketContainer.textWidth + BracketGap)
+				end
 			end
 			for LabelIndex = 1, #GameOptions[GameOptionsIndex].labels, 1 do
-				GameOptionsButton:addChoice(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].labels[LabelIndex]), GameOptions[GameOptionsIndex].values[LabelIndex])
+				GameOptionsButton:addChoice(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].labels[LabelIndex]), GameOptions[GameOptionsIndex].values[LabelIndex], nil, ChoiceCallback)
 			end
 			GameOptionsButton:registerEventHandler("gain_focus", CoD.PrivateGameLobby.ButtonGainFocusZombie)
 			GameOptionsButton:registerEventHandler("lose_focus", CoD.PrivateGameLobby.ButtonLoseFocusZombie)
@@ -453,6 +532,14 @@ end
 
 CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyButtonPane, IsHost)
 	if IsHost == true then
+		-- the vanilla code creates Start Match enabled and only disables it on the next lobby update,
+		-- so it showed up enabled for a moment when the match can't start (e.g. Grief with one player)
+		local StartMatchButton = PrivateGameLobbyButtonPane.body.startMatchButton
+		if StartMatchButton ~= nil and Engine.PartyHostIsReadyToStart() ~= true and Engine.DoesPartyHaveDLCForMap(Dvar.ui_mapname:get()) == true then
+			if CoD.PrivateGameLobby.ShouldDisableStartButton_Zombie(StartMatchButton) then
+				StartMatchButton:disable()
+			end
+		end
 		PrivateGameLobbyButtonPane.body.changeMapButton = PrivateGameLobbyButtonPane.body.buttonList:addButton(Engine.Localize("MPUI_CHANGE_MAP_CAPS"))
 		PrivateGameLobbyButtonPane.body.changeMapButton.hintText = Engine.Localize("MPUI_CHANGE_MAP_DESC")
 		PrivateGameLobbyButtonPane.body.changeMapButton:setActionEventName("open_change_map")
@@ -466,7 +553,7 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 		local OptionsIsCustomGame = Engine.GameModeIsMode(CoD.GAMEMODE_PRIVATE_MATCH) == true and UIExpression.DvarBool(nil, "party_solo") == 0
 		local OptionsDvars = {}
 		for DvarIndex = 1, #CoD.PrivateGameLobby.Dvars, 1 do
-			if OptionsIsCustomGame or CoD.PrivateGameLobby.Dvars[DvarIndex].id == "ui_gametype_pro" then
+			if OptionsIsCustomGame then
 				OptionsDvars[#OptionsDvars + 1] = CoD.PrivateGameLobby.Dvars[DvarIndex]
 			end
 		end
@@ -517,10 +604,16 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 		-- end
 		-- Custom Games options only show in Custom Games (solo and online use the defaults)
 		local IsCustomGame = Engine.GameModeIsMode(CoD.GAMEMODE_PRIVATE_MATCH) == true and UIExpression.DvarBool(nil, "party_solo") == 0
+		-- dvars that don't exist yet (first time in the lobby) start at the default, so the selector shows it
+		for DvarId, DvarDefault in pairs(CoD.PrivateGameLobby.DvarDefaults) do
+			if UIExpression.DvarString(nil, DvarId) == "" then
+				Engine.SetDvar(DvarId, DvarDefault)
+			end
+		end
 		local LobbyDvars = {}
 		for DvarIndex = 1, #CoD.PrivateGameLobby.Dvars, 1 do
 			local DvarId = CoD.PrivateGameLobby.Dvars[DvarIndex].id
-			if IsCustomGame or DvarId == "ui_gametype_pro" then
+			if IsCustomGame then
 				LobbyDvars[#LobbyDvars + 1] = CoD.PrivateGameLobby.Dvars[DvarIndex]
 			else
 				Engine.SetDvar(DvarId, CoD.PrivateGameLobby.DvarDefaults[DvarId])
@@ -533,6 +626,8 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 				local SettingId = CoD.PrivateGameLobby.GameTypeSettings[SettingIndex].id
 				Engine.SetGametypeSetting(SettingId, Engine.GetGametypeSetting(SettingId, true))
 			end
+			-- Pro is part of the Magic option, which only exists in Custom Games
+			Engine.SetDvar("ui_gametype_pro", 0)
 		end
 		AddGameOptionsButtons(PrivateGameLobbyButtonPane, LobbyDvars, "dvar", OptionsRowHeight)
 		PrivateGameLobbyButtonPane:registerEventHandler("start_game", CoD.PrivateGameLobby.ButtonStartGame)

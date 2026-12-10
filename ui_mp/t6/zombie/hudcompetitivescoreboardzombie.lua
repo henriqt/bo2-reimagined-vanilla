@@ -593,8 +593,8 @@ CoD.CompetitiveScoreboard.Update_ClientField_NavCards = function(CompetitiveScor
 				PlayerScoreListWidget.navCardIcons[NavCardIconIndex]:setAlpha(1)
 				PlayerScoreListWidget.navCardIcons[NavCardIconIndex].material = CoD.CompetitiveScoreboard.NavCards[NavCardIconIndex]
 			end
-		end
-		if PlayerScoreListWidget ~= nil then
+		-- the decompiled vanilla code lost this else, so the icon was hidden right after being shown
+		elseif PlayerScoreListWidget ~= nil then
 			PlayerScoreListWidget.navCardIcons[NavCardIconIndex]:setAlpha(0)
 			PlayerScoreListWidget.navCardIcons[NavCardIconIndex].material = nil
 		end

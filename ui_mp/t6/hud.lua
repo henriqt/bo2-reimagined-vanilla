@@ -144,32 +144,15 @@ if CoD.isZombie == true then
 
 	-- With keyboard/mouse the D-pad keeps its controller look (circle, arrows and items in the
 	-- D-pad positions). Vanilla hid the circle and listed the items with the key next to them.
-	-- Now only the key is shown, small, outside each item.
-	CoD.DPadArea.KeyPromptHeight = 14
+	-- Now only the key is shown, small, on the top right corner of each item (same spot on every side).
+	-- a bit smaller than the item count text (CoD.textSize.Default, 19-21 depending on resolution)
+	CoD.DPadArea.KeyPromptHeight = CoD.textSize.Default - 3
 	CoD.DPadArea.PositionKeyPrompt = function(Slot)
 		local prompt = Slot.keyPrompt
 		local h = CoD.DPadArea.KeyPromptHeight
-		if Slot.slotIndex == 1 then
-			-- up: above the item
-			prompt:setLeftRight(false, false, -60, 60)
-			prompt:setTopBottom(true, false, -h, 0)
-			prompt:setAlignment(LUI.Alignment.Center)
-		elseif Slot.slotIndex == 2 then
-			-- down: below the item
-			prompt:setLeftRight(false, false, -60, 60)
-			prompt:setTopBottom(false, true, 0, h)
-			prompt:setAlignment(LUI.Alignment.Center)
-		elseif Slot.slotIndex == 3 then
-			-- left: left of the item
-			prompt:setLeftRight(true, false, -120, -2)
-			prompt:setTopBottom(false, false, -h / 2, h / 2)
-			prompt:setAlignment(LUI.Alignment.Right)
-		elseif Slot.slotIndex == 4 then
-			-- right: right of the item
-			prompt:setLeftRight(false, true, 2, 120)
-			prompt:setTopBottom(false, false, -h / 2, h / 2)
-			prompt:setAlignment(LUI.Alignment.Left)
-		end
+		prompt:setLeftRight(false, true, -60, 4)
+		prompt:setTopBottom(true, false, -4, h - 4)
+		prompt:setAlignment(LUI.Alignment.Right)
 	end
 
 	CoD.DPadArea.ActionSlotInputSourceChanged = function(Slot, Event)

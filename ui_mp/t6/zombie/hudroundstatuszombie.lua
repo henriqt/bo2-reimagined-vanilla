@@ -130,7 +130,13 @@ LUI.createMenu.RoundStatus = function(LocalClientIndex)
 	if CoD.Zombie.IsDLCMap(CoD.Zombie.DLC3Maps) then
 		RoundStatusWidget:registerEventHandler("time_bomb_lua_override", CoD.RoundStatus.TimeBombRoundAnimationOverride)
 	end
-	RoundStatusWidget.visible = true
+	if RoundStatusWidget.gameTypeGroup == CoD.Zombie.GAMETYPEGROUP_ZENCOUNTER then
+		-- start hidden, so the team icon only shows up with the rest of the HUD after the intro fade
+		RoundStatusWidget:setAlpha(0)
+		RoundStatusWidget.visible = nil
+	else
+		RoundStatusWidget.visible = true
+	end
 	return RoundStatusWidget
 end
 
@@ -469,7 +475,12 @@ CoD.RoundStatus.UpdateTeamChange = function(RoundStatusWidget, ClientInstance)
 					end
 				end
 
-				RoundStatusWidget.factionIcon:setImage(RegisterMaterial("faction_" .. FactionTeam))
+				-- only set the image when it changes: the team event comes again on every spawn,
+				-- and setting the same image again made the icon blink
+				if RoundStatusWidget.factionIconName ~= FactionTeam then
+					RoundStatusWidget.factionIconName = FactionTeam
+					RoundStatusWidget.factionIcon:setImage(RegisterMaterial("faction_" .. FactionTeam))
+				end
 				RoundStatusWidget.factionIcon:setAlpha(1)
 			else
 				RoundStatusWidget.factionIcon:setAlpha(0)

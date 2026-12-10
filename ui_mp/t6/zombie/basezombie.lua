@@ -157,7 +157,8 @@ CoD.Zombie.GameOptions[1].values[2] = 1
 CoD.Zombie.GameOptions[1].gameTypes = {}
 CoD.Zombie.GameOptions[1].gameTypes[1] = CoD.Zombie.GAMETYPE_ZCLASSIC
 CoD.Zombie.GameOptions[1].gameTypes[2] = CoD.Zombie.GAMETYPE_ZSTANDARD
-CoD.Zombie.GameOptions[1].gameTypes[3] = CoD.Zombie.GAMETYPE_ZGRIEF
+-- not in Grief: easy only makes zombies speed up slower each round (and turns off the easter eggs),
+-- and Grief zombies have a fixed speed and never finish a round
 CoD.Zombie.GameOptions[2] = {}
 CoD.Zombie.GameOptions[2].id = "startRound"
 CoD.Zombie.GameOptions[2].name = "ZMUI_STARTING_ROUND_CAPS"
@@ -176,7 +177,7 @@ CoD.Zombie.GameOptions[2].values[4] = 15
 CoD.Zombie.GameOptions[2].values[5] = 20
 CoD.Zombie.GameOptions[2].gameTypes = {}
 CoD.Zombie.GameOptions[2].gameTypes[1] = CoD.Zombie.GAMETYPE_ZSTANDARD
-CoD.Zombie.GameOptions[2].gameTypes[2] = CoD.Zombie.GAMETYPE_ZGRIEF
+-- not in Grief: its zombies have fixed health and speed and never finish a round, so the starting round does nothing
 CoD.Zombie.GameOptions[3] = {}
 CoD.Zombie.GameOptions[3].id = "magic"
 CoD.Zombie.GameOptions[3].name = "ZMUI_MAGIC_CAPS"

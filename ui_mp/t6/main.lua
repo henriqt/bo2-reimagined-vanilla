@@ -431,7 +431,8 @@ CoD.MainLobby.OpenSoloLobby_Zombie = function(MainLobbyWidget, ClientInstance)
 			CoD.SwitchToPrivateLobby(ClientInstance.controller)
 			Engine.SetDvar("party_solo", 1)
 			Dvar.party_maxplayers:set(1)
-			CoD.MainLobby.InitMapDvars(ClientInstance.controller)
+			-- set the Solo Play mode before the lobby opens, so the mode text never shows the Custom Games one
+			CoD.MainLobby.InitMapDvars(ClientInstance.controller, CoD.MainLobby.GetSoloGametype(ClientInstance.controller))
 			MainLobbyWidget:openMenu("PrivateOnlineGameLobby", ClientInstance.controller)
 			CoD.GameGlobeZombie.MoveToUpDirectly()
 			MainLobbyWidget:close()
@@ -439,7 +440,23 @@ CoD.MainLobby.OpenSoloLobby_Zombie = function(MainLobbyWidget, ClientInstance)
 	end
 end
 
-CoD.MainLobby.InitMapDvars = function(controller)
+-- the profile keeps the Custom Games mode; Solo Play only has Classic and Survival, so it uses
+-- the last mode picked in Solo Play, or the Custom Games one, or Survival when that is a multiplayer mode
+CoD.MainLobby.GetSoloGametype = function(controller)
+	local gametype = UIExpression.DvarString(nil, "ui_zm_solo_gametype")
+
+	if gametype ~= "zclassic" and gametype ~= "zstandard" then
+		gametype = UIExpression.ProfileValueAsString(controller, CoD.profileKey_gametype)
+	end
+
+	if gametype ~= "zclassic" then
+		gametype = "zstandard"
+	end
+
+	return gametype
+end
+
+CoD.MainLobby.InitMapDvars = function(controller, soloGametype)
 	local gametype = UIExpression.ProfileValueAsString(controller, CoD.profileKey_gametype)
 	local map, location = string.match(UIExpression.ProfileValueAsString(controller, CoD.profileKey_map), "(.*) (.*)")
 
@@ -451,6 +468,10 @@ CoD.MainLobby.InitMapDvars = function(controller)
 		Engine.SetProfileVar(controller, CoD.profileKey_gametype, gametype)
 		Engine.SetProfileVar(controller, CoD.profileKey_map, map .. " " .. location)
 		Engine.CommitProfileChanges(controller)
+	end
+
+	if soloGametype ~= nil then
+		gametype = soloGametype
 	end
 
 	local gametypeTable = CoD.SelectMapListZombie.GameModes

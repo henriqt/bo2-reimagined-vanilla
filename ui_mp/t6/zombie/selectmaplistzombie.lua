@@ -156,6 +156,11 @@ local function gameModeListSelectionClickedEventHandler(self, event)
 
 		local gameTable = CoD.SelectMapListZombie.GameModes
 
+		-- each mode has its own score to win choices, so a new mode starts at its default
+		if gameTable[index].ui_gametype ~= UIExpression.DvarString(nil, "ui_gametype") then
+			Engine.SetDvar("ui_zm_scorelimit", 0)
+		end
+
 		Engine.SetDvar("ui_zm_gamemodegroup", gameTable[index].ui_zm_gamemodegroup)
 		Engine.SetGametype(gameTable[index].ui_gametype)
 
@@ -178,7 +183,12 @@ local function gameModeListSelectionClickedEventHandler(self, event)
 		Engine.SetDvar("ui_mapname", mapTable[mapIndex].ui_mapname)
 		Engine.SetDvar("ui_zm_mapstartlocation", mapTable[mapIndex].ui_zm_mapstartlocation)
 
-		Engine.SetProfileVar(self.controller, CoD.profileKey_gametype, gameTable[index].ui_gametype)
+		-- Solo Play keeps its own mode, so going back to Custom Games restores the mode picked there
+		if UIExpression.DvarBool(nil, "party_solo") == 1 then
+			Engine.SetDvar("ui_zm_solo_gametype", gameTable[index].ui_gametype)
+		else
+			Engine.SetProfileVar(self.controller, CoD.profileKey_gametype, gameTable[index].ui_gametype)
+		end
 
 		Engine.CommitProfileChanges(self.controller)
 

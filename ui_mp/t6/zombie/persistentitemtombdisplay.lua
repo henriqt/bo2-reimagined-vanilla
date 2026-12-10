@@ -156,7 +156,7 @@ CoD.PersistentItemTombDisplay.AddPersistentStatusDisplay = function(f2_arg0, f2_
 		GemSlot.gemEmpty = true
 		CoD.PersistentItemTombDisplay.ShowGemHint(GemSlot)
 		GemSlot:registerEventHandler("persistent_gem_hint_cycle", CoD.PersistentItemTombDisplay.CycleGemHint)
-		GemSlot:addElement(LUI.UITimer.new(1500, "persistent_gem_hint_cycle", false, GemSlot))
+		GemSlot:addElement(LUI.UITimer.new(CoD.PersistentItemTombDisplay.GemHintTickDuration, "persistent_gem_hint_cycle", false, GemSlot))
 	end
 	f2_arg0:addElement(self)
 	return f2_local0 + f2_local4 + f2_arg1
@@ -298,7 +298,7 @@ CoD.PersistentItemTombDisplay.ShowGemHint = function(GemSlot)
 	if not GemSlot or not GemSlot.icon then
 		return
 	end
-	local HintIndex = GemSlot.gemHintIndex or 1
+	local HintIndex = CoD.PersistentItemTombDisplay.GetGemHintIndex(GemSlot)
 	local GemInfo = CoD.PersistentItemTombDisplay.GemClientFieldNames[HintIndex]
 	if GemInfo and GemInfo.material then
 		GemSlot.icon:setImage(GemInfo.material)
@@ -307,11 +307,40 @@ CoD.PersistentItemTombDisplay.ShowGemHint = function(GemSlot)
 	GemSlot.icon:setAlpha(CoD.PersistentItemTombDisplay.NeedItemAlpha)
 end
 
+-- the hint follows the game time, so it keeps changing while the HUD is hidden (Tab closed) and shows
+-- the right gem when it comes back; the counter is only a fallback if the game time isn't available
+CoD.PersistentItemTombDisplay.GemHintDuration = 1500
+-- the timer checks more often than the gem changes, so the change happens on time
+CoD.PersistentItemTombDisplay.GemHintTickDuration = 250
+CoD.PersistentItemTombDisplay.GetGameTime = function()
+	if Engine.CurrentGameTime ~= nil then
+		return Engine.CurrentGameTime()
+	end
+end
+CoD.PersistentItemTombDisplay.GetGemHintIndex = function(GemSlot)
+	local GemCount = #CoD.PersistentItemTombDisplay.GemClientFieldNames
+	local GameTime = CoD.PersistentItemTombDisplay.GetGameTime()
+	if GameTime ~= nil and GameTime > 0 then
+		local Step = (GameTime - GameTime % CoD.PersistentItemTombDisplay.GemHintDuration) / CoD.PersistentItemTombDisplay.GemHintDuration
+		return Step % GemCount + 1
+	end
+	return GemSlot.gemHintIndex or 1
+end
+
 CoD.PersistentItemTombDisplay.CycleGemHint = function(GemSlot, Event)
 	if not GemSlot.gemEmpty then
 		return
 	end
-	GemSlot.gemHintIndex = (GemSlot.gemHintIndex or 1) % #CoD.PersistentItemTombDisplay.GemClientFieldNames + 1
+	local GameTime = CoD.PersistentItemTombDisplay.GetGameTime()
+	if GameTime == nil or GameTime <= 0 then
+		-- fallback: next gem every GemHintDuration
+		GemSlot.gemHintTicks = (GemSlot.gemHintTicks or 0) + CoD.PersistentItemTombDisplay.GemHintTickDuration
+		if GemSlot.gemHintTicks < CoD.PersistentItemTombDisplay.GemHintDuration then
+			return
+		end
+		GemSlot.gemHintTicks = 0
+		GemSlot.gemHintIndex = (GemSlot.gemHintIndex or 1) % #CoD.PersistentItemTombDisplay.GemClientFieldNames + 1
+	end
 	CoD.PersistentItemTombDisplay.ShowGemHint(GemSlot)
 end
 

@@ -116,7 +116,28 @@ REFERENCE           MPUI_CHANGE_GAME_MODE_DESC
 LANG_ENGLISH        "Change the game mode."
 
 REFERENCE           ZMUI_PRO_DESC
-LANG_ENGLISH        "No Mystery Box, no Pack-a-Punch, and no held melee weapons."
+LANG_ENGLISH        "Think you can win without the Mystery Box, Pack-a-Punch and Der Wunderfizz?"
+
+REFERENCE           ZMUI_MAGIC_PRO_DESC
+LANG_ENGLISH        "Remove some or all supernatural assistance from the game, if you dare."
+
+REFERENCE           ZMUI_SCORE_TO_WIN_CAPS
+LANG_ENGLISH        "SCORE TO WIN"
+
+REFERENCE           ZMUI_SCORE_TO_WIN_DESC
+LANG_ENGLISH        "Quick skirmish or all-out war? Change the score needed to win."
+
+REFERENCE           ZMUI_ROUNDS_TO_WIN_CAPS
+LANG_ENGLISH        "ROUNDS TO WIN"
+
+REFERENCE           ZMUI_ROUNDS_TO_WIN_DESC
+LANG_ENGLISH        "In for the long haul? Change the rounds needed to win."
+
+REFERENCE           ZMUI_STARTING_POINTS_CAPS
+LANG_ENGLISH        "STARTING POINTS"
+
+REFERENCE           ZMUI_STARTING_POINTS_DESC
+LANG_ENGLISH        "Want to feel like a millionaire? Change the points each player starts with."
 
 REFERENCE           ZMUI_INMATES_SHORT
 LANG_ENGLISH        "Prisoners"
@@ -138,57 +159,6 @@ LANG_ENGLISH        "Stuns"
 
 REFERENCE           MPUI_RETURNS
 LANG_ENGLISH        "Eliminations"
-
-REFERENCE           MENU_MOD_CAPS
-LANG_ENGLISH        "MOD"
-
-REFERENCE           MENU_ENEMY_COUNTER_CAPS
-LANG_ENGLISH        "ENEMY COUNTER"
-
-REFERENCE           MENU_TIMER_CAPS
-LANG_ENGLISH        "TIMER"
-
-REFERENCE           MENU_HEALTH_BAR_CAPS
-LANG_ENGLISH        "HEALTH BAR"
-
-REFERENCE           MENU_ZONE_NAME_CAPS
-LANG_ENGLISH        "ZONE NAME"
-
-REFERENCE           MENU_GAME_MODE_NAME_CAPS
-LANG_ENGLISH        "GAME MODE NAME"
-
-REFERENCE           MENU_GAME_MODE_SCORE_CAPS
-LANG_ENGLISH        "GAME MODE SCORE"
-
-REFERENCE           MENU_GAME_MODE_INFO_CAPS
-LANG_ENGLISH        "GAME MODE INFO"
-
-REFERENCE           MENU_HEAD_ICONS_CAPS
-LANG_ENGLISH        "HEAD ICONS"
-
-REFERENCE           MENU_ACTION_SLOT_AREA_CAPS
-LANG_ENGLISH        "ACTION SLOT AREA"
-
-REFERENCE           MENU_FOG_CAPS
-LANG_ENGLISH        "FOG"
-
-REFERENCE           MENU_CHARACTER_DIALOG_CAPS
-LANG_ENGLISH        "CHARACTER DIALOG"
-
-REFERENCE           MENU_MINIMAL_CAPS
-LANG_ENGLISH        "MINIMAL"
-
-REFERENCE           MENU_DPAD_CAPS
-LANG_ENGLISH        "DPAD"
-
-REFERENCE           MENU_KEY_PROMPT_CAPS
-LANG_ENGLISH        "KEY PROMPT"
-
-REFERENCE           MENU_MELEE_WEAPON_CAPS
-LANG_ENGLISH        "MELEE WEAPON"
-
-REFERENCE           MENU_PLACEABLE_MINE_CAPS
-LANG_ENGLISH        "PLACEABLE MINE"
 
 REFERENCE           MENU_RESTART_LEVEL_CAPS
 LANG_ENGLISH        "RESTART GAME"
@@ -1571,6 +1541,10 @@ LANG_ENGLISH        "Will be available from the Mystery Box later"
 
 REFERENCE           ZOMBIE_BANK_WITHDRAW_PROMPT
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to withdraw &&1"
+
+// all NAV Table parts are crafted at once, so the vanilla "add part" prompt doesn't fit
+REFERENCE           ZM_BUILD_SQ_COMMON_TABLE
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft NAV Table"
 
 // navcard insert messages
 REFERENCE           ZM_NAVCARD_WRONG
