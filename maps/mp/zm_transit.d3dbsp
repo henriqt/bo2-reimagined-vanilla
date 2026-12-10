@@ -26831,7 +26831,7 @@
 "zombie_cost" "950"
 "script_noteworthy" "cabin_chest"
 "targetname" "treasure_chest_use"
-"angles" "0 0 0"
+"angles" "0 180 0"
 "origin" "5344 7064 -26"
 "guid" "4A43603A"
 }
@@ -26856,7 +26856,7 @@
 "showupgradedmodel" "0"
 "showalternatemodel" "0"
 "barrieranimtime" "0"
-"angles" "0 0 0"
+"angles" "0 180 0"
 "type" "zmcore_MagicBox"
 "origin" "5344 7064 -26"
 "script_noteworthy" "cabin_chest_zbarrier"

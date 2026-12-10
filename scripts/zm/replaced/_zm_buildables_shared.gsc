@@ -99,6 +99,8 @@ add_shared_buildable_sq_common()
 	add_shared_buildable_piece("sq_common", "p6_zm_buildable_sq_scaffolding", "piece_sq_common_scaffolding");
 	add_shared_buildable_piece("sq_common", "p6_zm_buildable_sq_transceiver", "piece_sq_common_transceiver");
 
+	precachestring(&"ZM_BUILD_SQ_COMMON_TABLE");
+
 	// NAV table: same build/navcard trigger area as the other workbenches, plus a subtle indicator
 	level thread sq_common_table_setup();
 }
@@ -130,6 +132,9 @@ sq_common_table_setup()
 	{
 		return;
 	}
+
+	// all parts are crafted at once, so the vanilla "add part" prompt doesn't fit
+	level.zombie_buildables["sq_common"].hint = &"ZM_BUILD_SQ_COMMON_TABLE";
 
 	key = getstruct("sq_common_key", "targetname");
 	center = stub.origin;

@@ -1188,3 +1188,142 @@ afterlife_doors_close()
 		}
 	}
 }
+
+#using_animtree("fxanim_props");
+
+afterlife_interact_object_think()
+{
+	self endon("afterlife_interact_complete");
+
+	if (isdefined(self.script_int) && self.script_int > 0)
+	{
+		n_total_interact_count = self.script_int;
+	}
+	else
+	{
+		n_total_interact_count = 0;
+	}
+
+	n_count = 0;
+	self.health = 5000;
+	self setcandamage(1);
+	self useanimtree(#animtree);
+	self playloopsound("zmb_afterlife_shockbox_off", 1);
+
+	if (!isdefined(level.shockbox_anim))
+	{
+		level.shockbox_anim["on"] = %fxanim_zom_al_shock_box_on_anim;
+		level.shockbox_anim["off"] = %fxanim_zom_al_shock_box_off_anim;
+	}
+
+	trig_spawn_offset = (0, 0, 0);
+
+	if (self.model != "p6_anim_zm_al_nixie_tubes")
+	{
+		if (isdefined(self.script_string) && self.script_string == "intro_powerup_activate")
+		{
+			self.t_bump = spawn("trigger_radius", self.origin + vectorscale((0, 1, 0), 28.0), 0, 28, 64);
+		}
+		else
+		{
+			if (issubstr(self.model, "p6_zm_al_shock_box"))
+			{
+				trig_spawn_offset = (0, 11, 46);
+				str_hint = &"ZM_PRISON_AFTERLIFE_INTERACT";
+			}
+			else if (issubstr(self.model, "p6_zm_al_power_station_panels"))
+			{
+				trig_spawn_offset = (32, 35, 58);
+				str_hint = &"ZM_PRISON_AFTERLIFE_OVERLOAD";
+			}
+
+			afterlife_interact_hint_trigger_create(self, trig_spawn_offset, str_hint);
+		}
+	}
+
+	while (true)
+	{
+		if (isdefined(self.unitrigger_stub))
+		{
+			self.unitrigger_stub.is_activated_in_afterlife = 0;
+		}
+		else if (isdefined(self.t_bump))
+		{
+			self.t_bump setcursorhint("HINT_NOICON");
+			self.t_bump sethintstring(&"ZM_PRISON_AFTERLIFE_INTERACT");
+		}
+
+		self waittill("damage", amount, attacker, direction, point, type, tagname, modelname, partname, weaponname);
+
+		// vanilla only checked the weapon the player was holding, so a grenade thrown before entering afterlife
+		// also turned it on; the weapon that hit is checked instead
+		if (attacker == level || isplayer(attacker) && isdefined(weaponname) && weaponname == "lightning_hands_zm")
+		{
+			if (isdefined(self.script_string))
+			{
+				if (isdefined(level.afterlife_interact_dist))
+				{
+					if (attacker == level || distancesquared(attacker.origin, self.origin) < level.afterlife_interact_dist * level.afterlife_interact_dist)
+					{
+						level notify(self.script_string);
+
+						if (isdefined(self.unitrigger_stub))
+						{
+							self.unitrigger_stub.is_activated_in_afterlife = 1;
+							self.unitrigger_stub maps\mp\zombies\_zm_unitrigger::run_visibility_function_for_all_triggers();
+						}
+						else if (isdefined(self.t_bump))
+						{
+							self.t_bump sethintstring("");
+						}
+
+						self playloopsound("zmb_afterlife_shockbox_on", 1);
+
+						if (self.model == "p6_zm_al_shock_box_off")
+						{
+							if (!isdefined(self.playing_fx))
+							{
+								playfxontag(level._effect["box_activated"], self, "tag_origin");
+								self.playing_fx = 1;
+								self thread afterlife_interact_object_fx_cooldown();
+								self playsound("zmb_powerpanel_activate");
+							}
+
+							self setmodel("p6_zm_al_shock_box_on");
+							self setanim(level.shockbox_anim["on"]);
+						}
+
+						n_count++;
+
+						if (n_total_interact_count <= 0 || n_count < n_total_interact_count)
+						{
+							self waittill("afterlife_interact_reset");
+							self playloopsound("zmb_afterlife_shockbox_off", 1);
+
+							if (self.model == "p6_zm_al_shock_box_on")
+							{
+								self setmodel("p6_zm_al_shock_box_off");
+								self setanim(level.shockbox_anim["off"]);
+							}
+
+							if (isdefined(self.unitrigger_stub))
+							{
+								self.unitrigger_stub.is_activated_in_afterlife = 0;
+								self.unitrigger_stub maps\mp\zombies\_zm_unitrigger::run_visibility_function_for_all_triggers();
+							}
+						}
+						else
+						{
+							if (isdefined(self.t_bump))
+							{
+								self.t_bump delete();
+							}
+
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+}

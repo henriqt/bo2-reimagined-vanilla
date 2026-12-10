@@ -41,7 +41,7 @@ machines_setup()
 		machine useanimtree(#animtree );
 		machine thread machine_power_indicators();
 
-		if (machine != level.random_perk_start_machine || getdvarint("ui_gametype_pro"))
+		if (machine != level.random_perk_start_machine || is_true(level.scr_zm_ui_gametype_pro))
 		{
 			machine update_animation("shut_down");
 			machine hidepart("j_ball");

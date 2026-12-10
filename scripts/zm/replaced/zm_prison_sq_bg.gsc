@@ -80,3 +80,26 @@ take_old_weapon_and_give_reward(current_weapon, reward_weapon, weapon_limit_over
 	flag_set("warden_blundergat_obtained");
 	self playsoundtoplayer("vox_brutus_easter_egg_872_0", self);
 }
+
+sq_bg_macguffin_think()
+{
+	self endon("sq_bg_macguffin_received_by_player");
+	self thread maps\mp\zombies\_zm_afterlife::enable_afterlife_prop();
+	self.health = 10000;
+	self setcandamage(1);
+	self setforcenocull();
+
+	while (true)
+	{
+		self waittill("damage", amount, attacker, direction, point, type, tagname, modelname, partname, weaponname);
+
+		// vanilla only checked the weapon the player was holding; the weapon that hit is checked instead
+		if (attacker == level || isplayer(attacker) && isdefined(weaponname) && weaponname == "lightning_hands_zm")
+		{
+			playfx(level._effect["ee_skull_shot"], self.origin);
+			self playsound("zmb_powerpanel_activate");
+			self thread maps\mp\zombies\_zm_afterlife::disable_afterlife_prop();
+			self thread wait_and_hide_sq_bg_macguffin();
+		}
+	}
+}

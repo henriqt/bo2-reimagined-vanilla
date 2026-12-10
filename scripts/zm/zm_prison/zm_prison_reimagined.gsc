@@ -35,11 +35,13 @@ main()
 	replaceFunc(maps\mp\zm_prison::custom_vending_precaching, scripts\zm\replaced\zm_prison::custom_vending_precaching);
 	replaceFunc(maps\mp\zm_prison::custom_vending_power_on, scripts\zm\replaced\zm_prison::custom_vending_power_on);
 	replaceFunc(maps\mp\zm_prison::delete_perk_machine_clip, scripts\zm\replaced\zm_prison::delete_perk_machine_clip);
+	replaceFunc(maps\mp\zm_prison::alcatraz_afterlife_doors, scripts\zm\replaced\zm_prison::alcatraz_afterlife_doors);
 	replaceFunc(maps\mp\zm_prison_spoon::init, scripts\zm\replaced\zm_prison_spoon::init);
 	replaceFunc(maps\mp\zm_prison_spoon::give_player_spoon_upon_receipt, scripts\zm\replaced\zm_prison_spoon::give_player_spoon_upon_receipt);
 	replaceFunc(maps\mp\zm_prison_spoon::dip_the_spoon, scripts\zm\replaced\zm_prison_spoon::dip_the_spoon);
 	replaceFunc(maps\mp\zm_prison_spoon::extra_death_func_to_check_for_splat_death, scripts\zm\replaced\zm_prison_spoon::extra_death_func_to_check_for_splat_death);
 	replaceFunc(maps\mp\zm_prison_sq_bg::give_sq_bg_reward, scripts\zm\replaced\zm_prison_sq_bg::give_sq_bg_reward);
+	replaceFunc(maps\mp\zm_prison_sq_bg::sq_bg_macguffin_think, scripts\zm\replaced\zm_prison_sq_bg::sq_bg_macguffin_think);
 	replaceFunc(maps\mp\zm_prison_sq_final::stage_one, scripts\zm\replaced\zm_prison_sq_final::stage_one);
 	replaceFunc(maps\mp\zm_prison_sq_final::final_flight_trigger, scripts\zm\replaced\zm_prison_sq_final::final_flight_trigger);
 	replaceFunc(maps\mp\zm_prison_sq_wth::sq_is_weapon_sniper, scripts\zm\replaced\zm_prison_sq_wth::sq_is_weapon_sniper);
@@ -56,6 +58,7 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_afterlife::afterlife_can_revive, scripts\zm\replaced\_zm_afterlife::afterlife_can_revive);
 	replaceFunc(maps\mp\zombies\_zm_afterlife::afterlife_doors_open, scripts\zm\replaced\_zm_afterlife::afterlife_doors_open);
 	replaceFunc(maps\mp\zombies\_zm_afterlife::afterlife_doors_close, scripts\zm\replaced\_zm_afterlife::afterlife_doors_close);
+	replaceFunc(maps\mp\zombies\_zm_afterlife::afterlife_interact_object_think, scripts\zm\replaced\_zm_afterlife::afterlife_interact_object_think);
 	replaceFunc(maps\mp\zombies\_zm_ai_brutus::init, scripts\zm\replaced\_zm_ai_brutus::init);
 	replaceFunc(maps\mp\zombies\_zm_ai_brutus::brutus_round_tracker, scripts\zm\replaced\_zm_ai_brutus::brutus_round_tracker);
 	replaceFunc(maps\mp\zombies\_zm_ai_brutus::get_brutus_spawn_pos_val, scripts\zm\replaced\_zm_ai_brutus::get_brutus_spawn_pos_val);

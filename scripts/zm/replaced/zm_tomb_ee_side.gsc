@@ -101,6 +101,39 @@ swap_mg(e_player)
 	}
 }
 
+wagon_fire_trigger_watch()
+{
+	self notify("watch_reset");
+	self endon("watch_reset");
+
+	while (true)
+	{
+		self waittill("damage", damage, attacker, direction, point, type, tagname, modelname, partname, weaponname);
+
+		// vanilla only checked the weapon the player was holding, so anything (grenades, knife) put the fire out
+		// while holding the Ice Staff; the weapon that hit is checked instead, the same as the Ice Staff puzzles
+		if (isplayer(attacker) && isdefined(weaponname) && issubstr(weaponname, "water"))
+		{
+			level.n_wagon_fires_out++;
+
+			if (!flag("ee_wagon_timer_start"))
+			{
+				flag_set("ee_wagon_timer_start");
+			}
+
+			level setclientfield(self.script_noteworthy, 0);
+
+			if (level.n_wagon_fires_out == 3)
+			{
+				flag_set("ee_wagon_challenge_complete");
+				level thread maps\mp\zombies\_zm_audio::sndmusicstingerevent("side_sting_1");
+			}
+
+			return;
+		}
+	}
+}
+
 church_volume_death_check()
 {
 	self waittill("death");

@@ -41,6 +41,7 @@ main()
 	replaceFunc(maps\mp\zm_tomb_ee_main_step_8::stage_logic, scripts\zm\replaced\zm_tomb_ee_main_step_8::stage_logic);
 	replaceFunc(maps\mp\zm_tomb_ee_side::init, scripts\zm\replaced\zm_tomb_ee_side::init);
 	replaceFunc(maps\mp\zm_tomb_ee_side::swap_mg, scripts\zm\replaced\zm_tomb_ee_side::swap_mg);
+	replaceFunc(maps\mp\zm_tomb_ee_side::wagon_fire_trigger_watch, scripts\zm\replaced\zm_tomb_ee_side::wagon_fire_trigger_watch);
 	replaceFunc(maps\mp\zm_tomb_ee_side::church_volume_death_check, scripts\zm\replaced\zm_tomb_ee_side::church_volume_death_check);
 	replaceFunc(maps\mp\zm_tomb_ee_side::bunker_volume_death_check, scripts\zm\replaced\zm_tomb_ee_side::bunker_volume_death_check);
 	replaceFunc(maps\mp\zm_tomb_capture_zones::precache_everything, scripts\zm\replaced\zm_tomb_capture_zones::precache_everything);
@@ -64,6 +65,7 @@ main()
 	replaceFunc(maps\mp\zm_tomb_chamber::inits, scripts\zm\replaced\zm_tomb_chamber::inits);
 	replaceFunc(maps\mp\zm_tomb_challenges::tomb_challenges_add_stats, scripts\zm\replaced\zm_tomb_challenges::tomb_challenges_add_stats);
 	replaceFunc(maps\mp\zm_tomb_challenges::box_footprint_think, scripts\zm\replaced\zm_tomb_challenges::box_footprint_think);
+	replaceFunc(maps\mp\zm_tomb_challenges::footprint_zombie_killed, scripts\zm\replaced\zm_tomb_challenges::footprint_zombie_killed);
 	replaceFunc(maps\mp\zm_tomb_challenges::one_inch_punch_watch_for_death, scripts\zm\replaced\zm_tomb_challenges::one_inch_punch_watch_for_death);
 	replaceFunc(maps\mp\zm_tomb_craftables::init_craftables, scripts\zm\replaced\zm_tomb_craftables::init_craftables);
 	replaceFunc(maps\mp\zm_tomb_craftables::include_craftables, scripts\zm\replaced\zm_tomb_craftables::include_craftables);
@@ -84,6 +86,7 @@ main()
 	replaceFunc(maps\mp\zm_tomb_utility::weather_manager, scripts\zm\replaced\zm_tomb_utility::weather_manager);
 	replaceFunc(maps\mp\zm_tomb_utility::update_staff_accessories, scripts\zm\replaced\zm_tomb_utility::update_staff_accessories);
 	replaceFunc(maps\mp\zm_tomb_utility::player_slow_movement_speed_monitor, scripts\zm\replaced\zm_tomb_utility::player_slow_movement_speed_monitor);
+	replaceFunc(maps\mp\zm_tomb_utility::do_damage_network_safe, scripts\zm\replaced\zm_tomb_utility::do_damage_network_safe);
 	replaceFunc(maps\mp\zm_tomb_ffotd::update_charger_position, scripts\zm\replaced\zm_tomb_ffotd::update_charger_position);
 	replaceFunc(maps\mp\zm_tomb_ffotd::player_spawn_fix, scripts\zm\replaced\zm_tomb_ffotd::player_spawn_fix);
 	replaceFunc(maps\mp\zm_tomb_distance_tracking::escaped_zombies_cleanup_init, scripts\zm\replaced\zm_tomb_distance_tracking::escaped_zombies_cleanup_init);

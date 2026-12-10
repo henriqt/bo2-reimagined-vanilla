@@ -179,8 +179,6 @@ robot_cycling()
 
 		if (flag("three_robot_round"))
 		{
-			// zombie limit drops to 22 with 3 robots (vanilla)
-			level.zombie_ai_limit = 22;
 			random_number = randomint(3);
 
 			// in the 3 robot round only one random robot has the foot hatch (vanilla)
@@ -222,8 +220,6 @@ robot_cycling()
 			level waittill("giant_robot_walk_cycle_complete");
 
 			wait 5;
-			// zombie limit back to 24 (vanilla)
-			level.zombie_ai_limit = 24;
 			three_robot_round = level.round_number;
 			last_robot = -1;
 			flag_clear("three_robot_round");

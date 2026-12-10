@@ -625,6 +625,7 @@ init_recapture_zombie(zone_struct, s_spawn_point)
 	self.attacking_new_generator = 1;
 	self.attacking_point = undefined;
 	self thread recapture_zombie_poi_think();
+	self thread recapture_zombie_save_death_state();
 
 	self.obj_ind = level.current_recapture_zombie_obj_ind;
 	level.current_recapture_zombie_obj_ind--;
@@ -701,10 +702,22 @@ recapture_zombie_death_func()
 		}
 
 		// Max Ammo whenever the last zombie dies with the generator under attack (vanilla)
-		if (level.recapture_zombies_killed == get_recapture_zombies_needed() && flag("generator_under_attack"))
+		if (level.recapture_zombies_killed == get_recapture_zombies_needed() && (flag("generator_under_attack") || is_true(self.died_during_generator_attack)))
 		{
 			self drop_max_ammo_at_death_location();
 		}
+	}
+}
+
+// the Ice Staff's death callback waits for the shatter (about 1 second) before the other death callbacks run,
+// and by then the attack has already ended, so the attack state is saved at the moment of death
+recapture_zombie_save_death_state()
+{
+	self waittill("death");
+
+	if (isdefined(self))
+	{
+		self.died_during_generator_attack = flag("generator_under_attack");
 	}
 }
 

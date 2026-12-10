@@ -34,8 +34,9 @@ bussetup()
 	self.ismoving = 0;
 	self.isstopping = 0;
 	self.gas = 100;
-	self.accel = 20;
-	self.decel = 60;
+	// bus speed, acceleration and braking are 1.75x vanilla (Reimagined used 2x)
+	self.accel = 17.5;
+	self.decel = 52.5;
 	self.radius = 88;
 	self.height = 240;
 	self.frontdist = 340;
@@ -69,7 +70,7 @@ bussetup()
 	level.zm_mantle_over_40_move_speed_override = ::zm_mantle_over_40_move_speed_override;
 	self setmovingplatformenabled(1);
 	self.supportsanimscripted = 1;
-	self setvehmaxspeed(50);
+	self setvehmaxspeed(43.75);
 	self useanimtree(#animtree);
 	level.callbackactordamage = ::transit_actor_damage_override_wrapper;
 	self maps\mp\zm_transit_automaton::main();
@@ -175,7 +176,7 @@ busscheduleadd(stopname, isambush, maxwaittimebeforeleaving, busspeedleaving, ga
 	self.destinations[destinationindex].name = stopname;
 	self.destinations[destinationindex].isambush = isambush;
 	self.destinations[destinationindex].maxwaittimebeforeleaving = maxwaittimebeforeleaving;
-	self.destinations[destinationindex].busspeedleaving = busspeedleaving * 2;
+	self.destinations[destinationindex].busspeedleaving = busspeedleaving * 1.75;
 	self.destinations[destinationindex].gasusage = gasusage;
 }
 
@@ -373,7 +374,7 @@ busschedulethink()
 		self thread play_bus_audio("grace");
 		wait(self.gracetimeatdestination);
 		thread automatonspeak("inform", "leaving");
-		self.accel = 2;
+		self.accel = 1.75;
 		self busstartmoving(targetspeed);
 		self notify("departing");
 		self setclientfield("bus_flashing_lights", 0);
@@ -476,14 +477,14 @@ bus_bridge_speedcontrol()
 		{
 			if (nextpoint.script_noteworthy == "slow_down")
 			{
-				self.targetspeed = 20;
+				self.targetspeed = 17.5;
 
 				if (isdefined(nextpoint.script_float))
 				{
-					self.targetspeed = nextpoint.script_float * 2;
+					self.targetspeed = nextpoint.script_float * 1.75;
 				}
 
-				self setspeed(self.targetspeed, 160, 10);
+				self setspeed(self.targetspeed, 140, 8.75);
 			}
 			else if (nextpoint.script_noteworthy == "turn_signal_left" || nextpoint.script_noteworthy == "turn_signal_right")
 			{
@@ -491,14 +492,14 @@ bus_bridge_speedcontrol()
 			}
 			else if (nextpoint.script_noteworthy == "resume_speed")
 			{
-				self.targetspeed = 24;
+				self.targetspeed = 21;
 
 				if (isdefined(nextpoint.script_float))
 				{
-					self.targetspeed = nextpoint.script_float * 2;
+					self.targetspeed = nextpoint.script_float * 1.75;
 				}
 
-				self setspeed(self.targetspeed, 120, 120);
+				self setspeed(self.targetspeed, 105, 105);
 			}
 			else if (nextpoint.script_noteworthy == "emp_stop_point")
 			{
@@ -578,17 +579,17 @@ start_stopping_bus(stop_fast)
 {
 	if (isdefined(stop_fast) && stop_fast)
 	{
-		self setspeed(8, 30);
+		self setspeed(7, 26.25);
 	}
 	else
 	{
-		self setspeed(8, 10);
+		self setspeed(7, 8.75);
 	}
 }
 
 begin_arrival_slowdown()
 {
-	self setspeed(10, 20);
+	self setspeed(8.75, 17.5);
 }
 
 buspathblockersetup()

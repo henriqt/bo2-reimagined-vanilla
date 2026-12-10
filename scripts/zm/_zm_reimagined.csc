@@ -168,6 +168,12 @@ shared_buildables_clientfields()
 
 powerup_changes()
 {
+	// the multiplayer modes keep the Reimagined lists; Classic and Survival use the vanilla lists
+	if (!is_encounter())
+	{
+		return;
+	}
+
 	if (getDvar("mapname") == "zm_transit" || getDvar("mapname") == "zm_highrise")
 	{
 		include_powerup("fire_sale");

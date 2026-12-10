@@ -344,3 +344,82 @@ spawn_custom_perk_collision(perk_machine)
 	model setmodel("collision_geo_32x32x128_standard");
 	model disconnectpaths();
 }
+
+#using_animtree("fxanim_props");
+
+alcatraz_afterlife_doors()
+{
+	wait 0.05;
+
+	if (!isdefined(level.shockbox_anim))
+	{
+		level.shockbox_anim["on"] = %fxanim_zom_al_shock_box_on_anim;
+		level.shockbox_anim["off"] = %fxanim_zom_al_shock_box_off_anim;
+	}
+
+	if (isdefined(self.script_noteworthy) && self.script_noteworthy == "afterlife_door")
+	{
+		self sethintstring(&"ZM_PRISON_AFTERLIFE_DOOR");
+		s_struct = getstruct(self.target, "targetname");
+
+		if (!isdefined(s_struct))
+		{
+			return;
+		}
+
+		m_shockbox = getent(s_struct.target, "targetname");
+		m_shockbox.health = 5000;
+		m_shockbox setcandamage(1);
+		m_shockbox useanimtree(#animtree);
+		t_bump = spawn("trigger_radius", m_shockbox.origin, 0, 28, 64);
+		t_bump.origin = m_shockbox.origin + anglestoforward(m_shockbox.angles) * 0 + anglestoright(m_shockbox.angles) * 28 + anglestoup(m_shockbox.angles) * 0;
+
+		if (isdefined(t_bump))
+		{
+			t_bump setcursorhint("HINT_NOICON");
+			t_bump sethintstring(&"ZM_PRISON_AFTERLIFE_INTERACT");
+		}
+
+		while (true)
+		{
+			m_shockbox waittill("damage", amount, attacker, direction, point, type, tagname, modelname, partname, weaponname);
+
+			// vanilla only checked the weapon the player was holding, so a grenade thrown before entering afterlife
+			// also opened the door; the weapon that hit is checked instead
+			if (isplayer(attacker) && isdefined(weaponname) && weaponname == "lightning_hands_zm")
+			{
+				if (isdefined(level.afterlife_interact_dist))
+				{
+					if (distance2d(attacker.origin, m_shockbox.origin) < level.afterlife_interact_dist)
+					{
+						t_bump delete();
+						m_shockbox playsound("zmb_powerpanel_activate");
+						playfxontag(level._effect["box_activated"], m_shockbox, "tag_origin");
+						m_shockbox setmodel("p6_zm_al_shock_box_on");
+						m_shockbox setanim(level.shockbox_anim["on"]);
+
+						if (isdefined(m_shockbox.script_string) && (m_shockbox.script_string == "wires_shower_door" || m_shockbox.script_string == "wires_admin_door"))
+						{
+							array_delete(getentarray(m_shockbox.script_string, "script_noteworthy"));
+						}
+
+						attacker notify("player_opened_afterlife_door");
+						break;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		while (true)
+		{
+			if (!self maps\mp\zombies\_zm_blockers::door_buy())
+			{
+				continue;
+			}
+
+			break;
+		}
+	}
+}

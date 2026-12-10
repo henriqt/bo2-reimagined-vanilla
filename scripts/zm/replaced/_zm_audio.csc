@@ -27,6 +27,11 @@ sndmeleeswipe(localclientnum, notifystring)
 		{
 			alias = "zmb_melee_whoosh_zmb_plr";
 		}
+		else if (currentweapon == "riotshield_zm")
+		{
+			// mod copy of the TranZit sound, since Nuketown, Die Rise and Buried don't have it
+			alias = "zmb_riotshield_swing";
+		}
 		else if (issubstr(currentweapon, "shield_zm"))
 		{
 			alias = "fly_riotshield_zm_swing";

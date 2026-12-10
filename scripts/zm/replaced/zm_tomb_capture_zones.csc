@@ -37,7 +37,8 @@ get_pack_a_punch_model(localclientnumber)
 
 		level.pack_a_punch_model[localclientnumber] = getent(localclientnumber, valid_pap_targetname, "targetname");
 
-		if (getdvarint("ui_gametype_pro"))
+		// Pro only applies to the multiplayer modes
+		if (getdvarint("ui_gametype_pro") && getdvar("ui_zm_gamemodegroup") == "zencounter")
 		{
 			level.pack_a_punch_model[localclientnumber] hide();
 		}

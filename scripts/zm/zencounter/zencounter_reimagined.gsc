@@ -98,11 +98,6 @@ init()
 	{
 		turned_init();
 	}
-
-	if (is_true(level.scr_zm_ui_gametype_pro))
-	{
-		level thread remove_held_melee_weapons();
-	}
 }
 
 grief_gamemode_name_hud()
@@ -304,6 +299,14 @@ set_grief_vars()
 	level.zombie_vars["allies"]["zombie_powerup_half_damage_time"] = 15;
 
 	level.player_starting_points = 10000;
+
+	// Custom Games options (0 = the mode's default)
+	if (getDvarInt("ui_zm_startingpoints") > 0)
+	{
+		level.player_starting_points = getDvarInt("ui_zm_startingpoints");
+	}
+
+	level.gamemode_winning_score = getDvarInt("ui_zm_scorelimit");
 
 	level.zombie_move_speed = 100;
 	level.zombie_vars["zombie_health_start"] = 2500;
@@ -1496,6 +1499,12 @@ grief_intro_msg()
 
 get_gamemode_winning_score()
 {
+	// Custom Games option; Turned counts down to 0, so it keeps its own rule
+	if (level.scr_zm_ui_gametype != "zturned" && isdefined(level.gamemode_winning_score) && level.gamemode_winning_score > 0)
+	{
+		return level.gamemode_winning_score;
+	}
+
 	if (level.scr_zm_ui_gametype == "zsr")
 	{
 		return 3;
@@ -4367,34 +4376,4 @@ is_weapon_available_in_grief_saved_weapons(weapon, ignore_player)
 	}
 
 	return count;
-}
-
-remove_held_melee_weapons()
-{
-	level endon("intermission");
-
-	while (1)
-	{
-		players = get_players();
-
-		foreach (player in players)
-		{
-			melee_weapon = player get_player_melee_weapon();
-
-			if (!isdefined(melee_weapon))
-			{
-				continue;
-			}
-
-			held_melee_weapon = "held_" + melee_weapon;
-
-			if (player hasweapon(held_melee_weapon))
-			{
-				player takeweapon(held_melee_weapon);
-			}
-		}
-
-		wait 0.05;
-		waittillframeend;
-	}
 }

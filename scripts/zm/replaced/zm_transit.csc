@@ -32,7 +32,15 @@ start_zombie_stuff()
 	level._uses_crossbow = 1;
 	level.raygun2_included = 1;
 	include_weapons();
-	include_powerups();
+	if (is_encounter())
+	{
+		include_powerups_encounter();
+	}
+	else
+	{
+		clientscripts\mp\zm_transit::include_powerups();
+	}
+
 	include_equipment_for_level();
 	clientscripts\mp\zombies\_zm::init();
 	clientscripts\mp\zombies\_zm_weap_tazer_knuckles::init();
@@ -51,7 +59,8 @@ init_level_specific_wall_buy_fx()
 	level._effect["svu_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_svuas");
 }
 
-include_powerups()
+// Reimagined list for the multiplayer modes; Classic and Survival use the vanilla list
+include_powerups_encounter()
 {
 	include_powerup("nuke");
 	include_powerup("insta_kill");

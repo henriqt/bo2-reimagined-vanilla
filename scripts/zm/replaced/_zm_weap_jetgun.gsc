@@ -515,7 +515,10 @@ jetgun_grind_zombie(player)
 
 		self.nodeathragdoll = 1;
 		self.handle_death_notetracks = ::jetgun_handle_death_notetracks;
-		player maps\mp\zombies\_zm_score::add_to_player_score(50 * maps\mp\zombies\_zm_score::get_points_multiplier(player));
+		// always a normal kill (50 points, like other wonder weapons): the regular death points
+		// came out as a headshot (100), on top of the extra 50 Reimagined gave here
+		self.deathpoints_already_given = 1;
+		player maps\mp\zombies\_zm_score::player_add_points("death", "MOD_UNKNOWN", "none", undefined, self._race_team, "jetgun_zm");
 		self setplayercollision(0);
 		self dodamage(self.health + 666, player.origin, player);
 	}

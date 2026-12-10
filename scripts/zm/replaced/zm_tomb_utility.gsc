@@ -343,6 +343,78 @@ update_staff_accessories(n_element_index)
 	}
 }
 
+do_damage_network_safe(e_attacker, n_amount, str_weapon, str_mod)
+{
+	str_damage_weapon = get_staff_charged_shot_damage_weapon(str_weapon);
+
+	if (isdefined(self.is_mechz) && self.is_mechz)
+	{
+		self dodamage(n_amount, self.origin, e_attacker, e_attacker, "none", str_mod, 0, str_damage_weapon);
+	}
+	else if (n_amount < self.health)
+	{
+		self.kill_damagetype = str_mod;
+		maps\mp\zombies\_zm_net::network_safe_init("dodamage", 6);
+		self maps\mp\zombies\_zm_net::network_choke_action("dodamage", maps\mp\zm_tomb_utility::_damage_zombie_network_safe_internal, e_attacker, str_damage_weapon, n_amount);
+	}
+	else
+	{
+		self.kill_damagetype = str_mod;
+		maps\mp\zombies\_zm_net::network_safe_init("dodamage_kill", 4);
+		self maps\mp\zombies\_zm_net::network_choke_action("dodamage_kill", ::kill_zombie_network_safe_internal, e_attacker, str_damage_weapon, str_weapon);
+	}
+}
+
+// the kill VO still uses the charged shot weapon, so charged shot kills keep their own staff lines
+kill_zombie_network_safe_internal(e_attacker, str_damage_weapon, str_weapon)
+{
+	if (!isdefined(self))
+	{
+		return;
+	}
+
+	if (!isalive(self))
+	{
+		return;
+	}
+
+	self.staff_dmg = str_weapon;
+	self dodamage(self.health, self.origin, e_attacker, e_attacker, "none", self.kill_damagetype, 0, str_damage_weapon);
+}
+
+// damage from the charged staff shots (Blizzard, whirlwind, lightning ball, lava) didn't register the shot's weapon,
+// so the game used whatever the player was holding at that moment (e.g. Blizzard kills counted as shield kills for
+// the G-Strike tablet, or as another gun). The upgraded staff is used instead, the same as holding the staff
+get_staff_charged_shot_damage_weapon(str_weapon)
+{
+	if (!isdefined(str_weapon))
+	{
+		return str_weapon;
+	}
+
+	switch (str_weapon)
+	{
+		case "staff_fire_upgraded2_zm":
+		case "staff_fire_upgraded3_zm":
+			return "staff_fire_upgraded_zm";
+
+		case "staff_air_upgraded2_zm":
+		case "staff_air_upgraded3_zm":
+			return "staff_air_upgraded_zm";
+
+		case "staff_lightning_upgraded2_zm":
+		case "staff_lightning_upgraded3_zm":
+			return "staff_lightning_upgraded_zm";
+
+		case "staff_water_upgraded2_zm":
+		case "staff_water_upgraded3_zm":
+			return "staff_water_upgraded_zm";
+
+		default:
+			return str_weapon;
+	}
+}
+
 get_melee_weapon_from_held()
 {
 	melee = "knife_zm";

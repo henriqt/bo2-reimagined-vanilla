@@ -97,7 +97,8 @@ random_perk_machine_init()
 
 init_barriers()
 {
-	if (getdvarint("ui_gametype_pro"))
+	// Pro only applies to the multiplayer modes
+	if (is_encounter() && getdvarint("ui_gametype_pro"))
 	{
 		scripts\zm\locs\loc_common::barrier("collision_wall_128x128x10_standard", (-686, 2653, -120), (0, 90, 0), 1);
 		scripts\zm\locs\loc_common::barrier("p6_zm_tm_barricade_wall_02", (-686, 2653, -184), (0, 0, 0));

@@ -26,7 +26,11 @@ main()
 	replaceFunc(maps\mp\zm_transit::give_team_characters, scripts\zm\replaced\zm_transit::give_team_characters);
 	replaceFunc(maps\mp\zm_transit::transit_zone_init, scripts\zm\replaced\zm_transit::transit_zone_init);
 	replaceFunc(maps\mp\zm_transit::include_weapons, scripts\zm\replaced\zm_transit::include_weapons);
-	replaceFunc(maps\mp\zm_transit::include_powerups, scripts\zm\replaced\zm_transit::include_powerups);
+	if (is_encounter())
+	{
+		replaceFunc(maps\mp\zm_transit::include_powerups, scripts\zm\replaced\zm_transit::include_powerups_encounter);
+	}
+
 	replaceFunc(maps\mp\zm_transit::lava_damage_depot, scripts\zm\replaced\zm_transit::lava_damage_depot);
 	replaceFunc(maps\mp\zm_transit::safety_light_power_off, scripts\zm\replaced\zm_transit::safety_light_power_off);
 	replaceFunc(maps\mp\zm_transit::grenade_safe_to_bounce, scripts\zm\replaced\zm_transit::grenade_safe_to_bounce);
@@ -111,6 +115,7 @@ init()
 	level thread bus_hatch_open();
 }
 
+// Registers Free Perk for the Denizen drop only; it never drops randomly
 include_powerups()
 {
 	include_powerup("free_perk");

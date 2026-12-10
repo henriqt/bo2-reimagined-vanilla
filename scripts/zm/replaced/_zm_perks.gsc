@@ -2103,7 +2103,7 @@ initialize_custom_perk_arrays()
 	struct.scr_zm_map_start_location = "processing";
 	move_perk_machine("zm_buried", "street", "specialty_fastreload", struct);
 
-	if (getdvarint("ui_gametype_pro"))
+	if (is_true(level.scr_zm_ui_gametype_pro))
 	{
 		remove_pap_machine();
 	}

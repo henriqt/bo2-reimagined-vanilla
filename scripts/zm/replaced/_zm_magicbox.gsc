@@ -81,7 +81,7 @@ treasure_chest_init(start_chest_name)
 		i++;
 	}
 
-	if (!level.enable_magic || getdvarint("ui_gametype_pro"))
+	if (!level.enable_magic || is_true(level.scr_zm_ui_gametype_pro))
 	{
 		foreach (chest in level.chests)
 		{

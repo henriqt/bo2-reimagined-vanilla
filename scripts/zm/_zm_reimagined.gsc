@@ -817,7 +817,8 @@ init_dvars()
 	}
 
 	makedvarserverinfo("ui_gametype_pro");
-	level.scr_zm_ui_gametype_pro = getDvarInt("ui_gametype_pro");
+	// Pro only applies to the multiplayer modes: the dvar can stay on when switching to Solo Play
+	level.scr_zm_ui_gametype_pro = is_encounter() && getDvarInt("ui_gametype_pro");
 
 	setDvar("ui_round_number", 1);
 	makedvarserverinfo("ui_round_number");
@@ -1937,6 +1938,12 @@ perk_changes()
 
 powerup_changes()
 {
+	// the multiplayer modes keep the Reimagined lists; Classic and Survival use the vanilla lists
+	if (!is_encounter())
+	{
+		return;
+	}
+
 	if (getDvar("mapname") == "zm_transit" || getDvar("mapname") == "zm_highrise")
 	{
 		include_powerup("fire_sale");
@@ -2050,6 +2057,31 @@ weapon_changes()
 		include_weapon("mp44_fastads_upgraded_zm", 0);
 		add_zombie_weapon("mp44_fastads_zm", "mp44_fastads_upgraded_zm", &"ZMWEAPON_MP44_WALLBUY", 1400, "wpck_rifle", "", undefined, 1);
 		add_shared_ammo_weapon("mp44_fastads_zm", "mp44_zm");
+	}
+
+	// prices of the Crazy Place wallbuys (Reimagined); in vanilla these are box-only weapons with no real price
+	if (isdefined(level.zombie_weapons["evoskorpion_zm"]))
+	{
+		level.zombie_weapons["evoskorpion_zm"].cost = 1400;
+		level.zombie_weapons["evoskorpion_zm"].ammo_cost = 700;
+	}
+
+	if (isdefined(level.zombie_weapons["scar_zm"]))
+	{
+		level.zombie_weapons["scar_zm"].cost = 1600;
+		level.zombie_weapons["scar_zm"].ammo_cost = 800;
+	}
+
+	if (isdefined(level.zombie_weapons["mg08_zm"]))
+	{
+		level.zombie_weapons["mg08_zm"].cost = 2000;
+		level.zombie_weapons["mg08_zm"].ammo_cost = 1000;
+	}
+
+	if (isdefined(level.zombie_weapons["ksg_zm"]))
+	{
+		level.zombie_weapons["ksg_zm"].cost = 1800;
+		level.zombie_weapons["ksg_zm"].ammo_cost = 900;
 	}
 
 	// Tranzit Zombie Shield in the alternate modes of maps without a shield
@@ -2275,6 +2307,11 @@ sndmeleewpnsound()
 		{
 			alias = "zmb_attack_whoosh";
 		}
+		else if (weapon == "riotshield_zm")
+		{
+			// mod copy of the TranZit sound, since Nuketown, Die Rise and Buried don't have it
+			alias = "zmb_riotshield_swing";
+		}
 		else if (issubstr(weapon, "shield_zm"))
 		{
 			alias = "fly_riotshield_zm_swing";
@@ -2365,8 +2402,14 @@ disable_navcards()
 	level._no_navcards = 1;
 }
 
+// Carpenter stays out of the multiplayer modes, as in Reimagined
 disable_carpenter()
 {
+	if (!is_encounter())
+	{
+		return;
+	}
+
 	arrayremovevalue(level.zombie_powerup_array, "carpenter");
 }
 

@@ -1,4 +1,5 @@
 // copy of the vanilla TranZit Zombie Shield for the Nuketown, Die Rise and Buried alternative modes
+// these maps have no shield sounds, so it uses copies of the TranZit ones from the mod soundbank (zmb_riotshield_*)
 #include maps\mp\_utility;
 #include common_scripts\utility;
 #include maps\mp\zombies\_zm_utility;
@@ -190,7 +191,7 @@ player_take_riotshield()
 		}
 
 		self switchtoweaponimmediate(new_primary);
-		self playsound("wpn_riotshield_zm_destroy");
+		self playsound("zmb_riotshield_destroy");
 		self waittill("weapon_change");
 	}
 
@@ -287,7 +288,7 @@ player_damage_shield(idamage, bheld)
 			shield_origin = self.shield_ent.origin;
 			level thread maps\mp\zombies\_zm_equipment::equipment_disappear_fx(shield_origin, level._riotshield_dissapear_fx);
 			wait 1;
-			playsoundatposition("wpn_riotshield_zm_destroy", shield_origin);
+			playsoundatposition("zmb_riotshield_destroy", shield_origin);
 		}
 
 		self.shield_broken = 1; // only comes back with Max Ammo in multiplayer modes
@@ -302,7 +303,7 @@ player_damage_shield(idamage, bheld)
 		}
 
 		self player_set_shield_health(self.shielddamagetaken, damagemax);
-		self playsound("fly_riotshield_zm_impact_zombies");
+		self playsound("zmb_riotshield_impact_zombies");
 	}
 }
 
@@ -329,7 +330,7 @@ deployed_damage_shield(idamage)
 		}
 
 		maps\mp\zombies\_zm_equipment::equipment_disappear_fx(shield_origin, level._riotshield_dissapear_fx);
-		playsoundatposition("wpn_riotshield_zm_destroy", shield_origin);
+		playsoundatposition("zmb_riotshield_destroy", shield_origin);
 		self_delete();
 	}
 	else

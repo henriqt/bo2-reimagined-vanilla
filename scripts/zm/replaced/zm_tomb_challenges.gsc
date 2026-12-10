@@ -198,6 +198,34 @@ get_random_perk()
 	}
 }
 
+footprint_zombie_killed(attacker)
+{
+	a_volumes = getentarray("foot_box_volume", "script_noteworthy");
+
+	foreach (e_volume in a_volumes)
+	{
+		if (self istouching(e_volume) && isdefined(attacker) && isplayer(attacker))
+		{
+			self setclientfield("foot_print_box_fx", 1);
+			m_box = getent(e_volume.target, "targetname");
+
+			// the box only took a soul while it was waiting for one, so zombies killed at the same time
+			// (e.g. by a Claymore) counted as one soul; each soul is now counted here
+			if (!isdefined(m_box.n_souls_pending))
+			{
+				m_box.n_souls_pending = 0;
+			}
+
+			m_box.n_souls_pending++;
+			m_box.soul_player = attacker;
+			m_box notify("soul_absorbed", attacker);
+			return true;
+		}
+	}
+
+	return false;
+}
+
 #using_animtree("fxanim_props_dlc4");
 
 box_footprint_think()
@@ -215,7 +243,14 @@ box_footprint_think()
 
 	while (self.n_souls_absorbed < n_souls_required)
 	{
-		self waittill("soul_absorbed", player);
+		// souls are counted in footprint_zombie_killed, so none are lost while this loop is busy
+		while (!isdefined(self.n_souls_pending) || self.n_souls_pending <= 0)
+		{
+			self waittill("soul_absorbed");
+		}
+
+		self.n_souls_pending--;
+		player = self.soul_player;
 
 		self.n_souls_absorbed++;
 

@@ -349,7 +349,8 @@ init_level_specific_wall_buy_fx()
 	level._effect["svu_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_svuas");
 }
 
-include_powerups()
+// Reimagined list for the multiplayer modes; Classic and Survival use the vanilla list
+include_powerups_encounter()
 {
 	include_powerup("nuke");
 	include_powerup("insta_kill");
