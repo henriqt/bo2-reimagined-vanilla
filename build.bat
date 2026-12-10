@@ -123,6 +123,18 @@ afghanistan
 
 if %ERRORLEVEL% neq 0 pause & exit
 
+set "ANGOLA_FF=%OAT_GAME%\zone\all\angola.ff"
+if not exist "%ANGOLA_FF%" set "ANGOLA_FF=%OAT_CAMPAIGN%\zone\all\angola.ff"
+"%OAT_BASE%\Linker.exe" ^
+--load "%ANGOLA_FF%" ^
+--base-folder "%OAT_BASE%" ^
+--add-asset-search-path "%CD%" ^
+--add-source-search-path "%CD%\zone_source\includes" ^
+--output-folder "%CD%\zone_source\includes" ^
+angola
+
+if %ERRORLEVEL% neq 0 pause & exit
+
 "%OAT_BASE%\Linker.exe" ^
 --load "%CD%\zone_source\dependencies\camo_materials.ff" ^
 --load "%OAT_GAME%\zone\all\patch_mp.ff" ^
@@ -188,6 +200,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%OAT_GAME%\zone\all\so_zencounter_zm_transit.ff" ^
 --base-folder "%OAT_BASE%" ^
 --add-asset-search-path "%CD%" ^
+--add-asset-search-path "%CD%\zone_source\raw" ^
 --add-source-search-path "%CD%\zone_source\includes" ^
 --output-folder "%CD%\zone_source\includes" ^
 zm_transit
@@ -211,6 +224,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%OAT_GAME%\zone\all\zm_nuked.ff" ^
 --base-folder "%OAT_BASE%" ^
 --add-asset-search-path "%CD%" ^
+--add-asset-search-path "%CD%\zone_source\raw" ^
 --add-source-search-path "%CD%\zone_source\includes" ^
 --output-folder "%CD%\zone_source\includes" ^
 zm_nuked
@@ -252,6 +266,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%OAT_GAME%\zone\all\so_zencounter_zm_buried.ff" ^
 --base-folder "%OAT_BASE%" ^
 --add-asset-search-path "%CD%" ^
+--add-asset-search-path "%CD%\zone_source\raw" ^
 --add-source-search-path "%CD%\zone_source\includes" ^
 --output-folder "%CD%\zone_source\includes" ^
 zm_buried
@@ -279,6 +294,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%CD%\zone_source\includes\code_post_gfx.ff" ^
 --load "%CD%\zone_source\includes\frontend.ff" ^
 --load "%CD%\zone_source\includes\afghanistan.ff" ^
+--load "%CD%\zone_source\includes\angola.ff" ^
 --load "%CD%\zone_source\includes\common_mp.ff" ^
 --load "%CD%\zone_source\includes\code_post_gfx_mp.ff" ^
 --load "%CD%\zone_source\includes\en_code_post_gfx_mp.ff" ^

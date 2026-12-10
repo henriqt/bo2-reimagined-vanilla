@@ -35,7 +35,20 @@ fx,weapon/crossbow/fx_trail_crossbow_blink_grn_os
 fx,weapon/crossbow/fx_trail_crossbow_blink_red_os
 
 weapon,xm8_zm
+// MTAR and M8A1 (upgraded): same zoom with the grenade launcher as the other sights
 weapon,xm8_upgraded_zm
+weapon,tar21_upgraded_zm
+// M1911 (upgraded) from the TranZit patch on all maps: Nuketown's lacked the empty raise/drop animations
+// (the animations themselves are in zm_buried.zone)
+weapon,m1911_upgraded_zm
+weapon,m1911lh_upgraded_zm
+// dual Five-seven from TranZit on all maps: the highest max ammo (14 magazines instead of 13)
+weapon,fivesevendw_zm
+weapon,fivesevendw_upgraded_zm
+// M16 (upgraded): the game only plays the "back from the grenade launcher" animation when it comes from an
+// attachment unique, so the weapon uses one (au_m16_gl_upgraded_none) with the campaign animation (angola.zone);
+// without it, going back played the normal pull out animation
+weapon,m16_gl_upgraded_zm
 
 fx,,impacts/fx_flesh_hit_splat
 fx,maps/zombie/fx_zombie_dog_lightning_buildup

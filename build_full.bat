@@ -6,11 +6,17 @@ rem  build_full.bat - full build (mod.ff + mod.iwd) of BO2 Reimagined Vanilla
 rem  Requires: OpenAssetTools (Linker.exe) and PowerShell 7 (pwsh)
 rem  Environment variables: OAT_BASE = Linker.exe folder
 rem                         OAT_GAME = Black Ops 2 root folder
+rem                         OAT_CAMPAIGN = campaign install folder (optional)
 rem  The campaign files (so_cmp_afghanistan.ff, common.ff, frontend.ff,
 rem  code_post_gfx.ff) are optional: if missing, the assets the mod uses
 rem  from them are taken from the original release mod.ff (base_release\mod.ff).
 rem  The camos (camo_materials) come from the original mod.ff, because their
 rem  images live in the game's .ipak files, which OpenAssetTools can't read.
+rem  zone_source\raw: weapon and attachment unique files compiled into mod.ff
+rem  (OpenAssetTools looks for weapons\<name> and attachmentunique\<name>);
+rem  the copies in weapons\zm and attachmentunique\zm go into mod.iwd.
+rem  angola.ff (campaign) is required for the upgraded M16 animation: it is
+rem  looked for in OAT_GAME and then in OAT_CAMPAIGN (campaign install folder).
 rem ==========================================================================
 
 title Full build - BO2 Reimagined Vanilla
@@ -197,6 +203,19 @@ afghanistan
 
 if %ERRORLEVEL% neq 0 pause & exit
 
+set "ANGOLA_FF=%OAT_GAME%\zone\all\angola.ff"
+if not exist "%ANGOLA_FF%" set "ANGOLA_FF=%OAT_CAMPAIGN%\zone\all\angola.ff"
+if not exist "%ANGOLA_FF%" echo [ERROR] angola.ff not found in OAT_GAME or OAT_CAMPAIGN (campaign install folder). & pause & exit /b 1
+"%OAT_BASE%\Linker.exe" ^
+--load "%ANGOLA_FF%" ^
+--base-folder "%OAT_BASE%" ^
+--add-asset-search-path "%CD%" ^
+--add-source-search-path "%CD%\zone_source\includes" ^
+--output-folder "%CD%\zone_source\includes" ^
+angola
+
+if %ERRORLEVEL% neq 0 pause & exit
+
 "%OAT_BASE%\Linker.exe" ^
 --load "%CD%\zone_source\dependencies\camo_materials.ff" ^
 --load "%OAT_GAME%\zone\all\patch_mp.ff" ^
@@ -262,6 +281,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%OAT_GAME%\zone\all\so_zencounter_zm_transit.ff" ^
 --base-folder "%OAT_BASE%" ^
 --add-asset-search-path "%CD%" ^
+--add-asset-search-path "%CD%\zone_source\raw" ^
 --add-source-search-path "%CD%\zone_source\includes" ^
 --output-folder "%CD%\zone_source\includes" ^
 zm_transit
@@ -285,6 +305,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%OAT_GAME%\zone\all\zm_nuked.ff" ^
 --base-folder "%OAT_BASE%" ^
 --add-asset-search-path "%CD%" ^
+--add-asset-search-path "%CD%\zone_source\raw" ^
 --add-source-search-path "%CD%\zone_source\includes" ^
 --output-folder "%CD%\zone_source\includes" ^
 zm_nuked
@@ -326,6 +347,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%OAT_GAME%\zone\all\so_zencounter_zm_buried.ff" ^
 --base-folder "%OAT_BASE%" ^
 --add-asset-search-path "%CD%" ^
+--add-asset-search-path "%CD%\zone_source\raw" ^
 --add-source-search-path "%CD%\zone_source\includes" ^
 --output-folder "%CD%\zone_source\includes" ^
 zm_buried
@@ -371,6 +393,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%CD%\zone_source\includes\code_post_gfx.ff" ^
 --load "%CD%\zone_source\includes\frontend.ff" ^
 --load "%CD%\zone_source\includes\afghanistan.ff" ^
+--load "%CD%\zone_source\includes\angola.ff" ^
 --load "%CD%\zone_source\includes\common_mp.ff" ^
 --load "%CD%\zone_source\includes\code_post_gfx_mp.ff" ^
 --load "%CD%\zone_source\includes\en_code_post_gfx_mp.ff" ^

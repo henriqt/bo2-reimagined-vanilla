@@ -1,0 +1,5 @@
+>game,T6
+
+// M16 animation for going back from the grenade launcher to normal fire, only in the campaign
+// (used by the upgraded M16 attachment unique, see zm_transit.zone)
+xanim,viewmodel_m16a2_gl_from_grenade
