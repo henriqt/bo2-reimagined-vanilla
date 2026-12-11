@@ -207,14 +207,8 @@ LANG_ENGLISH        "Time: "
 REFERENCE           ZOMBIE_HUD_VOTE_TIME
 LANG_ENGLISH        "Vote Time: "
 
-REFERENCE           ZM_HIGHRISE_KEY_REQUIRED
-LANG_ENGLISH        "You need the elevator key"
-
 REFERENCE           ZM_TRANSIT_BUS_DEPART_TIME
 LANG_ENGLISH        "Bus departs in: "
-
-REFERENCE           ZOMBIE_BUILDING
-LANG_ENGLISH        "Crafting..."
 
 REFERENCE           ZOMBIE_POWERUP_CLIP_AMMO
 LANG_ENGLISH        "Clip Ammo!"
@@ -1320,10 +1314,8 @@ LANG_ENGLISH        "Press ^3[{+actionslot 1}]^7 or ^3[{+actionslot 2}]^7 to cha
 REFERENCE           ZOMBIE_EQUIP_TURBINE_PICKUP_HINT_STRING
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Turbine"
 
-REFERENCE           ZOMBIE_BUILD_TURBINE
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Turbine"
-
-REFERENCE           ZOMBIE_GRAB_TURBINE_PICKUP_HINT_STRING
+// "_COST" take prompts are only used in the multiplayer modes (story mode keeps the vanilla prompts, with no cost)
+REFERENCE           ZOMBIE_GRAB_TURBINE_PICKUP_HINT_STRING_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Turbine [Cost: &&1]"
 
 REFERENCE           ZOMBIE_EQUIP_RIOTSHIELD_PICKUP_HINT_STRING
@@ -1332,10 +1324,7 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Zombie Shield"
 REFERENCE           ZOMBIE_EQUIP_RIOTSHIELD_PORT_HOWTO
 LANG_ENGLISH        "Press ^3[{+actionslot 1}]^7 to equip Zombie Shield"
 
-REFERENCE           ZOMBIE_BUILD_RIOT
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Zombie Shield"
-
-REFERENCE           ZOMBIE_GRAB_RIOTSHIELD
+REFERENCE           ZOMBIE_GRAB_RIOTSHIELD_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Zombie Shield [Cost: &&1]"
 
 REFERENCE           ZOMBIE_REPAIR_RIOTSHIELD
@@ -1347,40 +1336,25 @@ LANG_ENGLISH        "Repaired Zombie Shield"
 REFERENCE           ZOMBIE_EQUIP_TURRET_PICKUP_HINT_STRING
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Turret"
 
-REFERENCE           ZOMBIE_BUILD_TURRET
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Turret"
-
-REFERENCE           ZOMBIE_GRAB_TURRET_PICKUP_HINT_STRING
+REFERENCE           ZOMBIE_GRAB_TURRET_PICKUP_HINT_STRING_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Turret [Cost: &&1]"
 
 REFERENCE           ZOMBIE_EQUIP_ELECTRICTRAP_PICKUP_HINT_STRING
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Electric Trap"
 
-REFERENCE           ZOMBIE_BUILD_ELECTRIC_TRAP
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Electric Trap"
-
-REFERENCE           ZOMBIE_GRAB_ELECTRICTRAP
+REFERENCE           ZOMBIE_GRAB_ELECTRICTRAP_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Electric Trap [Cost: &&1]"
 
 REFERENCE           ZOMBIE_EQUIP_JETGUN_PICKUP_HINT_STRING
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Jet Gun"
 
-REFERENCE           ZOMBIE_BUILD_JETGUN
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Jet Gun"
-
-REFERENCE           ZOMBIE_GRAB_JETGUN
+REFERENCE           ZOMBIE_GRAB_JETGUN_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Jet Gun [Cost: &&1]"
 
-REFERENCE           ZM_HIGHRISE_BUILD_SPRINGPAD
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Trample Steam"
-
-REFERENCE           ZM_HIGHRISE_GRAB_SPRINGPAD
+REFERENCE           ZM_HIGHRISE_GRAB_SPRINGPAD_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Trample Steam [Cost: &&1]"
 
-REFERENCE           ZM_HIGHRISE_BUILD_SLIPGUN
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Sliquifier"
-
-REFERENCE           ZM_HIGHRISE_GRAB_SLIPGUN
+REFERENCE           ZM_HIGHRISE_GRAB_SLIPGUN_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Sliquifier [Cost: &&1]"
 
 REFERENCE           ZM_PRISON_AFTERLIFE_DOOR
@@ -1401,14 +1375,8 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 to begin take-off sequence"
 REFERENCE           ZM_PRISON_PLANE_BOARD
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to board plane"
 
-REFERENCE           ZM_PRISON_CRAFT_PACKASPLAT
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Acidgat Kit"
-
-REFERENCE           ZM_PRISON_CONVERT_START
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to convert Blundergat into Acidgat [Cost: &&1]"
-
-REFERENCE           ZM_PRISON_CONVERT_PICKUP
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Acidgat"
+REFERENCE           ZM_PRISON_CONVERT_HAVE_ACIDGAT
+LANG_ENGLISH        "You already have an Acidgat"
 
 REFERENCE           ZM_PRISON_SQ_BS
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Acidgat"
@@ -1417,7 +1385,7 @@ REFERENCE           ZM_BURIED_EQ_SW_PHS
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Subsurface Resonator"
 
 REFERENCE           ZM_BURIED_BUILD_SUBWOOFER
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Subsurface Resonator"
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Subsurface Resonator"
 
 REFERENCE           ZM_BURIED_GRAB_SUBWOOFER
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Subsurface Resonator [Cost: &&1]"
@@ -1429,7 +1397,7 @@ REFERENCE           ZM_BURIED_EQ_SP_PHS
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Trample Steam"
 
 REFERENCE           ZM_BURIED_BUILD_SPRINGPAD
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Trample Steam"
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Trample Steam"
 
 REFERENCE           ZM_BURIED_GRAB_SPRINGPAD
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Trample Steam [Cost: &&1]"
@@ -1441,7 +1409,7 @@ REFERENCE           ZM_BURIED_EQ_HC_PHS
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Head Chopper"
 
 REFERENCE           ZM_BURIED_BUILD_HEADCHOPPER
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Head Chopper"
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Head Chopper"
 
 REFERENCE           ZM_BURIED_GRAB_HEADCHOPPER
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Head Chopper [Cost: &&1]"
@@ -1468,10 +1436,10 @@ REFERENCE           ZM_BURIED_WB_TAZER
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to draw Galvaknuckles Wallbuy"
 
 REFERENCE           ZM_BURIED_BUILD_MTOWER
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft the Noose"
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Noose"
 
 REFERENCE           ZM_BURIED_BUILD_RTOWER
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft the Guillotine"
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Guillotine"
 
 REFERENCE           ZM_TOMB_EHT
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to exit the Robot Head"
@@ -1485,13 +1453,7 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 to place Gramophone"
 REFERENCE           ZM_TOMB_PUGR
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to pick up Gramophone"
 
-REFERENCE           ZM_TOMB_CRRI
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Zombie Shield"
-
-REFERENCE           ZM_TOMB_CRQ
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft Maxis Drone"
-
-REFERENCE           ZM_TOMB_TQ
+REFERENCE           ZM_TOMB_TQ_COST
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Maxis Drone [Cost: &&1]"
 
 REFERENCE           ZM_TOMB_DIHO
@@ -1542,9 +1504,72 @@ LANG_ENGLISH        "Will be available from the Mystery Box later"
 REFERENCE           ZOMBIE_BANK_WITHDRAW_PROMPT
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to withdraw &&1"
 
-// all NAV Table parts are crafted at once, so the vanilla "add part" prompt doesn't fit
+// all NAV Table parts are built at once, so the vanilla "add part" prompt doesn't fit
 REFERENCE           ZM_BUILD_SQ_COMMON_TABLE
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to craft NAV Table"
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build NAV Table"
+
+// shared buildable tables build every part at once, so the vanilla "add part" prompts don't fit
+REFERENCE           ZOMBIE_BUILD_TURBINE
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Turbine"
+
+REFERENCE           ZOMBIE_BUILD_RIOT
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Zombie Shield"
+
+REFERENCE           ZOMBIE_BUILD_TURRET
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Turret"
+
+REFERENCE           ZOMBIE_BUILD_ELECTRIC_TRAP
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Electric Trap"
+
+REFERENCE           ZOMBIE_BUILD_JETGUN
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Jet Gun"
+
+REFERENCE           ZM_HIGHRISE_BUILD_SPRINGPAD
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Trample Steam"
+
+REFERENCE           ZM_HIGHRISE_BUILD_SLIPGUN
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Sliquifier"
+
+// MOTD and Origins craftables: vanilla text with "build", like every other table
+REFERENCE           ZM_PRISON_CRAFT_RIOT
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Zombie Shield"
+
+REFERENCE           ZM_PRISON_CRAFT_PACKASPLAT
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Blundergat Upgrade"
+
+REFERENCE           ZM_PRISON_CRAFT_PLANE
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build Plane"
+
+REFERENCE           ZM_TOMB_CRRI
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Zombie Shield"
+
+REFERENCE           ZM_TOMB_CRQ
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Maxis Drone"
+
+REFERENCE           ZM_TOMB_CRS
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Staff"
+
+REFERENCE           ZM_TOMB_CRF
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Fire Staff"
+
+REFERENCE           ZM_TOMB_CRA
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Wind Staff"
+
+REFERENCE           ZM_TOMB_CRL
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Lightning Staff"
+
+REFERENCE           ZM_TOMB_CRW
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Ice Staff"
+
+REFERENCE           ZM_TOMB_CRRO
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Lightning Rod"
+
+REFERENCE           ZM_TOMB_CRB
+LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build the Artillery Homing Beacon"
+
+// Die Rise elevator console without a key
+REFERENCE           ZM_HIGHRISE_KEY_REQUIRED
+LANG_ENGLISH        "Need Elevator Key"
 
 // navcard insert messages
 REFERENCE           ZM_NAVCARD_WRONG

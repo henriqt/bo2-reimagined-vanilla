@@ -1022,6 +1022,8 @@ weapon,svu_zm
 weapon,svu_upgraded_zm
 weapon,judge_zm
 weapon,judge_upgraded_zm
+weapon,slowgun_zm
+weapon,slowgun_upgraded_zm
 
 fx,maps/zombie/fx_zmb_wall_buy_an94
 fx,maps/zombie/fx_zmb_wall_buy_pdw57

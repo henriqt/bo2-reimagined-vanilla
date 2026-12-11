@@ -1,5 +1,8 @@
 >game,T6
 
+weapon,slipgun_zm
+weapon,slipgun_upgraded_zm
+
 weapon,zombie_perk_bottle_whoswho
 material,specialty_chugabud_zombies
 xmodel,p6_zm_vending_chugabud

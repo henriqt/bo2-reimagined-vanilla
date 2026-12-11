@@ -314,6 +314,11 @@ set_grief_vars()
 	level.zombie_vars["zombie_health_increase_multiplier"] = 0;
 	level.zombie_vars["zombie_spawn_delay"] = 0.5;
 
+	// up to 5 walkers alive at once, like vanilla from round 19 on (the zombies here have round 19-20 health);
+	// vanilla reaches the full amount 4 rounds after speed_change_round, and the round number stays the same here
+	level.speed_change_max = 5;
+	level.speed_change_round = level.round_number - 4;
+
 	level.brutus_health = 20000;
 	level.brutus_expl_dmg_req = 18000;
 	level.mechz_health = 22500;

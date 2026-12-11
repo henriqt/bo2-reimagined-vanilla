@@ -13,6 +13,7 @@ xmodel,t6_wpn_zmb_shield_dmg1_view
 xmodel,t6_wpn_zmb_shield_dmg2_view
 
 weapon,jetgun_zm
+weapon,jetgun_upgraded_zm
 
 camo,camo_ak74u
 camo,camo_fal

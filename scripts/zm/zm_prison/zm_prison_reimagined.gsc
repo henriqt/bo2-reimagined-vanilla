@@ -7,6 +7,9 @@
 
 main()
 {
+	// test command "pieces" (scripts/zm/reimagined/_zm_debug.gsc)
+	level.debug_take_craftable_piece = maps\mp\zombies\_zm_craftables::player_take_piece;
+
 	// used to give the shield back with the same damage (Tombstone and multiplayer mode respawns)
 	level.zm_shield_set_health_func = maps\mp\zombies\_zm_weap_riotshield_prison::player_set_shield_health;
 
@@ -32,8 +35,6 @@ main()
 	replaceFunc(maps\mp\zm_alcatraz_weap_quest::hellhole_projectile_watch, scripts\zm\replaced\zm_alcatraz_weap_quest::hellhole_projectile_watch);
 	replaceFunc(maps\mp\zm_alcatraz_distance_tracking::delete_zombie_noone_looking, scripts\zm\replaced\zm_alcatraz_distance_tracking::delete_zombie_noone_looking);
 	replaceFunc(maps\mp\zm_prison::working_zone_init, scripts\zm\replaced\zm_prison::working_zone_init);
-	replaceFunc(maps\mp\zm_prison::custom_vending_precaching, scripts\zm\replaced\zm_prison::custom_vending_precaching);
-	replaceFunc(maps\mp\zm_prison::custom_vending_power_on, scripts\zm\replaced\zm_prison::custom_vending_power_on);
 	replaceFunc(maps\mp\zm_prison::delete_perk_machine_clip, scripts\zm\replaced\zm_prison::delete_perk_machine_clip);
 	replaceFunc(maps\mp\zm_prison::alcatraz_afterlife_doors, scripts\zm\replaced\zm_prison::alcatraz_afterlife_doors);
 	replaceFunc(maps\mp\zm_prison_spoon::init, scripts\zm\replaced\zm_prison_spoon::init);
@@ -68,11 +69,19 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_craftables::choose_open_craftable, scripts\zm\replaced\_zm_craftables::choose_open_craftable);
 	replaceFunc(maps\mp\zombies\_zm_craftables::craftable_use_hold_think_internal, scripts\zm\replaced\_zm_craftables::craftable_use_hold_think_internal);
 	replaceFunc(maps\mp\zombies\_zm_craftables::player_progress_bar, scripts\zm\replaced\_zm_craftables::player_progress_bar);
-	replaceFunc(maps\mp\zombies\_zm_craftables::update_open_table_status, scripts\zm\replaced\_zm_craftables::update_open_table_status);
 	replaceFunc(maps\mp\zombies\_zm_craftables::onbeginuseuts, scripts\zm\replaced\_zm_craftables::onbeginuseuts);
+
+	// story mode keeps the vanilla open table check: the Reimagined one removed every open table
+	// when no one held a shared part (e.g. no shield could be built after the Acidgat kit)
+	if (!is_classic())
+	{
+		replaceFunc(maps\mp\zombies\_zm_craftables::update_open_table_status, scripts\zm\replaced\_zm_craftables::update_open_table_status);
+	}
+
 	replaceFunc(maps\mp\zombies\_zm_riotshield_prison::doriotshielddeploy, scripts\zm\replaced\_zm_riotshield_prison::doriotshielddeploy);
 	replaceFunc(maps\mp\zombies\_zm_riotshield_prison::trackriotshield, scripts\zm\replaced\_zm_riotshield_prison::trackriotshield);
 	replaceFunc(maps\mp\zombies\_zm_weap_blundersplat::_titus_target_animate_and_die, scripts\zm\replaced\_zm_weap_blundersplat::_titus_target_animate_and_die);
+	replaceFunc(maps\mp\zombies\_zm_weap_blundersplat::_titus_locate_target, scripts\zm\replaced\_zm_weap_blundersplat::_titus_locate_target);
 
 	if (!is_gametype_active("zclassic") && !is_gametype_active("zgrief"))
 	{
@@ -375,6 +384,36 @@ docks_gates_remain_open()
 	}
 }
 
+// Acidgat kit: a player who already has an Acidgat keeps the Blundergat.
+// Vanilla took the Blundergat anyway and only refilled the Acidgat (and could take the weapon in hand).
+acidgat_kit_valid(player)
+{
+	if (!isdefined(self.targetname) || self.targetname != "blundergat_upgrade" || is_true(player.is_pack_splatting))
+	{
+		return true;
+	}
+
+	if (!player hasweapon("blundersplat_zm") && !player hasweapon("blundersplat_upgraded_zm"))
+	{
+		return true;
+	}
+
+	self thread acidgat_kit_have_hint();
+	return false;
+}
+
+acidgat_kit_have_hint()
+{
+	self notify("acidgat_kit_have_hint");
+	self endon("acidgat_kit_have_hint");
+
+	// after the vanilla station loop sets its own prompt again
+	wait 0.1;
+	self sethintstring(&"ZM_PRISON_CONVERT_HAVE_ACIDGAT");
+	wait 2;
+	self sethintstring(&"ZM_PRISON_CONVERT_START");
+}
+
 updatecraftables()
 {
 	// in story mode the shield, drone and Acidgat kit are free and cannot be repaired (vanilla)
@@ -394,6 +433,12 @@ updatecraftables()
 			stub.cost = stub scripts\zm\_zm_reimagined::get_equipment_cost();
 			stub.trigger_func = ::craftable_place_think;
 			stub.prompt_and_visibility_func = ::craftabletrigger_update_prompt;
+
+			// take prompt with cost (story mode keeps the vanilla prompt, with no cost)
+			if (stub.equipname == "alcatraz_shield_zm")
+			{
+				stub.trigger_hintstring = &"ZOMBIE_GRAB_RIOTSHIELD_COST";
+			}
 		}
 	}
 }

@@ -32,7 +32,7 @@ choose_open_craftable(player)
 	hinttexthudelem.hidewheninmenu = 1;
 	hinttexthudelem.font = "default";
 	hinttexthudelem.fontscale = 1.0;
-	hinttexthudelem.alpha = 1;
+	hinttexthudelem.alpha = 0;
 	hinttexthudelem.color = (1, 1, 1);
 	hinttexthudelem settext(&"ZM_CRAFTABLES_CHANGE_BUILD");
 	hinttexthudelem thread scripts\zm\_zm_reimagined::hide_on_scoreboard(player);
@@ -52,30 +52,39 @@ choose_open_craftable(player)
 		self.playertrigger[n_playernum] sethintstring(self.hint_string);
 	}
 
+	// one change per press (holding the button doesn't keep cycling)
+	last_next = player actionslotonebuttonpressed();
+	last_prev = player actionslottwobuttonpressed();
+
 	while (isdefined(self.playertrigger[n_playernum]) && !self.crafted)
 	{
+		pressed_next = player actionslotonebuttonpressed();
+		pressed_prev = player actionslottwobuttonpressed();
+
 		if (!player isTouching(self.playertrigger[n_playernum]) || !player is_player_looking_at(self.playertrigger[n_playernum].origin, 0.76) || player isSprinting() || player isThrowingGrenade())
 		{
 			self.opencraftablehudelem[n_playernum].alpha = 0;
+			last_next = pressed_next;
+			last_prev = pressed_prev;
 			wait 0.05;
 			continue;
 		}
 
-		if (!player.scoreboard_open)
-		{
-			self.opencraftablehudelem[n_playernum].alpha = 1;
-		}
+		self.opencraftablehudelem[n_playernum].alpha = !is_true(player.scoreboard_open);
 
-		if (player actionslotonebuttonpressed())
+		if (pressed_next && !last_next)
 		{
 			self.n_open_craftable_choice++;
 			b_got_input = 1;
 		}
-		else if (player actionslottwobuttonpressed())
+		else if (pressed_prev && !last_prev)
 		{
 			self.n_open_craftable_choice--;
 			b_got_input = 1;
 		}
+
+		last_next = pressed_next;
+		last_prev = pressed_prev;
 
 		if (self.n_open_craftable_choice >= self.a_uts_open_craftables_available.size)
 		{

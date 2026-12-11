@@ -777,7 +777,6 @@ post_init()
 
 	level thread buildbuildables();
 	level thread buildcraftables();
-	level thread buildable_take_hints_original();
 }
 
 add_objectives()
@@ -2473,75 +2472,6 @@ buildbuildables()
 	}
 }
 
-// Vanilla prompt for taking a finished buildable ("Hold ... for Turbine"), with no cost.
-// The Reimagined prompts with cost live in mod.ff (english/localizedstrings/reimagined.str),
-// so in classic mode they are replaced by plain text here.
-buildable_take_hints_original()
-{
-	if (!is_classic())
-	{
-		return;
-	}
-
-	flag_wait("initial_blackscreen_passed");
-	wait 3; // wait for Buried to randomize its workbenches
-
-	if (!isdefined(level.buildable_stubs))
-	{
-		return;
-	}
-
-	foreach (stub in level.buildable_stubs)
-	{
-		if (!isdefined(stub.weaponname))
-		{
-			continue;
-		}
-
-		name = get_buildable_take_name(stub.weaponname);
-
-		if (isdefined(name))
-		{
-			stub.trigger_hintstring = "Hold ^3[{+activate}]^7 for " + name;
-		}
-	}
-}
-
-get_buildable_take_name(weaponname)
-{
-	switch (weaponname)
-	{
-		case "equip_turbine_zm":
-			return "Turbine";
-
-		case "riotshield_zm":
-			return "Zombie Shield";
-
-		case "equip_turret_zm":
-			return "Turret";
-
-		case "equip_electrictrap_zm":
-			return "Electric Trap";
-
-		case "jetgun_zm":
-			return "Jet Gun";
-
-		case "slipgun_zm":
-			return "Sliquifier";
-
-		case "equip_springpad_zm":
-			return "Trample Steam";
-
-		case "equip_subwoofer_zm":
-			return "Subsurface Resonator";
-
-		case "equip_headchopper_zm":
-			return "Head Chopper";
-	}
-
-	return undefined;
-}
-
 buildbuildable(buildable, craft = 0, remove_pieces = 1, solo_pool = 0, onuse)
 {
 	player = get_players()[0];
@@ -2554,6 +2484,7 @@ buildbuildable(buildable, craft = 0, remove_pieces = 1, solo_pool = 0, onuse)
 			{
 				stub.cost = stub get_equipment_cost();
 				stub.trigger_func = scripts\zm\replaced\_zm_buildables_pooled::pooled_buildable_place_think;
+				stub set_buildable_cost_hint();
 
 				if (isDefined(onuse))
 				{
@@ -2628,6 +2559,58 @@ get_equipment_cost()
 	}
 }
 
+// take prompt with cost, only used in the multiplayer modes (story mode keeps the vanilla prompt, with no cost)
+set_buildable_cost_hint()
+{
+	if (is_classic() || !isdefined(self.weaponname))
+	{
+		return;
+	}
+
+	hint = undefined;
+
+	switch (self.weaponname)
+	{
+		case "equip_turbine_zm":
+			hint = &"ZOMBIE_GRAB_TURBINE_PICKUP_HINT_STRING_COST";
+			break;
+
+		case "riotshield_zm":
+			hint = &"ZOMBIE_GRAB_RIOTSHIELD_COST";
+			break;
+
+		case "equip_turret_zm":
+			hint = &"ZOMBIE_GRAB_TURRET_PICKUP_HINT_STRING_COST";
+			break;
+
+		case "equip_electrictrap_zm":
+			hint = &"ZOMBIE_GRAB_ELECTRICTRAP_COST";
+			break;
+
+		case "jetgun_zm":
+			hint = &"ZOMBIE_GRAB_JETGUN_COST";
+			break;
+
+		case "slipgun_zm":
+			hint = &"ZM_HIGHRISE_GRAB_SLIPGUN_COST";
+			break;
+
+		case "equip_springpad_zm":
+			// Buried sets its own prompt with cost (zm_buried_buildables)
+			if (level.script == "zm_highrise")
+			{
+				hint = &"ZM_HIGHRISE_GRAB_SPRINGPAD_COST";
+			}
+
+			break;
+	}
+
+	if (isdefined(hint))
+	{
+		self.trigger_hintstring = hint;
+	}
+}
+
 // adds updated hintstring and functionality
 updatebuildables()
 {
@@ -2637,6 +2620,7 @@ updatebuildables()
 		{
 			stub.cost = stub get_equipment_cost();
 			stub.trigger_func = scripts\zm\replaced\_zm_buildables_pooled::pooled_buildable_place_think;
+			stub set_buildable_cost_hint();
 			stub.prompt_and_visibility_func = scripts\zm\replaced\_zm_buildables_pooled::pooledbuildabletrigger_update_prompt;
 		}
 	}

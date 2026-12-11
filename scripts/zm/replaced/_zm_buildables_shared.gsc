@@ -133,7 +133,7 @@ sq_common_table_setup()
 		return;
 	}
 
-	// all parts are crafted at once, so the vanilla "add part" prompt doesn't fit
+	// all parts are built at once, so the vanilla "add part" prompt doesn't fit
 	level.zombie_buildables["sq_common"].hint = &"ZM_BUILD_SQ_COMMON_TABLE";
 
 	key = getstruct("sq_common_key", "targetname");
@@ -336,12 +336,11 @@ sq_common_indicator_think(stub, origin)
 	{
 		show = 0;
 
+		// shown from the start, so players know where the table is before they have the parts,
+		// and after it is built while a Navcard can be inserted
 		if (!is_true(stub.built))
 		{
-			if (isdefined(stub.buildablezone) && stub.buildablezone shared_zone_ready())
-			{
-				show = 1;
-			}
+			show = 1;
 		}
 		else if (is_true(level.sq_navcard_trigger_active))
 		{
@@ -1584,9 +1583,10 @@ shared_open_choose(player)
 	}
 
 	hud.foreground = 1;
+	hud.hidewheninmenu = 1;
 	hud.font = "default";
 	hud.fontscale = 1.0;
-	hud.alpha = 1;
+	hud.alpha = 0;
 	hud.color = (1, 1, 1);
 	hud settext(&"ZM_SHARED_BUILDABLE_CHANGE");
 	self.shared_choose_hud[n] = hud;
@@ -1598,6 +1598,20 @@ shared_open_choose(player)
 	{
 		pressed_next = player actionslotonebuttonpressed();
 		pressed_prev = player actionslottwobuttonpressed();
+
+		// same area as the build prompt (inside the workbench trigger, looking at it), like the MOTD/Origins open tables;
+		// the unitrigger already exists a bit farther away, where the prompt does not show yet
+		if (!player istouching(self.playertrigger[n]) || !player is_player_looking_at(self.playertrigger[n].origin, 0.76) || player issprinting() || player isthrowinggrenade())
+		{
+			hud.alpha = 0;
+			last_next = pressed_next;
+			last_prev = pressed_prev;
+			wait 0.05;
+			continue;
+		}
+
+		// hidden on the scoreboard, like the MOTD/Origins one
+		hud.alpha = !is_true(player.scoreboard_open);
 		change = 0;
 
 		if (pressed_next && !last_next)
@@ -1633,15 +1647,6 @@ shared_open_choose(player)
 				self.hint_string = shared_open_get_hint(candidates[index]);
 				self.playertrigger[n] sethintstring(self.hint_string);
 			}
-		}
-
-		if (player is_player_looking_at(self.playertrigger[n].origin, 0.76))
-		{
-			hud.alpha = 1;
-		}
-		else
-		{
-			hud.alpha = 0;
 		}
 
 		wait 0.05;
@@ -2177,10 +2182,6 @@ shared_table_measure()
 	model.shared_local_origin = (offset[0] * cos(forward) + offset[1] * sin(forward), offset[1] * cos(forward) - offset[0] * sin(forward), offset[2]);
 	model.shared_local_angles = (angles[0], angles[1] - forward, angles[2]);
 
-	if (getdvarint("shared_buildables_debug"))
-	{
-		iprintln("bancada " + equipname + ": tampo " + surface + " frente " + forward + " centro " + center);
-	}
 }
 
 shared_table_can_place()

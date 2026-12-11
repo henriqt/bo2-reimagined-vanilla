@@ -61,6 +61,8 @@ main()
 
 init()
 {
+	precachestring(&"ZM_HIGHRISE_KEY_REQUIRED");
+
 	level.zombie_init_done = ::zombie_init_done;
 	level.zm_traversal_override = ::zm_traversal_override;
 
@@ -79,6 +81,61 @@ init()
 	level thread powerup_moving_platforms_setup();
 	level thread slide_push_watcher();
 	level thread disable_pap_elevator();
+	level thread elevator_zombie_walk_think();
+}
+
+// zombies walk while riding a moving elevator, like the TranZit bus does with its riders;
+// when it stops or they step off, they get the normal round speed again (Classic and Survival only)
+elevator_zombie_walk_think()
+{
+	level endon("end_game");
+
+	if (is_encounter())
+	{
+		return;
+	}
+
+	while (1)
+	{
+		zombies = getaispeciesarray(level.zombie_team, "all");
+
+		foreach (zombie in zombies)
+		{
+			if (!isalive(zombie) || !isdefined(zombie.animname) || zombie.animname != "zombie")
+			{
+				continue;
+			}
+
+			if (!is_true(zombie.completed_emerging_into_playable_area) || !is_true(zombie.has_legs) || is_true(zombie.is_traversing))
+			{
+				continue;
+			}
+
+			zombie.elevator_parent = undefined;
+			on_moving_elevator = zombie maps\mp\zm_highrise_elevators::object_is_on_elevator() && isdefined(zombie.elevator_parent) && is_true(zombie.elevator_parent.is_moving);
+
+			if (on_moving_elevator)
+			{
+				if (!is_true(zombie.elevator_walk) && zombie.zombie_move_speed != "walk")
+				{
+					zombie.elevator_walk = 1;
+					zombie set_zombie_run_cycle("walk");
+				}
+			}
+			else if (is_true(zombie.elevator_walk))
+			{
+				zombie.elevator_walk = undefined;
+
+				// only if nothing else changed its speed while it was riding
+				if (zombie.zombie_move_speed == "walk")
+				{
+					zombie set_zombie_run_cycle();
+				}
+			}
+		}
+
+		wait 0.2;
+	}
 }
 
 register_clientfields()
@@ -293,9 +350,10 @@ elevator_call()
 			trig.floor = flevel;
 		}
 
-		trig.cost = 250;
-		trig usetriggerrequirelookat();
-		trig sethintstring(&"ZOMBIE_NEED_POWER");
+		// spawned before trigger_off, which moves the trigger 10000 units down
+		trig elevator_console_unitrigger_spawn();
+		trig trigger_off();
+		trig elevator_console_set_hint(&"ZOMBIE_NEED_POWER", &"ZOMBIE_NEED_POWER");
 	}
 
 	flag_wait("power_on");
@@ -322,7 +380,7 @@ elevator_call_think()
 	{
 		if (isdefined(self.disable_call_trigger_while_moving_to_floor) && self.elevator.body.is_moving && self.elevator maps\mp\zm_highrise_elevators::elevator_is_on_floor("" + self.disable_call_trigger_while_moving_to_floor))
 		{
-			self sethintstring(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
+			self elevator_console_set_hint(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY", &"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
 			return;
 		}
 
@@ -330,12 +388,11 @@ elevator_call_think()
 
 		if (self.elevator.body.is_moving && self.elevator maps\mp\zm_highrise_elevators::elevator_is_on_floor(self.floor) && !is_true(self.elevator.body.start_location_wait))
 		{
-			self sethintstring(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
+			self elevator_console_set_hint(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY", &"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
 			return;
 		}
 
-		self sethintstring(&"ZM_HIGHRISE_BUILD_KEYS");
-		self trigger_on();
+		self elevator_console_set_hint(&"ZM_HIGHRISE_BUILD_KEYS", &"ZM_HIGHRISE_KEY_REQUIRED");
 
 		self waittill("trigger", who);
 
@@ -349,9 +406,7 @@ elevator_call_think()
 			// each player needs their own key
 			if (!who player_has_elevator_key())
 			{
-				play_sound_at_pos("no_purchase", self.origin);
-				// key specific message
-				who iprintln(&"ZM_HIGHRISE_KEY_REQUIRED");
+				play_sound_at_pos("no_purchase", self.unitrigger_stub.origin);
 				continue;
 			}
 
@@ -359,9 +414,9 @@ elevator_call_think()
 			who notify("elevator_key_used");
 		}
 
-		play_sound_at_pos("purchase", self.origin);
-
-		self playsound("zmb_elevator_ding");
+		// the map trigger is turned off (moved away), so the sounds play at the console
+		play_sound_at_pos("purchase", self.unitrigger_stub.origin);
+		playsoundatposition("zmb_elevator_ding", self.unitrigger_stub.origin);
 
 		self.elevator.body.elevator_stop = 0;
 		self.elevator.body.elevator_force_go = 1;
@@ -382,9 +437,118 @@ elevator_call_think()
 		self.elevator.body.force_starting_floor = floor;
 		self.elevator.body notify("forcego");
 
-		self sethintstring(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
+		self elevator_console_set_hint(&"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY", &"ZM_HIGHRISE_ELEVATOR_ON_THE_WAY");
 
 		return;
+	}
+}
+
+// the console uses a unitrigger with one trigger per player (like the vanilla key console), so each player
+// sees the prompt that matches whether they hold a key; the map trigger only keeps the console state
+elevator_console_unitrigger_spawn()
+{
+	angles = self.script_angles;
+
+	if (!isdefined(angles))
+	{
+		angles = (0, 0, 0);
+	}
+
+	stub = spawnstruct();
+	stub.origin = self.origin + anglestoright(angles) * -6;
+	stub.angles = self.angles;
+
+	if (isdefined(self.script_angles))
+	{
+		stub.angles = self.script_angles;
+	}
+
+	stub.script_width = 100;
+	stub.script_length = 32;
+	stub.script_height = 64;
+
+	if (isdefined(self.script_width))
+	{
+		stub.script_width = self.script_width;
+	}
+
+	if (isdefined(self.script_length))
+	{
+		stub.script_length = self.script_length;
+	}
+
+	if (isdefined(self.script_height))
+	{
+		stub.script_height = self.script_height;
+	}
+
+	stub.script_unitrigger_type = "unitrigger_box_use";
+	stub.cursor_hint = "HINT_NOICON";
+	stub.require_look_at = 1;
+	stub.console = self;
+	stub.prompt_and_visibility_func = ::elevator_console_prompt;
+	maps\mp\zombies\_zm_unitrigger::unitrigger_force_per_player_triggers(stub, 1);
+	maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(stub, ::elevator_console_unitrigger_think);
+	self.unitrigger_stub = stub;
+
+	if (!isdefined(level.elevator_console_stubs))
+	{
+		level.elevator_console_stubs = [];
+	}
+
+	level.elevator_console_stubs[level.elevator_console_stubs.size] = stub;
+}
+
+elevator_console_prompt(player)
+{
+	console = self.stub.console;
+	hint = console.console_hint;
+
+	if (!player player_has_elevator_key())
+	{
+		hint = console.console_no_key_hint;
+	}
+
+	self sethintstring(hint);
+	return 1;
+}
+
+// the console state machine waits on the map trigger, so each use is passed on to it
+elevator_console_unitrigger_think()
+{
+	self endon("kill_trigger");
+
+	while (1)
+	{
+		self waittill("trigger", who);
+
+		self.stub.console notify("trigger", who);
+	}
+}
+
+// hint for players with a key and without one
+elevator_console_set_hint(hint, no_key_hint)
+{
+	self.console_hint = hint;
+	self.console_no_key_hint = no_key_hint;
+
+	if (isdefined(self.unitrigger_stub))
+	{
+		self.unitrigger_stub maps\mp\zombies\_zm_unitrigger::run_visibility_function_for_all_triggers();
+	}
+}
+
+// a player got or lost a key: update the console prompts they see
+elevator_consoles_update_prompts()
+{
+	if (!isdefined(level.elevator_console_stubs))
+	{
+		return;
+	}
+
+	foreach (stub in level.elevator_console_stubs)
+	{
+		stub maps\mp\zombies\_zm_unitrigger::run_visibility_function_for_all_triggers();
 	}
 }
 
@@ -892,6 +1056,7 @@ elevator_key_spawn()
 	who playsound("zmb_buildable_piece_add");
 	who.has_elevator_key = 1;
 	who elevator_key_hud(1);
+	elevator_consoles_update_prompts();
 
 	arrayremovevalue(level.elevator_key_trigs, trig);
 	trig delete();
@@ -906,6 +1071,7 @@ elevator_key_spawn()
 	{
 		who.has_elevator_key = undefined;
 		who elevator_key_hud(0);
+		elevator_consoles_update_prompts();
 	}
 
 	// used or lost: respawns at the same spot it was picked up from

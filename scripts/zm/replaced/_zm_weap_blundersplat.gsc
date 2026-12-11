@@ -7,142 +7,78 @@
 #include maps\mp\zombies\_zm_spawner;
 #include maps\mp\animscripts\zm_shared;
 
-init()
+// vanilla, but Deadshot reduces the random spread of darts that have no target,
+// by the same multiplier the game uses for the spread of the other weapons
+_titus_locate_target(is_not_upgraded)
 {
-	if (!maps\mp\zombies\_zm_weapons::is_weapon_included("blundergat_zm"))
+	if (!isdefined(is_not_upgraded))
 	{
-		return;
-	}
-	else
-	{
-		precacheitem("blundersplat_bullet_zm");
-		precacheitem("blundersplat_explosive_dart_zm");
-		precacheitem("blundersplat_bullet_upgraded_zm");
-		precacheitem("blundersplat_explosive_dart_upgraded_zm");
+		is_not_upgraded = 1;
 	}
 
-	level.zombie_spawners = getentarray("zombie_spawner", "script_noteworthy");
-	array_thread(level.zombie_spawners, ::add_spawn_function, ::zombie_wait_for_blundersplat_hit);
-	level.custom_derive_damage_refs = ::gib_on_blundergat_damage;
-	level._effect["dart_light"] = loadfx("weapon/crossbow/fx_trail_crossbow_blink_grn_os");
-	onplayerconnect_callback(::blundersplat_on_player_connect);
-}
-
-wait_for_blundersplat_fired()
-{
-	self endon("disconnect");
-
-	self waittill("spawned_player");
-
-	for (;;)
-	{
-		self waittill("weapon_fired", str_weapon);
-
-		if (str_weapon == "blundersplat_zm")
-		{
-			for (i = 0; i < 4; i++)
-			{
-				_titus_locate_target(1, i);
-			}
-		}
-	}
-}
-
-wait_for_blundersplat_upgraded_fired()
-{
-	self endon("disconnect");
-
-	self waittill("spawned_player");
-
-	for (;;)
-	{
-		self waittill("weapon_fired", str_weapon);
-
-		if (str_weapon == "blundersplat_upgraded_zm")
-		{
-			for (i = 0; i < 4; i++)
-			{
-				_titus_locate_target(0, i);
-			}
-		}
-	}
-}
-
-_titus_locate_target(is_not_upgraded = 1, count)
-{
 	fire_angles = self getplayerangles();
 	fire_origin = self getplayercamerapos();
+	a_targets = arraycombine(getaiarray("axis"), getvehiclearray("axis"), 0, 0);
+	a_targets = get_array_of_closest(self.origin, a_targets, undefined, undefined, 1500);
 
 	if (is_not_upgraded)
 	{
-		bullet_name = "blundersplat_bullet_zm";
 		n_fuse_timer = randomfloatrange(1.0, 2.5);
 	}
 	else
 	{
-		bullet_name = "blundersplat_bullet_upgraded_zm";
 		n_fuse_timer = randomfloatrange(3.0, 4.0);
 	}
 
-	spread_scalar = 1.5;
-	n_spread = 4 * spread_scalar;
+	foreach (target in a_targets)
+	{
+		if (within_fov(fire_origin, fire_angles, target.origin, cos(30)))
+		{
+			if (isai(target))
+			{
+				if (!isdefined(target.titusmarked))
+				{
+					a_tags = [];
+					a_tags[0] = "j_hip_le";
+					a_tags[1] = "j_hip_ri";
+					a_tags[2] = "j_spine4";
+					a_tags[3] = "j_elbow_le";
+					a_tags[4] = "j_elbow_ri";
+					a_tags[5] = "j_clavicle_le";
+					a_tags[6] = "j_clavicle_ri";
+					str_tag = a_tags[randomint(a_tags.size)];
+					b_trace_pass = bullettracepassed(fire_origin, target gettagorigin(str_tag), 1, self, target);
 
-	if (self hasPerk("specialty_deadshot"))
-	{
-		n_spread *= getdvarfloat("perk_weapSpreadMultiplier") / spread_scalar;
+					if (b_trace_pass)
+					{
+						target thread _titus_marked();
+						e_dart = magicbullet("blundersplat_bullet_zm", fire_origin, target gettagorigin(str_tag), self);
+						e_dart thread _titus_reset_grenade_fuse(n_fuse_timer, is_not_upgraded);
+						return;
+					}
+				}
+			}
+		}
 	}
 
-	if (count == 2)
+	n_spread = 80;
+
+	if (self hasperk("specialty_deadshot"))
 	{
-		fire_angles += (0, n_spread, 0);
-	}
-	else if (count == 0)
-	{
-		fire_angles += (0, n_spread / (2 * spread_scalar), 0);
-	}
-	else if (count == 1)
-	{
-		fire_angles -= (0, n_spread / (2 * spread_scalar), 0);
-	}
-	else if (count == 3)
-	{
-		fire_angles -= (0, n_spread, 0);
+		n_multiplier = getdvarfloat("perk_weapSpreadMultiplier");
+
+		if (n_multiplier > 0 && n_multiplier < 1)
+		{
+			n_spread = int(n_spread * n_multiplier);
+		}
 	}
 
 	vec = anglestoforward(fire_angles);
 	trace_end = fire_origin + vec * 20000;
 	trace = bullettrace(fire_origin, trace_end, 1, self);
-	offsetpos = trace["position"];
-	e_dart = magicbullet(bullet_name, fire_origin, offsetpos, self);
-	e_dart thread _titus_reset_grenade_fuse(n_fuse_timer, is_not_upgraded);
-}
-
-_titus_reset_grenade_fuse(n_fuse_timer = randomfloatrange(1, 1.5), is_not_upgraded = 1)
-{
-	self waittill("death");
-
-	a_grenades = getentarray("grenade", "classname");
-
-	foreach (e_grenade in a_grenades)
-	{
-		if (isdefined(e_grenade.model) && e_grenade.model == "t6_wpn_zmb_projectile_blundergat" && !isdefined(e_grenade.fuse_reset))
-		{
-			e_grenade.fuse_reset = 1;
-			e_grenade.fuse_time = n_fuse_timer;
-			e_grenade resetmissiledetonationtime(n_fuse_timer);
-
-			if (is_not_upgraded)
-			{
-				e_grenade create_zombie_point_of_interest(250, 5, 10000);
-			}
-			else
-			{
-				e_grenade create_zombie_point_of_interest(500, 10, 10000);
-			}
-
-			return;
-		}
-	}
+	offsetpos = trace["position"] + _titus_get_spread(n_spread);
+	e_dart = magicbullet("blundersplat_bullet_zm", fire_origin, offsetpos, self);
+	e_dart thread _titus_reset_grenade_fuse(n_fuse_timer);
 }
 
 _titus_target_animate_and_die(n_fuse_timer, inflictor)

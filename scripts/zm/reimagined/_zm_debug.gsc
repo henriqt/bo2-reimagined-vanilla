@@ -174,6 +174,10 @@ debug_command(command_str)
 			self debug_wonder(arg1);
 			break;
 
+		case "tactical":
+			self debug_tactical(arg1);
+			break;
+
 		case "pap":
 			self debug_pap();
 			break;
@@ -216,11 +220,11 @@ debug_command(command_str)
 			break;
 
 		case "power":
-			self debug_power();
+			self thread debug_power();
 			break;
 
 		case "pieces":
-			self debug_pieces();
+			self thread debug_pieces(arg1);
 			break;
 
 		case "down":
@@ -246,10 +250,12 @@ debug_help()
 	lines[lines.size] = "box (lists box locations) / box <location> (moves the box and you there, e.g. box cabin)";
 	lines[lines.size] = "money <amount> / infmoney / give <weapon> / pap / ammo / infammo";
 	lines[lines.size] = "ww (lists wonder weapons) / ww <name>, e.g. ww jetgun, ww acidgat, ww fire_pap";
+	lines[lines.size] = "tactical (lists this map's tacticals) / tactical <name>, e.g. tactical monkey, tactical tomahawk";
 	lines[lines.size] = "perk <jug|speed|dtap|revive|stamin|phd|deadshot|mule|tomb|who|cherry|vulture> / perks";
 	lines[lines.size] = "goto <perk|pap> (goes to the machine, e.g. goto jug, goto pap)";
 	lines[lines.size] = "powerup <full_ammo|insta_kill|double_points|nuke|carpenter|fire_sale|minigun|free_perk|...>";
-	lines[lines.size] = "round <n> / nextround / killall / zombies <on|off> / power / pieces / down / revive";
+	lines[lines.size] = "round <n> / nextround / killall / zombies <on|off> / power / down / revive";
+	lines[lines.size] = "pieces (all parts) / pieces <buildable> (e.g. pieces shield) / pieces list (buildables of this map)";
 
 	foreach (line in lines)
 	{
@@ -715,6 +721,106 @@ debug_give(weapon)
 
 	self maps\mp\zombies\_zm_weapons::weapon_give(weapon, is_upgrade, 0);
 	self debug_print("Weapon: " + weapon);
+}
+
+// the map's tactical grenades (Monkey Bomb, EMP, Time Bomb, G-Strike, Tomahawk)
+debug_tactical(name)
+{
+	if (!isdefined(name))
+	{
+		names = "";
+
+		foreach (weapon in debug_tactical_list())
+		{
+			if (isdefined(level.zombie_weapons[weapon]))
+			{
+				names += weapon + " ";
+			}
+		}
+
+		if (names == "")
+		{
+			names = "none";
+		}
+
+		self debug_print("Tacticals: " + names);
+		self debug_print("Short names: monkey emp timebomb gstrike tomahawk tomahawk_pap");
+		return;
+	}
+
+	weapon = name;
+
+	switch (name)
+	{
+		case "monkey":
+			weapon = "cymbal_monkey_zm";
+			break;
+
+		case "emp":
+			weapon = "emp_grenade_zm";
+			break;
+
+		case "timebomb":
+			weapon = "time_bomb_zm";
+			break;
+
+		case "gstrike":
+		case "beacon":
+			weapon = "beacon_zm";
+			break;
+
+		case "tomahawk":
+			weapon = "bouncing_tomahawk_zm";
+			break;
+
+		case "tomahawk_pap":
+		case "redeemer":
+			weapon = "upgraded_tomahawk_zm";
+			break;
+	}
+
+	// the Tomahawk is not registered as a tactical grenade, so the check uses this list and the map's weapons
+	if (!isinarray(debug_tactical_list(), weapon) || !isdefined(level.zombie_weapons[weapon]))
+	{
+		self debug_print("Tactical doesn't exist on this map: " + name + " (use: tactical)");
+		return;
+	}
+
+	if (weapon == "bouncing_tomahawk_zm" || weapon == "upgraded_tomahawk_zm")
+	{
+		self debug_tomahawk(weapon);
+	}
+	else
+	{
+		self maps\mp\zombies\_zm_weapons::weapon_give(weapon, 0, 0);
+	}
+
+	self debug_print("Tactical: " + weapon);
+}
+
+debug_tactical_list()
+{
+	return array("cymbal_monkey_zm", "emp_grenade_zm", "time_bomb_zm", "beacon_zm", "bouncing_tomahawk_zm", "upgraded_tomahawk_zm");
+}
+
+// same steps as the vanilla Tomahawk pick up (MOTD)
+debug_tomahawk(weapon)
+{
+	old_tactical = self get_player_tactical_grenade();
+
+	if (isdefined(old_tactical) && old_tactical != "")
+	{
+		self takeweapon(old_tactical);
+	}
+
+	self takeweapon("bouncing_tomahawk_zm");
+	self takeweapon("upgraded_tomahawk_zm");
+	self.current_tomahawk_weapon = weapon;
+	self giveweapon(weapon);
+	self set_player_tactical_grenade(weapon);
+	self notify("tomahawk_picked_up");
+	self setclientfieldtoplayer("tomahawk_in_use", 1);
+	self setclientfieldtoplayer("upgraded_tomahawk_in_use", weapon == "upgraded_tomahawk_zm");
 }
 
 // each map's special wonder weapons
@@ -1249,46 +1355,281 @@ debug_power()
 		}
 	}
 
-	self debug_print("Power on");
-}
-
-// pick up every shared part on the map (Tranzit, Die Rise and Buried)
-debug_pieces()
-{
-	if (!isdefined(level.shared_buildables) || !isdefined(level.buildable_stubs))
+	// MOTD: shock every shock box (perks, gondola, laundry...), the same way vanilla powers them from script
+	if (level.script == "zm_prison")
 	{
-		self debug_print("Only works on TranZit, Die Rise and Buried (classic mode)");
-		return;
-	}
-
-	count = 0;
-
-	foreach (stub in level.buildable_stubs)
-	{
-		if (!isdefined(stub.buildablezone) || !isdefined(stub.buildablezone.pieces))
+		foreach (shockbox in getentarray("afterlife_interact", "targetname"))
 		{
-			continue;
-		}
-
-		foreach (piece in stub.buildablezone.pieces)
-		{
-			if (is_true(piece.built) || is_true(piece.in_shared_inventory) || !isdefined(piece.unitrigger))
+			if (shockbox.model != "p6_zm_al_shock_box_off" || !isdefined(shockbox.script_string))
 			{
 				continue;
 			}
 
-			if (!isdefined(piece scripts\zm\replaced\_zm_buildables_shared::shared_piece_get_clientfield()))
-			{
-				continue;
-			}
-
-			self maps\mp\zombies\_zm_buildables::player_take_piece(piece);
-			count++;
+			shockbox notify("damage", 1, level);
 			wait 0.05;
 		}
 	}
 
-	self debug_print(count + " parts picked up");
+	self debug_print("Power on");
+}
+
+// pick up the parts of every buildable on the map, or of one buildable (name: a debug_buildable_name alias or its internal name)
+debug_pieces(name)
+{
+	self endon("disconnect");
+
+	if (isdefined(name) && name == "list")
+	{
+		self debug_pieces_list();
+		return;
+	}
+
+	target = undefined;
+
+	if (isdefined(name))
+	{
+		target = debug_buildable_name(name);
+	}
+
+	taken = 0;
+	unavailable = 0;
+	personal = 0;
+
+	// Tranzit, Die Rise and Buried (story mode): shared parts
+	if (isdefined(level.shared_buildables) && isdefined(level.buildable_stubs))
+	{
+		foreach (stub in level.buildable_stubs)
+		{
+			if (!isdefined(stub.buildablezone) || !isdefined(stub.buildablezone.pieces))
+			{
+				continue;
+			}
+
+			if (isdefined(target) && (!isdefined(stub.equipname) || stub.equipname != target))
+			{
+				continue;
+			}
+
+			foreach (piece in stub.buildablezone.pieces)
+			{
+				if (is_true(piece.built) || is_true(piece.in_shared_inventory))
+				{
+					continue;
+				}
+
+				if (!isdefined(piece scripts\zm\replaced\_zm_buildables_shared::shared_piece_get_clientfield()))
+				{
+					continue;
+				}
+
+				if (!isdefined(piece.unitrigger))
+				{
+					unavailable++;
+					continue;
+				}
+
+				self maps\mp\zombies\_zm_buildables::player_take_piece(piece);
+				taken++;
+				wait 0.05;
+			}
+		}
+	}
+
+	// MOTD and Origins: craftable parts (only shared parts, a personal part would drop the one already held)
+	// _zm_craftables is not loaded on the other maps, so its function comes from the map script
+	if (isdefined(level.a_uts_craftables) && isdefined(level.debug_take_craftable_piece))
+	{
+		foreach (uts_craftable in level.a_uts_craftables)
+		{
+			if (!isdefined(uts_craftable.craftablestub) || !isdefined(uts_craftable.craftablespawn) || !isdefined(uts_craftable.craftablespawn.a_piecespawns))
+			{
+				continue;
+			}
+
+			if (isdefined(target) && uts_craftable.craftablestub.name != target)
+			{
+				continue;
+			}
+
+			foreach (piecespawn in uts_craftable.craftablespawn.a_piecespawns)
+			{
+				if (is_true(piecespawn.crafted) || is_true(piecespawn.in_shared_inventory))
+				{
+					continue;
+				}
+
+				if (!is_true(piecespawn.piecestub.is_shared))
+				{
+					personal++;
+					continue;
+				}
+
+				if (!isdefined(piecespawn.unitrigger))
+				{
+					unavailable++;
+					continue;
+				}
+
+				self [[level.debug_take_craftable_piece]](piecespawn);
+				taken++;
+				wait 0.05;
+			}
+		}
+	}
+
+	text = taken + " parts picked up";
+
+	if (unavailable > 0)
+	{
+		text += ", " + unavailable + " not spawned yet";
+	}
+
+	if (personal > 0)
+	{
+		text += ", " + personal + " personal parts skipped";
+	}
+
+	if (taken == 0 && isdefined(name))
+	{
+		text += " (use: pieces list)";
+	}
+
+	self debug_print(text);
+}
+
+// short names for the pieces command
+debug_buildable_name(name)
+{
+	switch (name)
+	{
+		case "shield":
+			if (level.script == "zm_prison")
+			{
+				return "alcatraz_shield_zm";
+			}
+
+			if (level.script == "zm_tomb")
+			{
+				return "tomb_shield_zm";
+			}
+
+			return "riotshield_zm";
+
+		case "trap":
+			return "electric_trap";
+
+		case "jetgun":
+			return "jetgun_zm";
+
+		case "trample":
+		case "springpad":
+			return "springpad_zm";
+
+		case "sliquifier":
+		case "slipgun":
+			return "slipgun_zm";
+
+		case "resonator":
+		case "subwoofer":
+			return "subwoofer_zm";
+
+		case "chopper":
+		case "headchopper":
+			return "headchopper_zm";
+
+		case "nav":
+			return "sq_common";
+
+		case "acid":
+		case "acidgat":
+			return "packasplat";
+
+		case "fuel":
+			return "refuelable_plane";
+
+		case "drone":
+			return "equip_dieseldrone_zm";
+
+		case "fire":
+		case "air":
+		case "lightning":
+		case "water":
+			return "elemental_staff_" + name;
+
+		case "wind":
+			return "elemental_staff_air";
+
+		case "ice":
+			return "elemental_staff_water";
+	}
+
+	return name;
+}
+
+debug_pieces_list()
+{
+	names = [];
+
+	if (isdefined(level.shared_buildables) && isdefined(level.buildable_stubs))
+	{
+		foreach (stub in level.buildable_stubs)
+		{
+			if (!isdefined(stub.equipname) || !isdefined(stub.buildablezone) || !isdefined(stub.buildablezone.pieces))
+			{
+				continue;
+			}
+
+			foreach (piece in stub.buildablezone.pieces)
+			{
+				if (isdefined(piece scripts\zm\replaced\_zm_buildables_shared::shared_piece_get_clientfield()))
+				{
+					if (!isinarray(names, stub.equipname))
+					{
+						names[names.size] = stub.equipname;
+					}
+
+					break;
+				}
+			}
+		}
+	}
+
+	if (isdefined(level.a_uts_craftables))
+	{
+		foreach (uts_craftable in level.a_uts_craftables)
+		{
+			if (!isdefined(uts_craftable.craftablestub) || !isdefined(uts_craftable.craftablespawn) || !isdefined(uts_craftable.craftablespawn.a_piecespawns) || uts_craftable.craftablespawn.a_piecespawns.size == 0)
+			{
+				continue;
+			}
+
+			if (!isinarray(names, uts_craftable.craftablestub.name))
+			{
+				names[names.size] = uts_craftable.craftablestub.name;
+			}
+		}
+	}
+
+	if (names.size == 0)
+	{
+		self debug_print("No buildable parts on this map/mode");
+		return;
+	}
+
+	text = "";
+
+	foreach (name in names)
+	{
+		if (text != "")
+		{
+			text += ", ";
+		}
+
+		text += name;
+	}
+
+	self debug_print("Buildables: " + text);
+	self debug_print("Short names: shield trap jetgun trample sliquifier resonator chopper nav acid fuel drone fire air lightning water");
 }
 
 debug_down()

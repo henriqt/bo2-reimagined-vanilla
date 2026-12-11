@@ -5,6 +5,9 @@
 
 main()
 {
+	// test command "pieces" (scripts/zm/reimagined/_zm_debug.gsc)
+	level.debug_take_craftable_piece = maps\mp\zombies\_zm_craftables::player_take_piece;
+
 	// used to give the shield back with the same damage (Tombstone and multiplayer mode respawns)
 	level.zm_shield_set_health_func = maps\mp\zombies\_zm_weap_riotshield_tomb::player_set_shield_health;
 	// .ww test command: gives the staff with melee and the (upgraded) revive staff
@@ -109,8 +112,15 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_craftables::choose_open_craftable, scripts\zm\replaced\_zm_craftables::choose_open_craftable);
 	replaceFunc(maps\mp\zombies\_zm_craftables::craftable_use_hold_think_internal, scripts\zm\replaced\_zm_craftables::craftable_use_hold_think_internal);
 	replaceFunc(maps\mp\zombies\_zm_craftables::player_progress_bar, scripts\zm\replaced\_zm_craftables::player_progress_bar);
-	replaceFunc(maps\mp\zombies\_zm_craftables::update_open_table_status, scripts\zm\replaced\_zm_craftables::update_open_table_status);
 	replaceFunc(maps\mp\zombies\_zm_craftables::onbeginuseuts, scripts\zm\replaced\_zm_craftables::onbeginuseuts);
+
+	// story mode keeps the vanilla open table check: the Reimagined one removed every open table
+	// when no one held a shared part (on MOTD no shield could be built after the Acidgat kit)
+	if (!is_classic())
+	{
+		replaceFunc(maps\mp\zombies\_zm_craftables::update_open_table_status, scripts\zm\replaced\_zm_craftables::update_open_table_status);
+	}
+
 	replaceFunc(maps\mp\zombies\_zm_magicbox_tomb::custom_magic_box_timer_til_despawn, scripts\zm\replaced\_zm_magicbox_tomb::custom_magic_box_timer_til_despawn);
 	replaceFunc(maps\mp\zombies\_zm_perk_random::machines_setup, scripts\zm\replaced\_zm_perk_random::machines_setup);
 	replaceFunc(maps\mp\zombies\_zm_perk_random::machine_selector, scripts\zm\replaced\_zm_perk_random::machine_selector);
@@ -585,6 +595,16 @@ updatecraftables()
 			stub.cost = stub scripts\zm\_zm_reimagined::get_equipment_cost();
 			stub.trigger_func = ::craftable_place_think;
 			stub.prompt_and_visibility_func = ::craftabletrigger_update_prompt;
+
+			// take prompt with cost (story mode keeps the vanilla prompt, with no cost)
+			if (stub.equipname == "tomb_shield_zm")
+			{
+				stub.trigger_hintstring = &"ZOMBIE_GRAB_RIOTSHIELD_COST";
+			}
+			else if (stub.equipname == "equip_dieseldrone_zm")
+			{
+				stub.trigger_hintstring = &"ZM_TOMB_TQ_COST";
+			}
 		}
 	}
 }

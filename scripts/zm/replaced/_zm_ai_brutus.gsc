@@ -214,6 +214,11 @@ check_craftable_table_valid(player)
 		return false;
 	}
 
+	if (!self scripts\zm\zm_prison\zm_prison_reimagined::acidgat_kit_valid(player))
+	{
+		return false;
+	}
+
 	return true;
 }
 
