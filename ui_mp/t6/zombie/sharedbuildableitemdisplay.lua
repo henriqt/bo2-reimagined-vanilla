@@ -44,7 +44,6 @@ local AddGroup = function(map, text, r, g, b)
 	Groups[map][index] = {
 		text = text,
 		category = CoD.SharedBuildableItemDisplay.CurrentCategory, -- scoreboard sub-category
-		persistent = CoD.SharedBuildableItemDisplay.CurrentPersistent, -- stays on the HUD while the player holds the item
 		color = {
 			r,
 			g,
@@ -380,9 +379,7 @@ CoD.SharedBuildableItemDisplay.AddDisplayContainer = function(Widget, Spacing, I
 		GroupContainer:addElement(GroupText)
 		GroupContainer.color = GroupInfo.color
 		GroupContainer.category = GroupInfo.category
-		GroupContainer.persistent = GroupInfo.persistent
 		GroupContainer.groupIndex = GroupIndex
-		GroupContainer.ownerWidget = Widget
 		Widget.craftGroups[GroupIndex] = GroupContainer
 		-- group background bounds on the scoreboard (for the sub-category headers)
 		if IsScoreboard then
@@ -455,7 +452,8 @@ CoD.SharedBuildableItemDisplay.SetItemOn = function(Widget, Index, IsNew)
 	end
 	IconContainer.icon:setAlpha(1)
 	local GroupContainer = Widget.craftGroups[IconContainer.groupID]
-	if IconContainer.grunge and GroupContainer then
+	-- quest items keep a clean frame (no grunge)
+	if IconContainer.grunge and GroupContainer and GroupContainer.category ~= CoD.SharedBuildableItemDisplay.CATEGORY_QUEST then
 		-- like CraftablesIcon "picked_up": grunge in the group color covering the whole frame
 		IconContainer.grunge:setLeftRight(true, true, 0, 0)
 		IconContainer.grunge:setTopBottom(true, true, 0, 0)
@@ -477,8 +475,7 @@ CoD.SharedBuildableItemDisplay.SetItemOn = function(Widget, Index, IsNew)
 		end
 		GroupContainer:beginAnimation("fade_in", CoD.SharedBuildableItemDisplay.FADE_OUT_DURATION)
 		GroupContainer:setAlpha(1)
-		-- persistent group (booze/candy): does not fade by itself, only when the item is used
-		if Widget.shouldFadeOutQuestStatus and not GroupContainer.persistent then
+		if Widget.shouldFadeOutQuestStatus then
 			CoD.SharedBuildableItemDisplay.AddFadeOutTimer(GroupContainer)
 		end
 	end
@@ -498,41 +495,6 @@ CoD.SharedBuildableItemDisplay.SetItemOff = function(Widget, Index)
 		IconContainer.grunge:setLeftRight(true, true, 5 * Scale, -5 * Scale)
 		IconContainer.grunge:setTopBottom(true, true, 4 * Scale, -4 * Scale)
 		IconContainer.grunge:setAlpha(0)
-	end
-	-- HUD: a persistent group disappears when the player no longer holds any of its items
-	if not Widget.isScoreboard and Widget.craftGroups then
-		local GroupContainer = Widget.craftGroups[IconContainer.groupID]
-		if GroupContainer and GroupContainer.persistent and not CoD.SharedBuildableItemDisplay.GroupHasItemOn(Widget, IconContainer.groupID) then
-			GroupContainer:beginAnimation("off_fade_out", CoD.SharedBuildableItemDisplay.FADE_OUT_DURATION)
-			GroupContainer:setAlpha(0)
-		end
-	end
-end
-
--- does the player/team hold any item of the group?
-CoD.SharedBuildableItemDisplay.GroupHasItemOn = function(Widget, GroupIndex)
-	if not Widget.craftItems then
-		return false
-	end
-	for Index, IconContainer in pairs(Widget.craftItems) do
-		if IconContainer.groupID == GroupIndex and CoD.SharedBuildableItemDisplay.CraftableStates[Index] == 1 then
-			return true
-		end
-	end
-	return false
-end
-
--- show again the persistent groups that still have items (after another group faded)
-CoD.SharedBuildableItemDisplay.ShowPersistentGroups = function(Widget)
-	if not Widget or Widget.isScoreboard or not Widget.craftGroups then
-		return
-	end
-	for GroupIndex, GroupContainer in ipairs(Widget.craftGroups) do
-		if GroupContainer.persistent and CoD.SharedBuildableItemDisplay.GroupHasItemOn(Widget, GroupIndex) then
-			GroupContainer:beginAnimation("fade_in", CoD.SharedBuildableItemDisplay.FADE_OUT_DURATION)
-			GroupContainer:setAlpha(1)
-			return
-		end
 	end
 end
 
@@ -561,10 +523,6 @@ end
 CoD.SharedBuildableItemDisplay.FadeoutGroupContainer = function(GroupContainer, Event)
 	GroupContainer:beginAnimation("off_fade_out", CoD.SharedBuildableItemDisplay.FADE_OUT_DURATION)
 	GroupContainer:setAlpha(0)
-	-- if the player still holds the booze/candy, show it again
-	if not GroupContainer.persistent then
-		CoD.SharedBuildableItemDisplay.ShowPersistentGroups(GroupContainer.ownerWidget)
-	end
 end
 
 -- scoreboard: copy the stored state

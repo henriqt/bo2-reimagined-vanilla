@@ -121,7 +121,6 @@ CoD.QuestItemDisplay.new = function(f1_arg0)
 	f1_arg0:registerEventHandler(CoD.QuestItemDisplay.KeyClientFieldName, CoD.QuestItemDisplay.UpdateKeyStatus)
 	f1_arg0:registerEventHandler(CoD.QuestItemDisplay.PlaneCraftedClientFieldName, CoD.QuestItemDisplay.UpdatedPlaneCompletedStatus)
 	f1_arg0.visible = true
-	CoD.QuestItemDisplay.QuestItemDisplayHUD = f1_arg0
 	return f1_arg0
 end
 
@@ -148,9 +147,8 @@ CoD.QuestItemDisplay.AddPersistentIcon = function(f2_arg0)
 	f2_local3:setTopBottom(false, true, -CoD.QuestItemDisplay.IconSize, 0)
 	self:addElement(f2_local3)
 	CoD.CraftablesIcon.new(f2_local3, CoD.QuestItemDisplay.glowBackColor, CoD.QuestItemDisplay.glowFrontColor)
-	-- if f2_local3.grunge then
-	-- 	f2_local3.grunge:setAlpha(CoD.CraftablesIcon.GrungeAlpha)
-	-- end
+	-- grunge only behind the plane parts, not behind the key (CoD.QuestItemDisplay.SetPersistentGrunge)
+	f2_arg0.persQuestIconFrame = f2_local3
 	local f2_local4 = LUI.UIImage.new()
 	f2_local4:setLeftRight(true, true, 0, 0)
 	f2_local4:setTopBottom(true, true, 0, 0)
@@ -310,20 +308,15 @@ CoD.QuestItemDisplay.PlayerPieceOwner = function(f4_arg0, f4_arg1)
 end
 
 CoD.QuestItemDisplay.UpdateQuest = function(f5_arg0, f5_arg1)
-	if f5_arg1.newValue == 0 then
-		CoD.QuestItemDisplay.initKeyStatusUpdated = false
-	end
-
-	if f5_arg1.oldValue == 0 and f5_arg1.newValue == 2 then
-		if not CoD.QuestItemDisplay.initKeyStatusUpdated then
-			CoD.QuestItemDisplay.initKeyStatusUpdated = true
-			CoD.QuestItemDisplay.UpdateKeyStatus(CoD.QuestItemDisplay.QuestItemDisplayHUD, f5_arg1, 1)
-		end
-	end
-
 	CoD.QuestItemDisplay.UpdateQuestStatus(f5_arg0, f5_arg1)
 	if f5_arg1.oldValue ~= 0 or f5_arg1.newValue ~= 0 then
 		if f5_arg0.questStatusContainer then
+			-- plane parts start where the key was when the persistent icon is hidden
+			if not f5_arg0.questStatusVisible and not f5_arg0.persQuestVisible then
+				CoD.QuestItemDisplay.SetPersistentSlot(f5_arg0, false)
+			end
+			f5_arg0.questStatusVisible = true
+			CoD.QuestItemDisplay.ShowPickupGroup(f5_arg0)
 			f5_arg0.questStatusContainer:beginAnimation("fade_in", CoD.QuestItemDisplay.FADE_OUT_DURATION)
 			f5_arg0.questStatusContainer:setAlpha(1)
 		end
@@ -375,6 +368,8 @@ CoD.QuestItemDisplay.AddFadeOutTimer = function(f7_arg0)
 end
 
 CoD.QuestItemDisplay.FadeoutQuestStatusContainer = function(f8_arg0, f8_arg1)
+	f8_arg0.questStatusVisible = nil
+	f8_arg0.persQuestVisible = nil
 	if f8_arg0.questStatusContainer then
 		f8_arg0.questStatusContainer:beginAnimation("fade_out", CoD.QuestItemDisplay.FADE_OUT_DURATION)
 		f8_arg0.questStatusContainer:setAlpha(0)
@@ -410,16 +405,16 @@ end
 CoD.QuestItemDisplay.UpdateQuestStates = function(f10_arg0, f10_arg1)
 	if f10_arg1 == CoD.QuestItemDisplay.STATE_NEED_FIRST_ITEM or f10_arg1 == CoD.QuestItemDisplay.STATE_HAVE_FIRST_ITEM or f10_arg1 == CoD.QuestItemDisplay.STATE_NEED_SECOND_ITEM then
 		f10_arg0.crossoutImage:setAlpha(0)
-		-- if f10_arg0.grunge then
-		-- 	f10_arg0.grunge:setAlpha(0)
-		-- end
+		if f10_arg0.grunge then
+			f10_arg0.grunge:setAlpha(0)
+		end
 		f10_arg0.icon:setImage(CoD.QuestItemDisplay.GetMaterial(f10_arg0.clientFieldName))
 		f10_arg0.icon:setAlpha(CoD.QuestItemDisplay.NeedItemAlpha)
 	elseif f10_arg1 == CoD.QuestItemDisplay.STATE_HAVE_SECOND_ITEM then
 		f10_arg0.crossoutImage:setAlpha(0)
-		-- if f10_arg0.grunge then
-		-- 	f10_arg0.grunge:setAlpha(CoD.CraftablesIcon.GrungeAlpha)
-		-- end
+		if f10_arg0.grunge then
+			f10_arg0.grunge:setAlpha(CoD.CraftablesIcon.GrungeAlpha)
+		end
 		f10_arg0.icon:setImage(CoD.QuestItemDisplay.GetMaterial(f10_arg0.clientFieldName))
 		f10_arg0.icon:setAlpha(1)
 	elseif f10_arg1 == CoD.QuestItemDisplay.STATE_USED_SECOND_ITEM then
@@ -428,16 +423,16 @@ CoD.QuestItemDisplay.UpdateQuestStates = function(f10_arg0, f10_arg1)
 		f10_arg0.icon:setAlpha(CoD.QuestItemDisplay.NeedItemAlpha)
 	elseif f10_arg1 == CoD.QuestItemDisplay.STATE_NEED_THIRD_ITEM then
 		f10_arg0.crossoutImage:setAlpha(0)
-		-- if f10_arg0.grunge then
-		-- 	f10_arg0.grunge:setAlpha(0)
-		-- end
+		if f10_arg0.grunge then
+			f10_arg0.grunge:setAlpha(0)
+		end
 		f10_arg0.icon:setImage(CoD.QuestItemDisplay.QuestPlusMaterial)
 		f10_arg0.icon:setAlpha(CoD.QuestItemDisplay.NeedItemAlpha)
 	elseif f10_arg1 == CoD.QuestItemDisplay.STATE_HAVE_THIRD_ITEM then
 		f10_arg0.crossoutImage:setAlpha(0)
-		-- if f10_arg0.grunge then
-		-- 	f10_arg0.grunge:setAlpha(CoD.CraftablesIcon.GrungeAlpha)
-		-- end
+		if f10_arg0.grunge then
+			f10_arg0.grunge:setAlpha(CoD.CraftablesIcon.GrungeAlpha)
+		end
 		f10_arg0.icon:setImage(CoD.QuestItemDisplay.QuestPlusMaterial)
 		f10_arg0.icon:setAlpha(1)
 	elseif f10_arg1 == CoD.QuestItemDisplay.STATE_USED_THIRD_ITEM then
@@ -473,9 +468,11 @@ CoD.QuestItemDisplay.UpdatePersistentIconState = function(f13_arg0, f13_arg1, f1
 		if f13_arg2 == CoD.QuestItemDisplay.CRAFTABLE_ITEM_NONE then
 			f13_arg0.craftableIcon.inUse = nil
 			if f13_arg0.isPlaneCraftedCompleted == true then
+				f13_arg0.persQuestVisible = nil
 				f13_arg0:beginAnimation("fade_out", CoD.QuestItemDisplay.FADE_OUT_DURATION)
 				f13_arg0.persQuestContainer:setAlpha(0)
 			elseif CoD.QuestItemDisplay.HaveKeyInScoreboard == true then
+				CoD.QuestItemDisplay.SetPersistentGrunge(f13_arg0, false)
 				f13_arg0.craftableIcon:setAlpha(1)
 				f13_arg0.craftableIcon:setImage(CoD.QuestItemDisplay.KeyMaterial)
 				if f13_arg0.persQuestTitle then
@@ -484,11 +481,13 @@ CoD.QuestItemDisplay.UpdatePersistentIconState = function(f13_arg0, f13_arg1, f1
 				end
 				CoD.QuestItemDisplay.AddFadeOutTimer(f13_arg0)
 			else
+				f13_arg0.persQuestVisible = nil
 				f13_arg0.persQuestContainer:beginAnimation("fade_out", CoD.QuestItemDisplay.FADE_OUT_DURATION)
 				f13_arg0.persQuestContainer:setAlpha(0)
 			end
 		else
 			if CoD.QuestItemDisplay.ClientFieldNames[f13_local0] then
+				CoD.QuestItemDisplay.SetPersistentGrunge(f13_arg0, true)
 				f13_arg0.craftableIcon:setAlpha(1)
 				if CoD.QuestItemDisplay.STATE_HAVE_THIRD_ITEM <= f13_arg2 then
 					f13_arg0.craftableIcon:setImage(CoD.QuestItemDisplay.QuestPlusMaterial)
@@ -500,38 +499,85 @@ CoD.QuestItemDisplay.UpdatePersistentIconState = function(f13_arg0, f13_arg1, f1
 			if f13_arg0.persQuestTitle then
 				f13_arg0.persQuestTitle:setText(Engine.Localize("ZMUI_QUEST_ITEM"))
 			end
+			CoD.QuestItemDisplay.SetPersistentSlot(f13_arg0, true)
+			CoD.QuestItemDisplay.ShowPickupGroup(f13_arg0)
 			f13_arg0.persQuestContainer:setAlpha(1)
 		end
 	end
 end
 
-CoD.QuestItemDisplay.UpdateKeyStatus = function(f14_arg0, f14_arg1, initKeyState)
-	if not initKeyState then
-		CoD.QuestItemDisplay.HaveKeyInScoreboard = true
+-- HUD: plane parts (with the key/held item) hide the craftables, one pickup group at a time
+CoD.QuestItemDisplay.ShowPickupGroup = function(Widget)
+	if Widget.pickupArea then
+		CoD.Craftables.ShowPickupGroup(Widget.pickupArea, Widget)
 	end
-
-	CoD.QuestItemDisplay.UpdateKeyIconState(f14_arg0, f14_arg1.oldValue, f14_arg1.newValue, initKeyState)
 end
 
-CoD.QuestItemDisplay.UpdateKeyIconState = function(f15_arg0, f15_arg1, f15_arg2, initKeyState)
-	if initKeyState then
-		f15_arg2 = 1
+CoD.QuestItemDisplay.HidePickupGroup = function(Widget)
+	Widget.questStatusVisible = nil
+	Widget.persQuestVisible = nil
+	if Widget.questStatusContainer then
+		Widget.questStatusContainer:setAlpha(0)
 	end
+	if Widget.persQuestContainer then
+		Widget.persQuestContainer:setAlpha(0)
+	end
+end
 
+-- collapses the persistent icon slot (and its spacer) so the plane parts move to its place
+CoD.QuestItemDisplay.SetPersistentSlot = function(Widget, Show)
+	if not Widget.persQuestContainer then
+		return
+	end
+	if Show then
+		Widget.persQuestVisible = true
+	end
+	if Widget.persQuestSlotHidden == not Show then
+		return
+	end
+	Widget.persQuestSlotHidden = not Show
+	if Show then
+		Widget.persQuestContainer:setLeftRight(true, false, 0, CoD.QuestItemDisplay.ContainerSize)
+		if Widget.persQuestSpacer then
+			Widget.persQuestSpacer:setLeftRight(true, false, 0, Widget.persQuestSpacerWidth)
+		end
+	else
+		Widget.persQuestContainer:setLeftRight(true, false, 0, 0)
+		if Widget.persQuestSpacer then
+			Widget.persQuestSpacer:setLeftRight(true, false, 0, 0)
+		end
+	end
+	Widget:setLayoutCached(false)
+end
+
+CoD.QuestItemDisplay.SetPersistentGrunge = function(Widget, Show)
+	local Frame = Widget.persQuestIconFrame
+	if not Frame or not Frame.grunge then
+		return
+	end
+	if Show then
+		Frame.grunge:setAlpha(CoD.CraftablesIcon.GrungeAlpha)
+	else
+		Frame.grunge:setAlpha(0)
+	end
+end
+
+CoD.QuestItemDisplay.UpdateKeyStatus = function(f14_arg0, f14_arg1)
+	CoD.QuestItemDisplay.HaveKeyInScoreboard = true
+	CoD.QuestItemDisplay.UpdateKeyIconState(f14_arg0, f14_arg1.oldValue, f14_arg1.newValue)
+end
+
+CoD.QuestItemDisplay.UpdateKeyIconState = function(f15_arg0, f15_arg1, f15_arg2)
 	if not CoD.QuestItemDisplay.CurrentMapName or f15_arg2 < 0 then
 		return
 	elseif f15_arg0.craftableIcon and f15_arg1 == 0 and f15_arg2 == 1 then
+		CoD.QuestItemDisplay.SetPersistentGrunge(f15_arg0, false)
 		f15_arg0.craftableIcon:setAlpha(1)
 		f15_arg0.craftableIcon:setImage(CoD.QuestItemDisplay.KeyMaterial)
-
-		if initKeyState then
-			f15_arg0.craftableIcon:setAlpha(CoD.QuestItemDisplay.NeedItemAlpha)
-		else
-			f15_arg0.craftableIcon:setAlpha(1)
-		end
-
 		f15_arg0.craftableIcon.highlight:alternateStates(CoD.QuestItemDisplay.ONSCREEN_DURATION, CoD.CraftablesIcon.PulseRedBright, CoD.CraftablesIcon.PulseRedLow, 500, 500, CoD.CraftablesIcon.PulseWhite)
 		f15_arg0.craftableIcon.inUse = true
+		CoD.QuestItemDisplay.SetPersistentSlot(f15_arg0, true)
+		CoD.QuestItemDisplay.ShowPickupGroup(f15_arg0)
 		f15_arg0.persQuestContainer:setAlpha(1)
 		if f15_arg0.persQuestTitle then
 			f15_arg0.persQuestTitle:setText(Engine.Localize("ZMUI_KEY"))
@@ -550,6 +596,7 @@ CoD.QuestItemDisplay.UpdatedPlaneCompletedStatus = function(f16_arg0, f16_arg1)
 		f16_arg0.isPlaneCraftedCompleted = false
 	else
 		f16_arg0.isPlaneCraftedCompleted = true
+		f16_arg0.persQuestVisible = nil
 		if f16_arg0.persQuestContainer then
 			f16_arg0.persQuestContainer:setAlpha(0)
 		end

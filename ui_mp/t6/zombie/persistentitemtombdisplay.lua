@@ -180,6 +180,9 @@ CoD.PersistentItemTombDisplay.UpdateQuestContainerAndTitle = function(f4_arg0, f
 		end
 
 		if f4_arg0.questStatusContainer then
+			if f4_arg0.pickupArea then
+				CoD.CraftablesTomb.ShowPickupGroup(f4_arg0.pickupArea, f4_arg0)
+			end
 			f4_arg0.questStatusContainer:beginAnimation("fade_in", CoD.PersistentItemTombDisplay.FADE_OUT_DURATION)
 			f4_arg0.questStatusContainer:setAlpha(1)
 		end

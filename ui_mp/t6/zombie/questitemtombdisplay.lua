@@ -301,6 +301,9 @@ end
 CoD.QuestItemTombDisplay.UpdateQuest = function(f4_arg0, f4_arg1)
 	if f4_arg1.oldValue ~= 0 or f4_arg1.newValue ~= 0 then
 		if f4_arg0.questStatusContainer then
+			if f4_arg0.pickupArea then
+				CoD.CraftablesTomb.ShowPickupGroup(f4_arg0.pickupArea, f4_arg0)
+			end
 			f4_arg0.questStatusContainer:beginAnimation("fade_in", CoD.QuestItemTombDisplay.FADE_OUT_DURATION)
 			f4_arg0.questStatusContainer:setAlpha(1)
 		end

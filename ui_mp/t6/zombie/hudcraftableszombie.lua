@@ -17,7 +17,8 @@ LUI.createMenu.CraftablesArea = function(f1_arg0)
 	local f1_local3 = CoD.QuestItemDisplay.ContainerSize / 4
 	if CoD.Zombie.SoloQuestMode == false then
 		CoD.QuestItemDisplay.AddPersistentIcon(f1_local2)
-		f1_local2:addSpacer(f1_local3 * 2)
+		f1_local2.persQuestSpacerWidth = f1_local3 * 2
+		f1_local2.persQuestSpacer = f1_local2:addSpacer(f1_local2.persQuestSpacerWidth)
 	end
 	local f1_local4 = false
 	local f1_local5 = true
@@ -29,9 +30,10 @@ LUI.createMenu.CraftablesArea = function(f1_arg0)
 		f1_local2.shouldFadeOutQuestStatus = true
 		f1_local2.highlightRecentItem = true
 	end
-	local f1_local6 = LUI.UIVerticalList.new()
+	-- every pickup group shows at the top, one at a time (vanilla stacks the craftables below the plane parts)
+	local f1_local6 = LUI.UIElement.new()
 	f1_local6:setLeftRight(true, true, 0, 0)
-	f1_local6:setTopBottom(true, true, 100, 0)
+	f1_local6:setTopBottom(true, true, 0, 0)
 	local f1_local7 = CoD.CraftableItemDisplay.new(f1_local6)
 	f1_local0.scaleContainer:addElement(f1_local7)
 	if not CoD.Zombie.LocalSplitscreenMultiplePlayers then
@@ -39,6 +41,7 @@ LUI.createMenu.CraftablesArea = function(f1_arg0)
 		f1_local7.shouldFadeOutQuestStatus = true
 		f1_local7.highlightRecentItem = true
 	end
+	CoD.Craftables.AddPickupGroups(f1_local0, f1_local2, f1_local7)
 	f1_local0:registerEventHandler("hud_update_refresh", CoD.Craftables.UpdateVisibility)
 	f1_local0:registerEventHandler("hud_update_bit_" .. CoD.BIT_HUD_VISIBLE, CoD.Craftables.UpdateVisibility)
 	f1_local0:registerEventHandler("hud_update_bit_" .. CoD.BIT_EMP_ACTIVE, CoD.Craftables.UpdateVisibility)
@@ -56,6 +59,42 @@ LUI.createMenu.CraftablesArea = function(f1_arg0)
 	f1_local0:registerEventHandler("hud_update_bit_" .. CoD.BIT_IS_SCOPED, CoD.Craftables.UpdateVisibility)
 	f1_local0.visible = true
 	return f1_local0
+end
+
+-- the HUD shows one pickup group at a time: showing one hides the others
+CoD.Craftables.AddPickupGroups = function(Menu, QuestDisplay, CraftDisplay)
+	Menu.pickupGroups = {}
+	if QuestDisplay and (QuestDisplay.questStatusContainer or QuestDisplay.persQuestContainer) then
+		QuestDisplay.pickupArea = Menu
+		table.insert(Menu.pickupGroups, {
+			owner = QuestDisplay,
+			hide = CoD.QuestItemDisplay.HidePickupGroup,
+		})
+	end
+	if CraftDisplay and CraftDisplay.craftGroups then
+		CraftDisplay.pickupArea = Menu
+		for GroupIndex, GroupContainer in ipairs(CraftDisplay.craftGroups) do
+			table.insert(Menu.pickupGroups, {
+				owner = GroupContainer,
+				hide = CoD.Craftables.HidePickupGroup,
+			})
+		end
+	end
+end
+
+CoD.Craftables.HidePickupGroup = function(GroupContainer)
+	GroupContainer:setAlpha(0)
+end
+
+CoD.Craftables.ShowPickupGroup = function(Menu, Owner)
+	if not Menu or not Menu.pickupGroups then
+		return
+	end
+	for Index, PickupGroup in ipairs(Menu.pickupGroups) do
+		if PickupGroup.owner ~= Owner then
+			PickupGroup.hide(PickupGroup.owner)
+		end
+	end
 end
 
 CoD.Craftables.UpdateVisibility = function(f2_arg0, f2_arg1)

@@ -168,7 +168,10 @@ CoD.CraftableItemTombDisplay.AddDisplayContainer = function(f2_arg0, f2_arg1, f2
 			end
 		end
 		f2_local3 = f2_local3 + f2_local9 + f2_arg1
-		f2_arg0:addSpacer(f2_arg1)
+		-- the HUD keeps every group at the top (plain element, no list)
+		if f2_arg0.addSpacer then
+			f2_arg0:addSpacer(f2_arg1)
+		end
 	end
 	f2_arg0.visible = true
 	return f2_local3
@@ -201,6 +204,9 @@ CoD.CraftableItemTombDisplay.UpdateCraftableStates = function(f4_arg0, f4_arg1)
 			end
 			local f4_local1 = f4_arg0.craftGroups[f4_local0.groupID]
 			if f4_local1 then
+				if f4_arg0.pickupArea then
+					CoD.CraftablesTomb.ShowPickupGroup(f4_arg0.pickupArea, f4_local1)
+				end
 				f4_local1:beginAnimation("fade_in", CoD.CraftableItemTombDisplay.FADE_OUT_DURATION)
 				f4_local1:setAlpha(1)
 				if f4_local0.grunge then

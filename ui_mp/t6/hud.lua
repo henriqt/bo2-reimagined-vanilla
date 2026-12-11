@@ -598,6 +598,9 @@ function HUD_FirstSnapshot_Zombie(HUDWidget, ClientInstance)
 		require("T6.Zombie.HudAfterlifeDisplay")
 		local f19_local1 = LUI.createMenu.AfterlifeArea(ClientInstance.controller)
 		f19_local1:setUseGameTime(true)
+		-- starts hidden so it does not flash when entering the map (like the D-pad)
+		f19_local1:setAlpha(0)
+		f19_local1.visible = nil
 		Widget:addElement(f19_local1)
 	elseif CoD.Zombie.IsDLCMap(CoD.Zombie.DLC4Maps) then
 		if CoD.Zombie.GAMETYPE_ZCLASSIC == Dvar.ui_gametype:get() then
@@ -629,7 +632,35 @@ function HUD_FirstSnapshot_Zombie(HUDWidget, ClientInstance)
 	end
 	-- D-pad added before the score, so the character name draws on top
 	-- vanilla Tranzit D-pad and ammo counter on every map
+	-- MOTD: keep the tactical icon, so the Tomahawk outline and pulse work like the vanilla MOTD ammo area
+	local TacticalIcon = nil
+	local OffhandIconsNew = CoD.OffhandIcons.new
+	if CoD.Zombie.IsDLCMap(CoD.Zombie.DLC2Maps) then
+		CoD.OffhandIcons.new = function(HudRef, InstanceRef)
+			local Icon = OffhandIconsNew(HudRef, InstanceRef)
+			if HudRef == "tactical" then
+				TacticalIcon = Icon
+			end
+			return Icon
+		end
+	end
 	local f19_local2 = LUI.createMenu.DPadArea(ClientInstance.controller)
+	CoD.OffhandIcons.new = OffhandIconsNew
+	if TacticalIcon then
+		-- materials read by the vanilla Tomahawk handlers (CoD.OffhandIcons)
+		if not CoD.AmmoAreaZombie then
+			CoD.AmmoAreaZombie = {}
+		end
+		if not CoD.AmmoAreaZombie.TomahawkOutline then
+			CoD.AmmoAreaZombie.TomahawkOutline = RegisterMaterial("hud_hatchet_outline_32")
+		end
+		if not CoD.AmmoAreaZombie.UpgradeTomahawkOutline then
+			CoD.AmmoAreaZombie.UpgradeTomahawkOutline = RegisterMaterial("hud_hatchet_outline_32_blue")
+		end
+		TacticalIcon.iconOutlineImage = CoD.AmmoAreaZombie.TomahawkOutline
+		TacticalIcon:registerEventHandler("tomahawk_in_use", CoD.OffhandIcons.UpdateTomahawkInUse)
+		TacticalIcon:registerEventHandler("upgraded_tomahawk_in_use", CoD.OffhandIcons.UpgradeTomahawkIcon)
+	end
 	f19_local2:setUseGameTime(true)
 	-- starts hidden so it does not flash when entering the map (Reimagined did the same in AmmoAreaZombie)
 	f19_local2:setAlpha(0)

@@ -37,13 +37,14 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 	f1_local4:setLeftRight(true, true, 0, 0)
 	f1_local4:setTopBottom(true, false, 0, CoD.CraftablesTomb.ContainerHeight)
 	local f1_local5 = CoD.PersistentItemTombDisplay.new(f1_local4)
-	-- persistent items don't fade from the HUD, like vanilla
 	f1_local0.topLeftScaleContainer:addElement(f1_local5)
 	CoD.PersistentItemTombDisplay.AddPersistentStatusDisplay(f1_local5, f1_local2, f1_local3)
-	local f1_local6 = 90
+	-- the gramophone and records fade like every pickup group (vanilla keeps them on the HUD)
+	f1_local5.shouldFadeOutQuestStatus = true
+	-- every pickup group shows at the top, one at a time (vanilla stacks the staff parts and craftables below)
 	local f1_local7 = LUI.UIHorizontalList.new()
 	f1_local7:setLeftRight(true, true, 0, 0)
-	f1_local7:setTopBottom(true, false, f1_local6, f1_local6 + CoD.CraftablesTomb.ContainerHeight)
+	f1_local7:setTopBottom(true, false, 0, CoD.CraftablesTomb.ContainerHeight)
 	local f1_local8 = CoD.QuestItemTombDisplay.new(f1_local7)
 	f1_local0.topLeftScaleContainer:addElement(f1_local8)
 	if not CoD.Zombie.LocalSplitscreenMultiplePlayers then
@@ -51,11 +52,9 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 		f1_local8.shouldFadeOutQuestStatus = true
 		f1_local8.highlightRecentItem = true
 	end
-	-- vanilla position (Reimagined made room for its HUD extras)
-	local f1_local9 = f1_local6 + 100
-	local f1_local10 = LUI.UIVerticalList.new()
+	local f1_local10 = LUI.UIElement.new()
 	f1_local10:setLeftRight(true, true, 0, 0)
-	f1_local10:setTopBottom(true, false, f1_local9, f1_local9 + CoD.CraftablesTomb.ContainerHeight)
+	f1_local10:setTopBottom(true, false, 0, CoD.CraftablesTomb.ContainerHeight)
 	local f1_local11 = CoD.CraftableItemTombDisplay.new(f1_local10)
 	f1_local0.topLeftScaleContainer:addElement(f1_local11)
 	if not CoD.Zombie.LocalSplitscreenMultiplePlayers then
@@ -63,6 +62,10 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 		f1_local11.shouldFadeOutQuestStatus = true
 		f1_local11.highlightRecentItem = true
 	end
+	CoD.CraftablesTomb.AddPickupGroups(f1_local0, {
+		f1_local5,
+		f1_local8,
+	}, f1_local11)
 	f1_local0.topRightScaleContainer = CoD.SplitscreenScaler.new(nil, CoD.Zombie.SplitscreenMultiplier)
 	f1_local0.topRightScaleContainer:setLeftRight(false, true, 0, 0)
 	f1_local0.topRightScaleContainer:setTopBottom(true, false, 0, 0)
@@ -121,6 +124,48 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 	f1_local0:registerEventHandler("hud_update_bit_" .. CoD.BIT_IS_SCOPED, CoD.CraftablesTomb.UpdateVisibility)
 	f1_local0.visible = true
 	return f1_local0
+end
+
+-- the HUD shows one pickup group at a time: showing one hides the others
+CoD.CraftablesTomb.AddPickupGroups = function(Menu, QuestDisplays, CraftDisplay)
+	Menu.pickupGroups = {}
+	for Index, QuestDisplay in ipairs(QuestDisplays) do
+		if QuestDisplay.questStatusContainer then
+			QuestDisplay.pickupArea = Menu
+			table.insert(Menu.pickupGroups, {
+				owner = QuestDisplay,
+				hide = CoD.CraftablesTomb.HideQuestPickupGroup,
+			})
+		end
+	end
+	if CraftDisplay and CraftDisplay.craftGroups then
+		CraftDisplay.pickupArea = Menu
+		for GroupIndex, GroupContainer in ipairs(CraftDisplay.craftGroups) do
+			table.insert(Menu.pickupGroups, {
+				owner = GroupContainer,
+				hide = CoD.CraftablesTomb.HideCraftPickupGroup,
+			})
+		end
+	end
+end
+
+CoD.CraftablesTomb.HideQuestPickupGroup = function(QuestDisplay)
+	QuestDisplay.questStatusContainer:setAlpha(0)
+end
+
+CoD.CraftablesTomb.HideCraftPickupGroup = function(GroupContainer)
+	GroupContainer:setAlpha(0)
+end
+
+CoD.CraftablesTomb.ShowPickupGroup = function(Menu, Owner)
+	if not Menu or not Menu.pickupGroups then
+		return
+	end
+	for Index, PickupGroup in ipairs(Menu.pickupGroups) do
+		if PickupGroup.owner ~= Owner then
+			PickupGroup.hide(PickupGroup.owner)
+		end
+	end
 end
 
 CoD.CraftablesTomb.UpdateVisibility = function(f2_arg0, f2_arg1)
