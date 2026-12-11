@@ -5,7 +5,6 @@ main()
 {
 	replaceFunc(clientscripts\mp\zm_prison::init_gamemodes, scripts\zm\replaced\zm_prison::init_gamemodes);
 	replaceFunc(clientscripts\mp\zm_prison::entityspawned_alcatraz, scripts\zm\replaced\zm_prison::entityspawned_alcatraz);
-	replaceFunc(clientscripts\mp\zm_prison::flicker_in_and_out, scripts\zm\replaced\zm_prison::flicker_in_and_out);
 	replaceFunc(clientscripts\mp\zm_prison::rumble_fan_trap, scripts\zm\replaced\zm_prison::rumble_fan_trap);
 
 	level thread clientscripts\mp\_sticky_grenade::main();
@@ -21,28 +20,6 @@ main()
 	if (!is_gametype_active("zclassic"))
 	{
 		clientscripts\mp\zombies\_zm_perk_electric_cherry::enable_electric_cherry_perk_for_level();
-	}
-}
-
-init()
-{
-	hide_static_models();
-}
-
-hide_static_models()
-{
-	divetonuke_model_index = findstaticmodelindex((-599, 4832, -63));
-
-	if (isdefined(divetonuke_model_index))
-	{
-		hidestaticmodel(divetonuke_model_index);
-	}
-
-	additionalprimaryweapon_model_index = findstaticmodelindex((-552, 4846, -69));
-
-	if (isdefined(additionalprimaryweapon_model_index))
-	{
-		hidestaticmodel(additionalprimaryweapon_model_index);
 	}
 }
 

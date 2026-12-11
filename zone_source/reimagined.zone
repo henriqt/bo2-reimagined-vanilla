@@ -167,6 +167,8 @@ script,clientscripts/mp/gametypes/zrace.csc
 script,clientscripts/mp/gametypes/zcontain.csc
 script,clientscripts/mp/gametypes/zturned.csc
 
+xmodel,p6_zm_al_vending_marathon_on
+
 localize,reimagined
 
 soundbank,mod.all

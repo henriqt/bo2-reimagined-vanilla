@@ -70,7 +70,13 @@ electric_cherry_perk_machine_think()
 			machine[i] setmodel("p6_zm_vending_electric_cherry_on");
 			machine[i] vibrate(vectorscale((0, -1, 0), 100.0), 0.3, 0.4, 3);
 			machine[i] playsound("zmb_perks_power_on");
-			machine[i] thread perk_fx("electriccherry");
+
+			// no light on the MOTD machine, like the vanilla game
+			if (level.script != "zm_prison")
+			{
+				machine[i] thread perk_fx("electriccherry");
+			}
+
 			machine[i] thread play_loop_on_machine();
 		}
 
