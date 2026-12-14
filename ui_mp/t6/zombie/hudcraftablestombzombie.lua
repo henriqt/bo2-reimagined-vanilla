@@ -15,8 +15,9 @@ CoD.CraftablesTomb.ZONE_LOST = 2
 CoD.CraftablesTomb.TotalZoneCount = 6
 CoD.CraftablesTomb.ZoneWheelBlueColor = CoD.greenBlue
 CoD.CraftablesTomb.ZoneWheelRedColor = CoD.red
--- One Inch Punch tablet right above the perks
-CoD.CraftablesTomb.TabletTopStart = -CoD.Perks.TopStart + 5
+-- One Inch Punch tablet centered on held item slot 2 (easter egg), same layout as hudbuildableszombie.lua
+CoD.CraftablesTomb.TabletSlotIconSize = 48
+CoD.CraftablesTomb.TabletSlotCenterRight = 230 + 2 * (CoD.CraftablesTomb.TabletSlotIconSize + 2) + CoD.CraftablesTomb.TabletSlotIconSize / 2
 CoD.CraftablesTomb.OneInchIconWidth = 50
 CoD.CraftablesTomb.OneInchIconHeight = CoD.CraftablesTomb.OneInchIconWidth
 CoD.CraftablesTomb.NEED_TABLET = 0
@@ -87,16 +88,17 @@ LUI.createMenu.CraftablesTombArea = function(f1_arg0)
 	end
 	CoD.CraftablesTomb.OneInchPunchCleanMaterial = RegisterMaterial("zm_hud_icon_oneinch_clean")
 	CoD.CraftablesTomb.OneInchPunchDirtyMaterial = RegisterMaterial("zm_hud_icon_oneinch_dirty")
-	f1_local0.bottomLeftScaleContainer = CoD.SplitscreenScaler.new(nil, CoD.Zombie.SplitscreenMultiplier)
-	f1_local0.bottomLeftScaleContainer:setLeftRight(true, false, 0, 0)
-	f1_local0.bottomLeftScaleContainer:setTopBottom(false, true, 0, 0)
-	f1_local0:addElement(f1_local0.bottomLeftScaleContainer)
-	local f1_local17 = CoD.CraftablesTomb.TabletTopStart
+	f1_local0.bottomRightScaleContainer = CoD.SplitscreenScaler.new(nil, CoD.Zombie.SplitscreenMultiplier)
+	f1_local0.bottomRightScaleContainer:setLeftRight(false, true, 0, 0)
+	f1_local0.bottomRightScaleContainer:setTopBottom(false, true, 0, 0)
+	f1_local0:addElement(f1_local0.bottomRightScaleContainer)
+	local f1_local17 = CoD.CraftablesTomb.TabletSlotCenterRight
 	local Widget = LUI.UIElement.new()
-	Widget:setLeftRight(true, false, 0, CoD.CraftablesTomb.OneInchIconWidth)
-	Widget:setTopBottom(false, true, -CoD.CraftablesTomb.OneInchIconHeight - f1_local17, -f1_local17)
+	Widget:setLeftRight(false, true, -f1_local17 - CoD.CraftablesTomb.OneInchIconWidth / 2, -f1_local17 + CoD.CraftablesTomb.OneInchIconWidth / 2)
+	-- bottom on the slot base, like the held items
+	Widget:setTopBottom(false, true, -CoD.CraftablesTomb.OneInchIconHeight, 0)
 	Widget:setAlpha(0)
-	f1_local0.bottomLeftScaleContainer:addElement(Widget)
+	f1_local0.bottomRightScaleContainer:addElement(Widget)
 	f1_local0.tabletContainer = Widget
 
 	local tabletIcon = LUI.UIImage.new()

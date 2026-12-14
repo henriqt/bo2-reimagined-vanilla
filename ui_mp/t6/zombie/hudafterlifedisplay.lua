@@ -7,6 +7,10 @@ CoD.HudAfterlifeDisplay.IconHeight = CoD.HudAfterlifeDisplay.IconWidth / CoD.Hud
 CoD.HudAfterlifeDisplay.InventoryWidth = 64
 CoD.HudAfterlifeDisplay.InventoryHeight = CoD.HudAfterlifeDisplay.InventoryWidth / CoD.HudAfterlifeDisplay.IconRatio
 CoD.HudAfterlifeDisplay.PULSE_DURATION = 3000
+-- afterlife count centered on held item slot 1 (map mechanics), same layout as hudbuildableszombie.lua
+CoD.HudAfterlifeDisplay.SlotIconSize = 48
+CoD.HudAfterlifeDisplay.SlotCenterRight = 230 + 1 * (CoD.HudAfterlifeDisplay.SlotIconSize + 2) + CoD.HudAfterlifeDisplay.SlotIconSize / 2
+CoD.HudAfterlifeDisplay.SlotCenterBottom = CoD.HudAfterlifeDisplay.SlotIconSize / 2
 LUI.createMenu.AfterlifeArea = function(f1_arg0)
 	local f1_local0 = CoD.Menu.NewSafeAreaFromState("AfterlifeArea", f1_arg0)
 	f1_local0:setOwner(f1_arg0)
@@ -33,15 +37,15 @@ LUI.createMenu.AfterlifeArea = function(f1_arg0)
 	f1_local0.afterlifeIcon = afterlifeIcon
 
 	f1_local0.bottomRightScaleContainer = CoD.SplitscreenScaler.new(nil, CoD.Zombie.SplitscreenMultiplier)
-	f1_local0.bottomRightScaleContainer:setLeftRight(true, false, 102, 102)
-	f1_local0.bottomRightScaleContainer:setTopBottom(false, true, -58, -58)
+	f1_local0.bottomRightScaleContainer:setLeftRight(false, true, 0, 0)
+	f1_local0.bottomRightScaleContainer:setTopBottom(false, true, 0, 0)
 	f1_local0:addElement(f1_local0.bottomRightScaleContainer)
 
-	local f1_local5 = -32
-	local f1_local6 = 136
+	local f1_local5 = CoD.HudAfterlifeDisplay.SlotCenterRight
+	local f1_local6 = CoD.HudAfterlifeDisplay.SlotCenterBottom
 	local Widget = LUI.UIElement.new()
-	Widget:setLeftRight(false, true, -CoD.HudAfterlifeDisplay.InventoryWidth + f1_local5, f1_local5)
-	Widget:setTopBottom(false, true, -CoD.HudAfterlifeDisplay.InventoryHeight - f1_local6, -f1_local6)
+	Widget:setLeftRight(false, true, -f1_local5 - CoD.HudAfterlifeDisplay.InventoryWidth / 2, -f1_local5 + CoD.HudAfterlifeDisplay.InventoryWidth / 2)
+	Widget:setTopBottom(false, true, -f1_local6 - CoD.HudAfterlifeDisplay.InventoryHeight / 2, -f1_local6 + CoD.HudAfterlifeDisplay.InventoryHeight / 2)
 	Widget:setAlpha(0)
 	f1_local0.bottomRightScaleContainer:addElement(Widget)
 	f1_local0.afterLifeInventoryContainer = Widget

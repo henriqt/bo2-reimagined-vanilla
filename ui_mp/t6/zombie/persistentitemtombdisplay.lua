@@ -164,7 +164,23 @@ end
 
 CoD.PersistentItemTombDisplay.UpdateQuest = function(f3_arg0, f3_arg1)
 	CoD.PersistentItemTombDisplay.UpdateQuestStatus(f3_arg0, f3_arg1)
+	CoD.PersistentItemTombDisplay.ShowAllQuestIcons(f3_arg0, f3_arg1)
 	CoD.PersistentItemTombDisplay.UpdateQuestContainerAndTitle(f3_arg0, f3_arg1, 1)
+end
+
+-- the gramophone and the record show together, the missing one dimmed, like the other pickup groups
+-- (vanilla only showed the square of the part that changed)
+CoD.PersistentItemTombDisplay.ShowAllQuestIcons = function(Display, Event)
+	if not Display.statusIcons or (Event.oldValue == 0 and Event.newValue == 0) then
+		return
+	end
+	for Index = 1, #CoD.PersistentItemTombDisplay.StatusStates, 1 do
+		local StatusIcon = Display.statusIcons[Index]
+		local State = CoD.PersistentItemTombDisplay.StatusStates[Index]
+		if StatusIcon and State == -1 then
+			CoD.PersistentItemTombDisplay.UpdateQuestStates(StatusIcon, CoD.PersistentItemTombDisplay.STATE_NOT_HOLDING)
+		end
+	end
 end
 
 CoD.PersistentItemTombDisplay.UpdateQuestContainerAndTitle = function(f4_arg0, f4_arg1, updateRecord)
