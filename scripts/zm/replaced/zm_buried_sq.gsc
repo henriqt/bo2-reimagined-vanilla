@@ -25,76 +25,6 @@
 #include maps\mp\zombies\_zm_spawner;
 #include maps\mp\zombies\_zm_score;
 
-sq_metagame()
-{
-	level endon("sq_metagame_player_connected");
-
-	if (!is_true(level.buried_sq_maxis_complete) && !is_true(level.buried_sq_richtofen_complete))
-	{
-		level waittill("buried_sidequest_achieved");
-	}
-
-	m_endgame_machine = getstruct("sq_endgame_machine", "targetname");
-	a_stat = [];
-	a_stat[0] = "sq_transit_last_completed";
-	a_stat[1] = "sq_highrise_last_completed";
-	a_stat[2] = "sq_buried_last_completed";
-	level.n_metagame_machine_lights_on = 0;
-	flag_wait("start_zombie_round_logic");
-	sq_metagame_clear_lights();
-	players = get_players();
-	player_count = players.size;
-
-	for (n_player = 0; n_player < player_count; n_player++)
-	{
-		for (n_stat = 0; n_stat < a_stat.size; n_stat++)
-		{
-			if (flag("sq_is_max_tower_built"))
-			{
-				m_endgame_machine sq_metagame_machine_set_light(n_player, n_stat, "sq_bulb_orange");
-			}
-			else
-			{
-				m_endgame_machine sq_metagame_machine_set_light(n_player, n_stat, "sq_bulb_blue");
-			}
-
-			level setclientfield("buried_sq_egm_bulb_" + n_stat, 1);
-		}
-	}
-
-	m_endgame_machine.activate_trig = spawn("trigger_radius", m_endgame_machine.origin, 0, 128, 72);
-
-	m_endgame_machine.activate_trig waittill("trigger");
-
-	m_endgame_machine.activate_trig delete();
-	m_endgame_machine.activate_trig = undefined;
-	level setclientfield("buried_sq_egm_animate", 1);
-	m_endgame_machine.endgame_trig = spawn("trigger_radius_use", m_endgame_machine.origin, 0, 16, 16);
-	m_endgame_machine.endgame_trig setcursorhint("HINT_NOICON");
-	m_endgame_machine.endgame_trig sethintstring(&"ZM_BURIED_SQ_EGM_BUT");
-	m_endgame_machine.endgame_trig triggerignoreteam();
-	m_endgame_machine.endgame_trig usetriggerrequirelookat();
-
-	m_endgame_machine.endgame_trig waittill("trigger");
-
-	m_endgame_machine.endgame_trig delete();
-	m_endgame_machine.endgame_trig = undefined;
-	level thread sq_metagame_clear_tower_pieces();
-	playsoundatposition("zmb_endgame_mach_button", m_endgame_machine.origin);
-	players = get_players();
-
-	sq_metagame_clear_lights();
-
-	if (flag("sq_is_max_tower_built"))
-	{
-		level notify("end_game_reward_starts_maxis");
-	}
-	else
-	{
-		level notify("end_game_reward_starts_richtofen");
-	}
-}
-
 make_richtofen_zombie()
 {
 	self endon("death");
@@ -109,14 +39,12 @@ make_richtofen_zombie()
 	self.deathfunction = ::richtofen_zombie_deathfunction_override;
 }
 
+// vanilla, without the 500 points: the Maxis ending zombie only drops a power-up
 richtofen_zombie_deathfunction_override()
 {
-	if (isdefined(self.attacker) && isplayer(self.attacker))
+	if (!(isdefined(self.turning_into_ghost) && self.turning_into_ghost))
 	{
-		if (!(isdefined(self.turning_into_ghost) && self.turning_into_ghost))
-		{
-			self force_random_powerup_drop();
-		}
+		self force_random_powerup_drop();
 	}
 
 	return self [[self.deathfunction_old]]();
@@ -139,29 +67,9 @@ sq_give_player_rewards()
 	}
 }
 
+// Richtofen ending: only the permanent Fire Sale, no permanent 4 weapon Mule Kick
 mule_kick_allows_4_weapons()
 {
-	level.get_player_weapon_limit = ::sq_get_player_weapon_limit;
-	level.additionalprimaryweapon_limit = 4;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_update_weapon_select");
-	}
-}
-
-sq_get_player_weapon_limit(player)
-{
-	weapon_limit = 3;
-
-	if (player hasperk("specialty_additionalprimaryweapon"))
-	{
-		weapon_limit = level.additionalprimaryweapon_limit;
-	}
-
-	return weapon_limit;
 }
 
 // vanilla, except the navcard trigger is bigger and on the ground (sq_common_navcard_trigger_spawn)

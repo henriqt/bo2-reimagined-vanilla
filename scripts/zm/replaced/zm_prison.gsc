@@ -219,11 +219,12 @@ alcatraz_afterlife_doors()
 
 			// vanilla only checked the weapon the player was holding, so a grenade thrown before entering afterlife
 			// also opened the door; the weapon that hit is checked instead
-			if (isplayer(attacker) && isdefined(weaponname) && weaponname == "lightning_hands_zm")
+			// the level is also accepted, like the other shock boxes (used by the power debug command)
+			if (attacker == level || isplayer(attacker) && isdefined(weaponname) && weaponname == "lightning_hands_zm")
 			{
 				if (isdefined(level.afterlife_interact_dist))
 				{
-					if (distance2d(attacker.origin, m_shockbox.origin) < level.afterlife_interact_dist)
+					if (attacker == level || distance2d(attacker.origin, m_shockbox.origin) < level.afterlife_interact_dist)
 					{
 						t_bump delete();
 						m_shockbox playsound("zmb_powerpanel_activate");
@@ -236,7 +237,11 @@ alcatraz_afterlife_doors()
 							array_delete(getentarray(m_shockbox.script_string, "script_noteworthy"));
 						}
 
-						attacker notify("player_opened_afterlife_door");
+						if (isplayer(attacker))
+						{
+							attacker notify("player_opened_afterlife_door");
+						}
+
 						break;
 					}
 				}

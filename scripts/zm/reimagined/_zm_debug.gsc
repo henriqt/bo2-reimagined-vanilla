@@ -1355,12 +1355,20 @@ debug_power()
 		}
 	}
 
-	// MOTD: shock every shock box (perks, gondola, laundry...), the same way vanilla powers them from script
+	// MOTD: shock every shock box (perks, gondola, laundry...) and the afterlife door shock boxes,
+	// the same way vanilla powers them from script
 	if (level.script == "zm_prison")
 	{
-		foreach (shockbox in getentarray("afterlife_interact", "targetname"))
+		shockboxes = arraycombine(getentarray("afterlife_interact", "targetname"), getentarray("afterlife_door_shock_box", "script_noteworthy"), 0, 0);
+
+		foreach (shockbox in shockboxes)
 		{
-			if (shockbox.model != "p6_zm_al_shock_box_off" || !isdefined(shockbox.script_string))
+			if (shockbox.model != "p6_zm_al_shock_box_off")
+			{
+				continue;
+			}
+
+			if (shockbox.targetname == "afterlife_interact" && !isdefined(shockbox.script_string))
 			{
 				continue;
 			}
@@ -1368,6 +1376,12 @@ debug_power()
 			shockbox notify("damage", 1, level);
 			wait 0.05;
 		}
+	}
+
+	// Origins: capture every generator (defined in the map script, this file runs on every map)
+	if (isdefined(level.debug_power_map))
+	{
+		[[level.debug_power_map]]();
 	}
 
 	self debug_print("Power on");

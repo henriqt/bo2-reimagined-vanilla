@@ -659,3 +659,8 @@ sndmeleewpnsound()
 {
 	// added to all maps in _zm_reimagined
 }
+
+drop_all_barriers()
+{
+	// all barriers start built (no Carpenter on this map)
+}

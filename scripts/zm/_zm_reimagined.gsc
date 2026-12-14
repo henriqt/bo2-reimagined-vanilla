@@ -587,8 +587,8 @@ on_player_spawned()
 
 			self thread alt_weapon_name_hud();
 
+			self thread primary_weapon_slots_think();
 			self thread additionalprimaryweapon_indicator();
-			self thread additionalprimaryweapon_stowed_weapon_refill();
 
 			if (maps\mp\zombies\_zm_weapons::is_weapon_included("crossbow_zm"))
 			{
@@ -3010,23 +3010,219 @@ alt_weapon_name_hud()
 
 get_weapon_to_take_by_losing_specialty_additionalprimaryweapon()
 {
-	primaries_that_can_be_taken = [];
-	primaries = self getweaponslistprimaries();
-
-	for (i = 0; i < primaries.size; i++)
-	{
-		if (maps\mp\zombies\_zm_weapons::is_weapon_included(primaries[i]) || maps\mp\zombies\_zm_weapons::is_weapon_upgraded(primaries[i]))
-		{
-			primaries_that_can_be_taken[primaries_that_can_be_taken.size] = primaries[i];
-		}
-	}
+	primaries_that_can_be_taken = self get_takeable_primaries();
 
 	if (primaries_that_can_be_taken.size < get_player_weapon_limit(self))
 	{
 		return undefined;
 	}
 
+	// the weapon in the last slot (the Mule Kick slot)
+	if (isdefined(self.primary_weapon_slots))
+	{
+		for (i = self.primary_weapon_slots.size - 1; i >= 0; i--)
+		{
+			if (isinarray(primaries_that_can_be_taken, self.primary_weapon_slots[i]))
+			{
+				return self.primary_weapon_slots[i];
+			}
+		}
+	}
+
 	return primaries_that_can_be_taken[primaries_that_can_be_taken.size - 1];
+}
+
+get_takeable_primaries()
+{
+	primaries_that_can_be_taken = [];
+	primaries = self getweaponslistprimaries();
+
+	for (i = 0; i < primaries.size; i++)
+	{
+		// the Origins revive staff comes and goes with the upgraded staff, it doesn't use a weapon slot
+		if (primaries[i] == "staff_revive_zm")
+		{
+			continue;
+		}
+
+		if (maps\mp\zombies\_zm_weapons::is_weapon_included(primaries[i]) || maps\mp\zombies\_zm_weapons::is_weapon_upgraded(primaries[i]))
+		{
+			primaries_that_can_be_taken[primaries_that_can_be_taken.size] = primaries[i];
+		}
+	}
+
+	return primaries_that_can_be_taken;
+}
+
+// same key for a weapon and its upgrades (Pack-a-Punch, Origins staffs)
+primary_weapon_slot_key(weapon)
+{
+	base = maps\mp\zombies\_zm_weapons::get_base_weapon_name(weapon, 1);
+	tokens = strtok(base, "_");
+	key = "";
+
+	foreach (token in tokens)
+	{
+		if (token.size >= 8 && getsubstr(token, 0, 8) == "upgraded")
+		{
+			continue;
+		}
+
+		if (key != "")
+		{
+			key += "_";
+		}
+
+		key += token;
+	}
+
+	return key;
+}
+
+// Keeps the order the weapons were acquired in, so Mule Kick takes the weapon in the third slot.
+// The engine weapon list changes order when weapons are taken and given back (last stand, Pack-a-Punch),
+// so the vanilla "last weapon in the list" was not always the Mule Kick weapon.
+// A weapon that replaces another (wallbuy, box, Pack-a-Punch) keeps its slot.
+primary_weapon_slots_think()
+{
+	self endon("disconnect");
+
+	self.primary_weapon_slots = [];
+	self.primary_weapon_slots_removed = [];
+
+	while (1)
+	{
+		wait 0.05;
+
+		// weapons are taken and given back during last stand: wait until it is over
+		if (self maps\mp\zombies\_zm_laststand::player_is_in_laststand() || self.sessionstate != "playing")
+		{
+			continue;
+		}
+
+		self primary_weapon_slots_update(self get_takeable_primaries());
+	}
+}
+
+primary_weapon_slots_update(current)
+{
+	slots = self.primary_weapon_slots;
+	removed = [];
+	added = [];
+
+	foreach (weapon in slots)
+	{
+		if (!isinarray(current, weapon))
+		{
+			removed[removed.size] = weapon;
+		}
+	}
+
+	foreach (weapon in current)
+	{
+		if (!isinarray(slots, weapon))
+		{
+			added[added.size] = weapon;
+		}
+	}
+
+	if (removed.size == 0 && added.size == 0)
+	{
+		return;
+	}
+
+	foreach (weapon in added)
+	{
+		base = primary_weapon_slot_key(weapon);
+		index = undefined;
+
+		// same weapon upgraded or downgraded in the same frame
+		for (i = 0; i < removed.size; i++)
+		{
+			if (primary_weapon_slot_key(removed[i]) == base)
+			{
+				index = primary_weapon_slot_index(slots, removed[i]);
+				arrayremoveindex(removed, i);
+				break;
+			}
+		}
+
+		if (isdefined(index))
+		{
+			slots[index] = weapon;
+			continue;
+		}
+
+		// weapon given back after it was taken (Pack-a-Punch, Origins staff upgrade, Mule Kick restore)
+		if (isdefined(self.primary_weapon_slots_removed[base]))
+		{
+			index = self.primary_weapon_slots_removed[base];
+			self.primary_weapon_slots_removed[base] = undefined;
+
+			if (index > slots.size)
+			{
+				index = slots.size;
+			}
+
+			slots = primary_weapon_slot_insert(slots, weapon, index);
+			continue;
+		}
+
+		// weapon swapped for another one in the same frame (wallbuy, box)
+		if (removed.size > 0)
+		{
+			index = primary_weapon_slot_index(slots, removed[0]);
+			arrayremoveindex(removed, 0);
+			slots[index] = weapon;
+			continue;
+		}
+
+		slots[slots.size] = weapon;
+	}
+
+	foreach (weapon in removed)
+	{
+		index = primary_weapon_slot_index(slots, weapon);
+		self.primary_weapon_slots_removed[primary_weapon_slot_key(weapon)] = index;
+		arrayremoveindex(slots, index);
+	}
+
+	self.primary_weapon_slots = slots;
+}
+
+primary_weapon_slot_index(slots, weapon)
+{
+	for (i = 0; i < slots.size; i++)
+	{
+		if (slots[i] == weapon)
+		{
+			return i;
+		}
+	}
+
+	return undefined;
+}
+
+primary_weapon_slot_insert(slots, weapon, index)
+{
+	new_slots = [];
+
+	for (i = 0; i < slots.size; i++)
+	{
+		if (i == index)
+		{
+			new_slots[new_slots.size] = weapon;
+		}
+
+		new_slots[new_slots.size] = slots[i];
+	}
+
+	if (index >= slots.size)
+	{
+		new_slots[new_slots.size] = weapon;
+	}
+
+	return new_slots;
 }
 
 additionalprimaryweapon_indicator()
@@ -3063,154 +3259,6 @@ additionalprimaryweapon_indicator()
 		}
 
 		wait 0.05;
-	}
-}
-
-additionalprimaryweapon_stowed_weapon_refill()
-{
-	self endon("disconnect");
-
-	while (1)
-	{
-		result = self waittill_any_return("weapon_change", "specialty_additionalprimaryweapon_start", "specialty_additionalprimaryweapon_stop", "zmb_empty_clip", "spawned_player");
-
-		if (self hasPerk("specialty_additionalprimaryweapon"))
-		{
-			curr_wep = self getCurrentWeapon();
-
-			if (curr_wep == "none")
-			{
-				continue;
-			}
-
-			primaries = self getWeaponsListPrimaries();
-
-			foreach (primary in primaries)
-			{
-				if (primary != maps\mp\zombies\_zm_weapons::get_nonalternate_weapon(curr_wep))
-				{
-					self thread refill_after_time(primary);
-				}
-				else
-				{
-					self notify(primary + "_reload_stop");
-				}
-			}
-		}
-	}
-}
-
-refill_after_time(primary)
-{
-	self endon(primary + "_reload_stop");
-	self endon("specialty_additionalprimaryweapon_stop");
-	self endon("spawned_player");
-
-	reload_time = weaponReloadTime(primary);
-	reload_amount = undefined;
-
-	if (primary == "m32_zm" || primary == "python_zm" || maps\mp\zombies\_zm_weapons::get_base_weapon_name(primary, 1) == "judge_zm" || maps\mp\zombies\_zm_weapons::get_base_weapon_name(primary, 1) == "870mcs_zm" || maps\mp\zombies\_zm_weapons::get_base_weapon_name(primary, 1) == "ksg_zm")
-	{
-		reload_amount = 1;
-
-		if (maps\mp\zombies\_zm_weapons::get_base_weapon_name(primary, 1) == "ksg_zm" && maps\mp\zombies\_zm_weapons::is_weapon_upgraded(primary))
-		{
-			reload_amount = 2;
-		}
-	}
-
-	if (!isDefined(reload_amount) && reload_time < 1)
-	{
-		reload_time = 1;
-	}
-
-	if (self hasPerk("specialty_fastreload"))
-	{
-		reload_time *= getDvarFloat("perk_weapReloadMultiplier");
-	}
-
-	wait reload_time;
-
-	ammo_clip = self getWeaponAmmoClip(primary);
-	ammo_stock = self getWeaponAmmoStock(primary);
-	missing_clip = weaponClipSize(primary) - ammo_clip;
-	og_ammo_stock = ammo_stock;
-
-	if (missing_clip > ammo_stock)
-	{
-		missing_clip = ammo_stock;
-	}
-
-	if (isDefined(reload_amount) && missing_clip > reload_amount)
-	{
-		missing_clip = reload_amount;
-	}
-
-	dw_primary = weaponDualWieldWeaponName(primary);
-	alt_primary = weaponAltWeaponName(primary);
-
-	ammo_stock -= missing_clip;
-
-	if (dw_primary != "none" && self hasweapon(dw_primary))
-	{
-		dw_ammo_clip = self getWeaponAmmoClip(dw_primary);
-		dw_missing_clip = weaponClipSize(dw_primary) - dw_ammo_clip;
-
-		if (dw_missing_clip > ammo_stock)
-		{
-			dw_missing_clip = ammo_stock;
-		}
-
-		ammo_stock -= dw_missing_clip;
-	}
-
-	if (ammo_stock != og_ammo_stock)
-	{
-		// setWeaponAmmoClip changes dual wield weapon clip ammo of current weapon when called on any dual wield weapon
-		curr_primary = self getCurrentWeapon();
-		curr_dw_primary = weaponDualWieldWeaponName(curr_primary);
-		curr_dw_ammo_clip = 0;
-
-		// save current dual wield weapon clip ammo
-		if (dw_primary != "none" && curr_dw_primary != "none")
-		{
-			curr_dw_ammo_clip = self getWeaponAmmoClip(curr_dw_primary);
-		}
-
-		self setWeaponAmmoClip(primary, ammo_clip + missing_clip);
-
-		if (dw_primary != "none")
-		{
-			self setWeaponAmmoClip(dw_primary, dw_ammo_clip + dw_missing_clip);
-		}
-
-		self setWeaponAmmoStock(primary, ammo_stock);
-
-		// restore current dual wield weapon clip ammo
-		if (dw_primary != "none" && curr_dw_primary != "none")
-		{
-			self setWeaponAmmoClip(curr_dw_primary, curr_dw_ammo_clip);
-		}
-	}
-
-	if (alt_primary != "none" && self hasweapon(alt_primary))
-	{
-		ammo_clip = self getWeaponAmmoClip(alt_primary);
-		ammo_stock = self getWeaponAmmoStock(alt_primary);
-		missing_clip = weaponClipSize(alt_primary) - ammo_clip;
-
-		if (missing_clip > ammo_stock)
-		{
-			missing_clip = ammo_stock;
-		}
-
-		self setWeaponAmmoClip(alt_primary, ammo_clip + missing_clip);
-		self setWeaponAmmoStock(alt_primary, ammo_stock - missing_clip);
-	}
-
-	if (isDefined(reload_amount) && self getWeaponAmmoStock(primary) > 0 && self getWeaponAmmoClip(primary) < weaponClipSize(primary))
-	{
-		self refill_after_time(primary);
 	}
 }
 

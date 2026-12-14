@@ -7,6 +7,7 @@ main()
 {
 	// test command "pieces" (scripts/zm/reimagined/_zm_debug.gsc)
 	level.debug_take_craftable_piece = maps\mp\zombies\_zm_craftables::player_take_piece;
+	level.debug_power_map = ::debug_capture_all_generators;
 
 	// used to give the shield back with the same damage (Tombstone and multiplayer mode respawns)
 	level.zm_shield_set_health_func = maps\mp\zombies\_zm_weap_riotshield_tomb::player_set_shield_health;
@@ -24,6 +25,7 @@ main()
 	replaceFunc(maps\mp\zm_tomb::tomb_custom_electric_cherry_reload_attack, scripts\zm\replaced\zm_tomb::tomb_custom_electric_cherry_reload_attack);
 	replaceFunc(maps\mp\zm_tomb::tomb_custom_electric_cherry_laststand, scripts\zm\replaced\zm_tomb::tomb_custom_electric_cherry_laststand);
 	replaceFunc(maps\mp\zm_tomb::sndmeleewpnsound, scripts\zm\replaced\zm_tomb::sndmeleewpnsound);
+	replaceFunc(maps\mp\zm_tomb::drop_all_barriers, scripts\zm\replaced\zm_tomb::drop_all_barriers);
 	replaceFunc(maps\mp\zm_tomb_gamemodes::init, scripts\zm\replaced\zm_tomb_gamemodes::init);
 	replaceFunc(maps\mp\zm_tomb_main_quest::main_quest_init, scripts\zm\replaced\zm_tomb_main_quest::main_quest_init);
 	replaceFunc(maps\mp\zm_tomb_main_quest::place_staff_in_charger, scripts\zm\replaced\zm_tomb_main_quest::place_staff_in_charger);
@@ -78,11 +80,8 @@ main()
 	replaceFunc(maps\mp\zm_tomb_craftables::staff_fullycrafted, scripts\zm\replaced\zm_tomb_craftables::staff_fullycrafted);
 	replaceFunc(maps\mp\zm_tomb_dig::init_shovel, scripts\zm\replaced\zm_tomb_dig::init_shovel);
 	replaceFunc(maps\mp\zm_tomb_dig::waittill_dug, scripts\zm\replaced\zm_tomb_dig::waittill_dug);
-	replaceFunc(maps\mp\zm_tomb_giant_robot::init_giant_robot_glows, scripts\zm\replaced\zm_tomb_giant_robot::init_giant_robot_glows);
-	replaceFunc(maps\mp\zm_tomb_giant_robot::giant_robot_initial_spawns, scripts\zm\replaced\zm_tomb_giant_robot::giant_robot_initial_spawns);
 	replaceFunc(maps\mp\zm_tomb_giant_robot::robot_cycling, scripts\zm\replaced\zm_tomb_giant_robot::robot_cycling);
 	replaceFunc(maps\mp\zm_tomb_giant_robot::activate_kill_trigger, scripts\zm\replaced\zm_tomb_giant_robot::activate_kill_trigger);
-	replaceFunc(maps\mp\zm_tomb_giant_robot::giant_robot_close_head_entrance, scripts\zm\replaced\zm_tomb_giant_robot::giant_robot_close_head_entrance);
 	replaceFunc(maps\mp\zm_tomb_tank::init, scripts\zm\replaced\zm_tomb_tank::init);
 	replaceFunc(maps\mp\zm_tomb_tank::players_on_tank_update, scripts\zm\replaced\zm_tomb_tank::players_on_tank_update);
 	replaceFunc(maps\mp\zm_tomb_tank::entity_on_tank, scripts\zm\replaced\zm_tomb_tank::entity_on_tank);
@@ -1206,4 +1205,27 @@ spawn_wallbuy_plywood(origin, angles)
 	model4 = spawn("script_model", origin + anglestoforward(angles) * 1 + anglestoright(angles) * 25 + anglestoup(angles) * -15);
 	model4.angles = angles + (0, 180, 0);
 	model4 setmodel("p6_zm_tm_wood_post_thin_01_tall");
+}
+
+// power debug command: capture every generator, the same way the vanilla debug does
+debug_capture_all_generators()
+{
+	if (!isdefined(level.zone_capture) || !isdefined(level.zone_capture.zones))
+	{
+		return;
+	}
+
+	foreach (zone in level.zone_capture.zones)
+	{
+		if (zone ent_flag("player_controlled"))
+		{
+			continue;
+		}
+
+		zone maps\mp\zm_tomb_capture_zones::set_player_controlled_area();
+		zone.n_current_progress = 100;
+		zone maps\mp\zm_tomb_capture_zones::generator_state_power_up();
+		level setclientfield(zone.script_noteworthy, zone.n_current_progress / 100);
+		wait 0.05;
+	}
 }

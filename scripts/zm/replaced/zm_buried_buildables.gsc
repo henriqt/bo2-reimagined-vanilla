@@ -126,6 +126,21 @@ init_buildables(buildablesenabledlist)
 		level.buildable_piece_counts[2] = 13;
 	}
 
+	// every table says "build" (vanilla used the generic "add part" prompt)
+	// the "took" message only exists in the other modes, where the equipment is bought
+	bought_turbine = &"NULL_EMPTY";
+	bought_springpad = &"NULL_EMPTY";
+	bought_subwoofer = &"NULL_EMPTY";
+	bought_headchopper = &"NULL_EMPTY";
+
+	if (!is_classic())
+	{
+		bought_turbine = &"ZOMBIE_BOUGHT_TURBINE";
+		bought_springpad = &"ZM_BURIED_BOUGHT_SPRINGPAD";
+		bought_subwoofer = &"ZM_BURIED_BOUGHT_SUBWOOFER";
+		bought_headchopper = &"ZM_BURIED_BOUGHT_HEADCHOPPER";
+	}
+
 	if (isinarray(buildablesenabledlist, "sq_common"))
 	{
 		add_zombie_buildable("sq_common", level.str_buildables_build, level.str_buildables_building);
@@ -158,25 +173,25 @@ init_buildables(buildablesenabledlist)
 
 	if (isinarray(buildablesenabledlist, "turbine"))
 	{
-		add_zombie_buildable("turbine", &"ZOMBIE_BUILD_TURBINE", level.str_buildables_building, &"ZOMBIE_BOUGHT_TURBINE");
+		add_zombie_buildable("turbine", &"ZOMBIE_BUILD_TURBINE", level.str_buildables_building, bought_turbine);
 		add_zombie_buildable_vox_category("turbine", "trb");
 	}
 
 	if (isinarray(buildablesenabledlist, "springpad_zm"))
 	{
-		add_zombie_buildable("springpad_zm", &"ZM_BURIED_BUILD_SPRINGPAD", level.str_buildables_building, &"ZM_BURIED_BOUGHT_SPRINGPAD");
+		add_zombie_buildable("springpad_zm", &"ZM_BURIED_BUILD_SPRINGPAD", level.str_buildables_building, bought_springpad);
 		add_zombie_buildable_vox_category("springpad_zm", "stm");
 	}
 
 	if (isinarray(buildablesenabledlist, "subwoofer_zm"))
 	{
-		add_zombie_buildable("subwoofer_zm", &"ZM_BURIED_BUILD_SUBWOOFER", level.str_buildables_building, &"ZM_BURIED_BOUGHT_SUBWOOFER");
+		add_zombie_buildable("subwoofer_zm", &"ZM_BURIED_BUILD_SUBWOOFER", level.str_buildables_building, bought_subwoofer);
 		add_zombie_buildable_vox_category("subwoofer_zm", "sw");
 	}
 
 	if (isinarray(buildablesenabledlist, "headchopper_zm"))
 	{
-		add_zombie_buildable("headchopper_zm", &"ZM_BURIED_BUILD_HEADCHOPPER", level.str_buildables_building, &"ZM_BURIED_BOUGHT_HEADCHOPPER");
+		add_zombie_buildable("headchopper_zm", &"ZM_BURIED_BUILD_HEADCHOPPER", level.str_buildables_building, bought_headchopper);
 		add_zombie_buildable_vox_category("headchopper_zm", "hc");
 	}
 

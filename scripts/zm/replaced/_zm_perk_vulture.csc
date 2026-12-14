@@ -1,117 +1,72 @@
 #include clientscripts\mp\zombies\_zm_perk_vulture;
 #include clientscripts\mp\_utility;
 #include clientscripts\mp\zombies\_zm_utility;
-#include clientscripts\mp\_audio;
-#include clientscripts\mp\zombies\_zm_perks;
-#include clientscripts\mp\_visionset_mgr;
-#include clientscripts\mp\_filter;
 
-vulture_vision_enable(localclientnumber)
+// vanilla, except it only uses the perk machine structs of the current mode
+// (the map also has the Survival and Grief perk structs, so the glow showed up at their spots)
+vulture_vision_init(localclientnumber, b_first_run)
 {
-	if (isdefined(level.perk_vulture.vulture_vision_fx_list[localclientnumber]))
+	if (!isdefined(b_first_run))
 	{
-		vulture_vision_disable(localclientnumber);
+		b_first_run = 0;
 	}
 
-	level.perk_vulture.vulture_vision_fx_list[localclientnumber] = spawnstruct();
-	s_temp = level.perk_vulture.vulture_vision_fx_list[localclientnumber];
-	s_temp.player_ent = self;
-	s_temp.fx_list = [];
-	s_temp.fx_list_wallbuy = [];
-	s_temp.fx_list_special = [];
-
-	foreach (powerup in level.perk_vulture.vulture_vision.powerups)
+	if (!isdefined(level.perk_vulture.vulture_vision))
 	{
-		powerup _powerup_drop_fx_enable(localclientnumber);
-	}
+		level.perk_vulture.vulture_vision = spawnstruct();
+		level.perk_vulture.vulture_vision.perk_machines = [];
+		level.perk_vulture.vulture_vision.mystery_box = [];
+		level.perk_vulture.vulture_vision.powerups = [];
+		level.perk_vulture.vulture_vision.actors_eye_glow = [];
+		level.perk_vulture.vulture_vision.custom = [];
+		vulture_vision_update_wallbuy_list(localclientnumber, b_first_run);
+		setup_perk_machine_fx();
+		a_perk_machines = getstructarray("zm_perk_machine", "targetname");
 
-	foreach (zombie in level.perk_vulture.vulture_vision.actors_eye_glow)
-	{
-		zombie _zombie_eye_glow_enable(localclientnumber);
-	}
-
-	self.perk_vulture = s_temp;
-	level.perk_vulture.fx_array[localclientnumber] = s_temp;
-
-	enable_filter_zm_turned(self, 0, 0);
-	self setsonarattachmentenabled(1);
-
-	self thread vulture_perk_ir_think(localclientnumber);
-}
-
-vulture_vision_disable(localclientnumber)
-{
-	b_removed_fx = 0;
-
-	if (isdefined(level.perk_vulture.vulture_vision_fx_list[localclientnumber]))
-	{
-		if (isdefined(level.perk_vulture.vulture_vision_fx_list[localclientnumber].fx_list))
+		foreach (struct in a_perk_machines)
 		{
-			foreach (n_fx_id in level.perk_vulture.vulture_vision_fx_list[localclientnumber].fx_list)
+			if (vulture_perk_struct_in_current_mode(struct))
 			{
-				deletefx(localclientnumber, n_fx_id, 1);
+				level.perk_vulture.vulture_vision.perk_machines[struct.script_noteworthy] = struct;
 			}
 		}
 
-		if (isdefined(level.perk_vulture.vulture_vision_fx_list[localclientnumber].fx_list_wallbuy))
+		level.perk_vulture.vulture_vision_enabled = 1;
+		level thread wallbuy_update_listener(localclientnumber);
+	}
+}
+
+// same rule the server uses to spawn the machines (perk_machine_spawn_init)
+vulture_perk_struct_in_current_mode(struct)
+{
+	if (!isdefined(struct.script_string))
+	{
+		return 1;
+	}
+
+	gametype = level.scr_zm_ui_gametype;
+	location = level.scr_zm_map_start_location;
+
+	if (is_encounter())
+	{
+		gametype = "zgrief";
+	}
+
+	if (location == "default" || location == "")
+	{
+		location = "processing";
+	}
+
+	match_string = gametype + "_perks_" + location;
+	tokens = strtok(struct.script_string, " ");
+
+	foreach (token in tokens)
+	{
+		if (token == match_string)
 		{
-			foreach (n_fx_id in level.perk_vulture.vulture_vision_fx_list[localclientnumber].fx_list_wallbuy)
-			{
-				deletefx(localclientnumber, n_fx_id, 1);
-			}
-		}
-
-		if (isdefined(level.perk_vulture.vulture_vision_fx_list[localclientnumber].fx_list_special))
-		{
-			foreach (n_fx_id in level.perk_vulture.vulture_vision_fx_list[localclientnumber].fx_list_special)
-			{
-				deletefx(localclientnumber, n_fx_id, 1);
-			}
-
-			level.perk_vulture.vulture_vision_fx_list[localclientnumber] = undefined;
+			return 1;
 		}
 	}
 
-	foreach (powerup in level.perk_vulture.vulture_vision.powerups)
-	{
-		powerup _powerup_drop_fx_disable(localclientnumber);
-	}
-
-	foreach (zombie in level.perk_vulture.vulture_vision.actors_eye_glow)
-	{
-		zombie _zombie_eye_glow_disable(localclientnumber);
-	}
-
-	disable_filter_zm_turned(self, 0, 0);
-	self setsonarattachmentenabled(0);
-
-	level notify("vulture_perk_ir_stop");
-}
-
-vulture_perk_ir_think(localclientnumber)
-{
-	level endon("vulture_perk_ir_stop");
-
-	while (1)
-	{
-		level waittill("vulture_perk_ir_disable");
-
-		disable_filter_zm_turned(self, 0, 0);
-		self setsonarattachmentenabled(0);
-
-		level waittill("vulture_perk_ir_enable");
-
-		enable_filter_zm_turned(self, 0, 0);
-		self setsonarattachmentenabled(1);
-	}
-}
-
-vulture_vision_update_wallbuy_list(localclientnumber, b_first_run)
-{
-	// removed
-}
-
-vulture_vision_mystery_box(localclientnumber, oldval, newval, bnewent, binitialsnap, fieldname, bwasdemojump)
-{
-	// removed
+	return 0;
 }

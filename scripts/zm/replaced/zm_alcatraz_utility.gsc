@@ -145,3 +145,8 @@ alcatraz_audio_get_mod_type_override(impact, mod, weapon, zombie, instakill, dis
 
 	return str_mod_final;
 }
+
+drop_all_barriers()
+{
+	// all barriers start built (no Carpenter on this map)
+}
