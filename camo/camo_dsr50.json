@@ -195,11 +195,11 @@
 					"materialOverrides": [
 						{
 							"baseMaterial": "mc/mtl_t6_wpn_sniper_dsr50_camo2",
-							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+							"camoMaterial": "mc/mtl_weapon_camo_bacon_alt"
 						},
 						{
 							"baseMaterial": "mc/mtl_t6_wpn_sniper_dsr50_scope_camo2",
-							"camoMaterial": "mc/mtl_weapon_camo_mystic_alt_1"
+							"camoMaterial": "mc/mtl_weapon_camo_bacon_alt_1"
 						},
 						{
 							"baseMaterial": "mc/mtl_t6_attach_tritium_red_glo",
@@ -211,9 +211,9 @@
 						}
 					],
 					"shaderConsts": [
-						6.5,
-						6.5,
-						0.6000000238418579,
+						6.0,
+						6.0,
+						0.0,
 						1.0,
 						0.0,
 						0.0,

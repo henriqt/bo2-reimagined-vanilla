@@ -158,7 +158,7 @@
                     "materialOverrides": [
                         {
                             "baseMaterial": "mc/mtl_t6_wpn_ar_m16_camo2",
-                            "camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+                            "camoMaterial": "mc/mtl_weapon_camo_bacon_alt"
                         }
                     ],
                     "shaderConsts": [

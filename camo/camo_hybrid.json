@@ -162,17 +162,17 @@
                     "materialOverrides": [
                         {
                             "baseMaterial": "mc/mtl_t6_attach_optic_combo_camo2",
-                            "camoMaterial": "mc/mtl_weapon_camo_mystic_alt"
+                            "camoMaterial": "mc/mtl_weapon_camo_bacon_alt_1"
                         },
                         {
                             "baseMaterial": "mc/mtl_t6_attach_optic_combo",
-                            "camoMaterial": "mc/mtl_weapon_camo_mystic_alt_1"
+                            "camoMaterial": "mc/mtl_weapon_camo_bacon_alt"
                         }
                     ],
                     "shaderConsts": [
-                        6.5,
-                        6.5,
-                        0.6000000238418579,
+                        4.0,
+                        4.0,
+                        0.0,
                         1.0,
                         0.0,
                         0.0,
