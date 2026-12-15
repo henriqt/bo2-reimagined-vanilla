@@ -75,7 +75,7 @@
 	},
 	"textures": [
 		{
-			"image": "menu_zm_prison_zsurvival_cellblock",
+			"image": "menu_zm_prison_zsurvival_docks",
 			"isMatureContent": false,
 			"name": "colorMap",
 			"samplerState": {

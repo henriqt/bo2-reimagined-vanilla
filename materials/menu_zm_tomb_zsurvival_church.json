@@ -75,7 +75,7 @@
 	},
 	"textures": [
 		{
-			"image": "menu_zm_tomb_zsurvival_tomb",
+			"image": "menu_zm_tomb_zsurvival_church",
 			"isMatureContent": false,
 			"name": "colorMap",
 			"samplerState": {

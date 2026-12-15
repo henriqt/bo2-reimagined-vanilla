@@ -75,7 +75,7 @@
 	},
 	"textures": [
 		{
-			"image": "menu_zm_buried_zsurvival_street",
+			"image": "menu_zm_buried_zsurvival_maze",
 			"isMatureContent": false,
 			"name": "colorMap",
 			"samplerState": {
