@@ -278,21 +278,6 @@ sq_give_player_perks(perks, v_fireball_start_loc, n_fireball_exploder)
 	}
 }
 
-sq_is_weapon_sniper(str_weapon)
-{
-	a_snipers = array("dsr50", "as50", "svu");
-
-	foreach (str_sniper in a_snipers)
-	{
-		if (issubstr(str_weapon, str_sniper))
-		{
-			return true;
-		}
-	}
-
-	return false;
-}
-
 // navcard trigger as soon as the table is built
 navcomputer_waitfor_navcard_after_built()
 {

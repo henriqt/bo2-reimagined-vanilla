@@ -1191,47 +1191,6 @@ check_for_team_change()
 	}
 }
 
-last_stand_pistol_rank_init()
-{
-	// vanilla last stand pistol order (Tac-45 listed with the M1911)
-	level.pistol_values = [];
-	level.pistol_values[level.pistol_values.size] = "fnp45_zm";
-	level.pistol_values[level.pistol_values.size] = "m1911_zm";
-	level.pistol_values[level.pistol_values.size] = "c96_zm";
-	level.pistol_values[level.pistol_values.size] = "cz75_zm";
-	level.pistol_values[level.pistol_values.size] = "cz75dw_zm";
-	level.pistol_values[level.pistol_values.size] = "kard_zm";
-	level.pistol_values[level.pistol_values.size] = "fiveseven_zm";
-	level.pistol_values[level.pistol_values.size] = "beretta93r_zm";
-	level.pistol_values[level.pistol_values.size] = "beretta93r_extclip_zm";
-	level.pistol_values[level.pistol_values.size] = "fivesevendw_zm";
-	level.pistol_values[level.pistol_values.size] = "rnma_zm";
-	level.pistol_values[level.pistol_values.size] = "python_zm";
-	level.pistol_values[level.pistol_values.size] = "judge_zm";
-	level.pistol_values[level.pistol_values.size] = "cz75_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "cz75dw_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "kard_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "fiveseven_upgraded_zm";
-	level.pistol_value_solo_replace_below = level.pistol_values.size - 1;
-	level.pistol_values[level.pistol_values.size] = "fnp45_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "m1911_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "c96_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "beretta93r_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "beretta93r_extclip_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "fivesevendw_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "rnma_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "python_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "judge_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "ray_gun_zm";
-	level.pistol_values[level.pistol_values.size] = "raygun_mark2_zm";
-	level.pistol_values[level.pistol_values.size] = "freezegun_zm";
-	level.pistol_values[level.pistol_values.size] = "ray_gun_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "raygun_mark2_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "freezegun_upgraded_zm";
-	level.pistol_values[level.pistol_values.size] = "microwavegundw_zm";
-	level.pistol_values[level.pistol_values.size] = "microwavegundw_upgraded_zm";
-}
-
 last_stand_best_pistol()
 {
 	pistol_array = [];
@@ -1310,8 +1269,6 @@ can_track_ammo(weap)
 		case "none":
 		case "no_hands_zm":
 		case "lower_equip_gasmask_zm":
-		case "crossbow_zm":
-		case "crossbow_upgraded_zm":
 		case "humangun_zm":
 		case "humangun_upgraded_zm":
 		case "equip_gasmask_zm":
@@ -1597,55 +1554,22 @@ actor_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon, 
 		attacker thread maps\mp\gametypes_zm\_weapons::checkhit(weapon);
 	}
 
-	if (issubstr(weapon, "metalstorm") && final_damage > 0)
-	{
-		if (issubstr(weapon, "upgraded"))
-		{
-			// do same damage through penetration
-			if (isdefined(attacker.chargeshotlevel))
-			{
-				final_damage = 2000 * attacker.chargeshotlevel;
-
-				if (is_headshot(weapon, shitloc, meansofdeath))
-				{
-					final_damage = int(final_damage * 1.5);
-				}
-			}
-		}
-		else
-		{
-			// do same damage through penetration
-			if (isdefined(attacker.chargeshotlevel))
-			{
-				final_damage = 1000 * attacker.chargeshotlevel;
-
-				if (is_headshot(weapon, shitloc, meansofdeath))
-				{
-					final_damage = int(final_damage * 1.5);
-				}
-			}
-		}
-	}
-
 	if (isplayer(attacker))
 	{
-		// Rebalance: Double Tap 2.0 keeps the vanilla double shot and fire rate,
-		// but each bullet deals 80% damage; Deadshot adds +25% on headshots. Both on a headshot = vanilla Double Tap damage (0.8 * 1.25 = 1)
+		// Double Tap 2.0: vanilla double shot and fire rate, 80% damage per bullet;
+		// Deadshot adds 25% on headshots (both together = vanilla damage, 0.8 * 1.25)
 		if (meansofdeath == "MOD_PISTOL_BULLET" || meansofdeath == "MOD_RIFLE_BULLET")
 		{
-			if (!issubstr(weapon, "metalstorm"))
+			if (attacker hasperk("specialty_rof"))
 			{
-				if (attacker hasperk("specialty_rof"))
-				{
-					final_damage *= 0.8;
-				}
+				final_damage *= 0.8;
+			}
 
-				if (attacker hasperk("specialty_deadshot") && is_headshot(weapon, shitloc, meansofdeath))
+			if (attacker hasperk("specialty_deadshot") && is_headshot(weapon, shitloc, meansofdeath))
+			{
+				if (!issubstr(weaponclass(weapon), "spread") || maps\mp\zombies\_zm_weapons::get_base_weapon_name(weapon, 1) == "ksg_zm")
 				{
-					if (!issubstr(weaponclass(weapon), "spread") || maps\mp\zombies\_zm_weapons::get_base_weapon_name(weapon, 1) == "ksg_zm")
-					{
-						final_damage *= 1.25;
-					}
+					final_damage *= 1.25;
 				}
 			}
 		}
@@ -2335,11 +2259,6 @@ player_damage_override(einflictor, eattacker, idamage, idflags, smeansofdeath, s
 		}
 
 		idamage = 75;
-
-		if (sweapon == "titus6_explosive_dart_zm" || sweapon == "titus6_explosive_dart_upgraded_zm")
-		{
-			idamage = 15;
-		}
 	}
 
 	finaldamage = idamage;
@@ -2743,7 +2662,7 @@ last_stand_pistol_swap()
 
 	// Vanilla last stand pistol ammo:
 	// solo pistol (Mustang & Sally) = full clip + 2 reserve clips (Reimagined gave only the clip);
-	// Ray Gun = clip only; Mark 2 and other pistols = clip + up to 2 reserve clips (Reimagined treated the Mark 2 like the Ray Gun)
+	// Ray Gun = clip only; Mark 2 and other pistols = clip + up to 2 reserve clips
 	if (is_true(self._special_solo_pistol_swap) || self.laststandpistol == level.default_solo_laststandpistol && !self.hadpistol)
 	{
 		self._special_solo_pistol_swap = 0;

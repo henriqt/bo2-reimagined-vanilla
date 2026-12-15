@@ -233,14 +233,6 @@ offset_model(weaponname)
 	{
 		model_offset = (7, 0, 0);
 	}
-	else if (weaponname == "insas_zm")
-	{
-		model_offset = (3, 0, 1);
-	}
-	else if (weaponname == "vector_zm")
-	{
-		model_offset = (6.5, 0, 2);
-	}
 
 	self.parent_struct.origin += (anglestoforward(self.parent_struct.angles) * model_offset[0]) + (anglestoright(self.parent_struct.angles) * model_offset[1]) + (anglestoup(self.parent_struct.angles) * model_offset[2]);
 }

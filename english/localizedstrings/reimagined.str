@@ -1129,12 +1129,6 @@ LANG_ENGLISH        "The Afterburner Adjustable Stock"
 REFERENCE           ZMWEAPON_MP44_UPGRADED
 LANG_ENGLISH        "Spatz-447"
 
-REFERENCE           ZMWEAPON_MP44_FASTADS
-LANG_ENGLISH        "STG-44 Quickdraw Handle"
-
-REFERENCE           ZMWEAPON_MP44_FASTADS_UPGRADED
-LANG_ENGLISH        "Spatz-447 Quickdraw Handle"
-
 REFERENCE           ZMWEAPON_ACIDGAT
 LANG_ENGLISH        "Acidgat"
 
@@ -1180,56 +1174,8 @@ LANG_ENGLISH        "Meat"
 REFERENCE           ZOMBIE_ITEM_HEAD
 LANG_ENGLISH        "Head"
 
-REFERENCE           ZMWEAPON_FNP45_UPGRADED
-LANG_ENGLISH        "Toughguy & Crybaby"
-
-REFERENCE           ZMWEAPON_INSAS_UPGRADED
-LANG_ENGLISH        "Modern Sub Machine Catastrophe"
-
-REFERENCE           ZMWEAPON_VECTOR_UPGRADED
-LANG_ENGLISH        "Matrix K1000"
-
-REFERENCE           ZMWEAPON_VECTOR_EXTCLIP_UPGRADED
-LANG_ENGLISH        "Matrix K1000 Extended Clip"
-
-REFERENCE           ZMWEAPON_MP7_UPGRADED
-LANG_ENGLISH        "Matter Penetrator 700"
-
-REFERENCE           WEAPON_PEACEKEEPER
-LANG_ENGLISH        "Peacekeeper"
-
-REFERENCE           ZMWEAPON_PEACEKEEPER_UPGRADED
-LANG_ENGLISH        "Warmonger"
-
-REFERENCE           ZMWEAPON_SIG556_UPGRADED
-LANG_ENGLISH        "FBI-667"
-
-REFERENCE           ZMWEAPON_SIG556_GL_UPGRADED
-LANG_ENGLISH        "FBI-667 Grenade Launcher"
-
-REFERENCE           ZMWEAPON_SA58_UPGRADED
-LANG_ENGLISH        "WN OTW"
-
-REFERENCE           ZMWEAPON_MK48_UPGRADED
-LANG_ENGLISH        "HtMk 4800"
-
-REFERENCE           ZMWEAPON_QBB95_UPGRADED
-LANG_ENGLISH        "RCC MTX"
-
-REFERENCE           ZMWEAPON_AS50_UPGRADED
-LANG_ENGLISH        "Xtreme Pain Releaser 5000"
-
 REFERENCE           ZMWEAPON_SLIPGUN_UPGRADED
 LANG_ENGLISH        "Sliquidizer"
-
-REFERENCE           ZMWEAPON_METALSTORM_UPGRADED
-LANG_ENGLISH        "Tempest PTR"
-
-REFERENCE           ZMWEAPON_TITUS_UPGRADED
-LANG_ENGLISH        "Augustus-9"
-
-REFERENCE           ZMWEAPON_TITUS6_UPGRADED
-LANG_ENGLISH        "Augustus-9 Buckshot"
 
 // HINT STRINGS
 
@@ -1263,15 +1209,6 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 for Semtex Grenades [Cost: &&1]"
 REFERENCE           ZOMBIE_WEAPON_SARITCH
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 for SMR [Cost: &&1]"
 
-REFERENCE           ZOMBIE_WEAPON_INSAS
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 for MSMC [Cost: &&1]"
-
-REFERENCE           ZOMBIE_WEAPON_VECTOR
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 for Vector K10 [Cost: &&1]"
-
-REFERENCE           ZOMBIE_WEAPON_SIG556
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 for SWAT-556 [Cost: &&1]"
-
 REFERENCE           ZOMBIE_WEAPON_EVOSKORPION
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 for Skorpion EVO [Cost: &&1]"
 
@@ -1283,21 +1220,6 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 for MG08/15 [Cost: &&1]"
 
 REFERENCE           ZOMBIE_WEAPON_KSG
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 for KSG [Cost: &&1]"
-
-REFERENCE           ZOMBIE_WEAPON_BOUNCINGBETTY
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 for Bouncing Betty [Cost: &&1]"
-
-REFERENCE           ZOMBIE_BOUNCINGBETTY_PICKUP
-LANG_ENGLISH        "Hold ^3&&1^7 to pick up Bouncing Betty"
-
-REFERENCE           ZOMBIE_BOUNCINGBETTY_HOWTO
-LANG_ENGLISH        "Press ^3[{+actionslot 4}]^7 to equip ^3[{+attack}]^7 to place a Bouncing Betty"
-
-REFERENCE           MP_TACTICAL_INSERTION_PICKUP
-LANG_ENGLISH        "Hold ^3&&1^7 to pick up Tactical Insertion"
-
-REFERENCE           PLATFORM_PRESS_TO_CANCEL_TACTICAL_INSERTION
-LANG_ENGLISH        "Press ^3[{+gostand}]^7 to cancel Tactical Insertion"
 
 REFERENCE           ZOMBIE_PERK_QUICKREVIVE
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 for Quick Revive [Cost: &&1]"
@@ -1416,12 +1338,6 @@ LANG_ENGLISH        "Hold ^3[{+activate}]^7 to take Head Chopper [Cost: &&1]"
 
 REFERENCE           ZM_BURIED_BOUGHT_HEADCHOPPER
 LANG_ENGLISH        "Took Head Chopper"
-
-REFERENCE           ZM_BURIED_PU_VECTOR
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 for Vector K10 Chalk"
-
-REFERENCE           ZM_BURIED_WB_VECTOR
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to draw Vector K10 Wallbuy"
 
 REFERENCE           ZM_BURIED_WB_PDW57
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to draw PDW-57 Wallbuy"

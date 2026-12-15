@@ -107,10 +107,6 @@ init_spawnable_weapon_upgrade()
 			}
 		}
 
-		// mapents keep the Reimagined weapon name (so the mod.ff .csc finds the chalk fx),
-		// but the wallbuy gives the vanilla weapon
-		spawn_list[i].zombie_weapon_upgrade = get_original_wallbuy_weapon(spawn_list[i].zombie_weapon_upgrade);
-
 		precachemodel(target_struct.model);
 		unitrigger_stub = spawnstruct();
 		unitrigger_stub.origin = spawn_list[i].origin;
@@ -188,11 +184,6 @@ init_spawnable_weapon_upgrade()
 			unitrigger_stub.prompt_and_visibility_func = maps\mp\zombies\_zm_weap_claymore::claymore_unitrigger_update_prompt;
 			maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(unitrigger_stub, maps\mp\zombies\_zm_weap_claymore::buy_claymores);
 		}
-		else if (unitrigger_stub.zombie_weapon_upgrade == "bouncingbetty_zm")
-		{
-			unitrigger_stub.prompt_and_visibility_func = scripts\zm\reimagined\_zm_weap_bouncingbetty::betty_unitrigger_update_prompt;
-			maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(unitrigger_stub, scripts\zm\reimagined\_zm_weap_bouncingbetty::buy_betties);
-		}
 		else
 		{
 			if (is_lethal_grenade(unitrigger_stub.zombie_weapon_upgrade))
@@ -212,46 +203,6 @@ init_spawnable_weapon_upgrade()
 
 	level._spawned_wallbuys = spawn_list;
 	tempmodel delete();
-}
-
-// Reimagined weapons that replaced the vanilla wallbuy weapons
-get_original_wallbuy_weapon(weapon)
-{
-	original = undefined;
-
-	switch (weapon)
-	{
-		case "insas_zm":
-			original = "mp5k_zm";
-			break;
-
-		case "vector_zm":
-			original = "ak74u_zm";
-			break;
-
-		case "sig556_zm":
-			original = "m16_zm";
-			break;
-
-		case "saritch_zm":
-			original = "m14_zm";
-			break;
-
-		case "ballista_zm":
-			if (level.script != "zm_tomb")
-			{
-				original = "rottweil72_zm";
-			}
-
-			break;
-	}
-
-	if (isdefined(original) && isdefined(level.zombie_weapons[original]))
-	{
-		return original;
-	}
-
-	return weapon;
 }
 
 add_dynamic_wallbuy(weapon, wallbuy, pristine)
@@ -309,7 +260,7 @@ add_dynamic_wallbuy(weapon, wallbuy, pristine)
 
 	if (!is_melee_weapon(weapon))
 	{
-		if (pristine || weapon == "claymore_zm" || weapon == "bouncingbetty_zm")
+		if (pristine || weapon == "claymore_zm")
 		{
 			unitrigger_stub.hint_string = get_weapon_hint(weapon);
 		}
@@ -343,11 +294,6 @@ add_dynamic_wallbuy(weapon, wallbuy, pristine)
 	{
 		unitrigger_stub.prompt_and_visibility_func = maps\mp\zombies\_zm_weap_claymore::claymore_unitrigger_update_prompt;
 		maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(unitrigger_stub, maps\mp\zombies\_zm_weap_claymore::buy_claymores);
-	}
-	else if (weapon == "bouncingbetty_zm")
-	{
-		unitrigger_stub.prompt_and_visibility_func = scripts\zm\reimagined\_zm_weap_bouncingbetty::betty_unitrigger_update_prompt;
-		maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(unitrigger_stub, scripts\zm\reimagined\_zm_weap_bouncingbetty::buy_betties);
 	}
 	else
 	{
@@ -622,12 +568,6 @@ weapon_give(weapon, is_upgrade, magic_box, nosound)
 	else if (weapon == "claymore_zm")
 	{
 		self thread maps\mp\zombies\_zm_weap_claymore::claymore_setup();
-		self play_weapon_vo(weapon, magic_box);
-		return;
-	}
-	else if (weapon == "bouncingbetty_zm")
-	{
-		self thread scripts\zm\reimagined\_zm_weap_bouncingbetty::betty_setup();
 		self play_weapon_vo(weapon, magic_box);
 		return;
 	}
@@ -1048,7 +988,6 @@ weaponobjects_on_player_connect_override_internal()
 {
 	self maps\mp\gametypes_zm\_weaponobjects::createbasewatchers();
 	self createclaymorewatcher_zm();
-	self createbettywatcher_zm();
 
 	for (i = 0; i < level.retrievable_knife_init_names.size; i++)
 	{
@@ -1077,48 +1016,9 @@ weaponobjects_on_player_connect_override_internal()
 	self notify("weapon_watchers_created");
 }
 
-createbettywatcher_zm()
-{
-	watcher = self maps\mp\gametypes_zm\_weaponobjects::createuseweaponobjectwatcher("bouncingbetty", "bouncingbetty_zm", self.team);
-	watcher.onspawnretrievetriggers = scripts\zm\reimagined\_zm_weap_bouncingbetty::on_spawn_retrieve_trigger;
-	watcher.adjusttriggerorigin = scripts\zm\reimagined\_zm_weap_bouncingbetty::adjust_trigger_origin;
-	watcher.pickup = level.pickup_betties;
-	watcher.pickup_trigger_listener = level.pickup_betties_trigger_listener;
-	watcher.skip_weapon_object_damage = 1;
-	watcher.headicon = 0;
-	watcher.watchforfire = 1;
-	watcher.detonate = ::bettydetonate;
-	watcher.ondamage = level.betties_on_damage;
-}
-
-bettydetonate(attacker, weaponname)
-{
-	from_emp = isempweapon(weaponname);
-
-	if (from_emp)
-	{
-		self delete();
-		return;
-	}
-
-	if (isdefined(attacker))
-	{
-		self detonate(attacker);
-	}
-	else if (isdefined(self.owner) && isplayer(self.owner))
-	{
-		self detonate(self.owner);
-	}
-	else
-	{
-		self detonate();
-	}
-}
-
 setupretrievablehintstrings()
 {
 	maps\mp\gametypes_zm\_weaponobjects::createretrievablehint("claymore", &"ZOMBIE_CLAYMORE_PICKUP");
-	maps\mp\gametypes_zm\_weaponobjects::createretrievablehint("bouncingbetty", &"ZOMBIE_BOUNCINGBETTY_PICKUP");
 }
 
 createballisticknifewatcher_zm(name, weapon)
@@ -1319,30 +1219,6 @@ get_nonalternate_weapon(altweapon)
 		return alt;
 	}
 
-	if (issubstr(altweapon, "metalstorm"))
-	{
-		alt = "metalstorm_mms_zm";
-
-		if (issubstr(altweapon, "upgraded"))
-		{
-			alt = "metalstorm_mms_upgraded_zm";
-		}
-
-		return alt;
-	}
-
-	if (issubstr(altweapon, "titus6"))
-	{
-		alt = "titus6_zm";
-
-		if (issubstr(altweapon, "upgraded"))
-		{
-			alt = "titus6_upgraded_zm";
-		}
-
-		return alt;
-	}
-
 	if (issubstr(altweapon, "slip"))
 	{
 		alt = "slipgun_zm";
@@ -1362,18 +1238,6 @@ get_nonalternate_weapon(altweapon)
 		if (issubstr(altweapon, "upgraded"))
 		{
 			alt = "blundersplat_upgraded_zm";
-		}
-
-		return alt;
-	}
-
-	if (issubstr(altweapon, "crossbow"))
-	{
-		alt = "crossbow_zm";
-
-		if (issubstr(altweapon, "upgraded"))
-		{
-			alt = "crossbow_upgraded_zm";
 		}
 
 		return alt;

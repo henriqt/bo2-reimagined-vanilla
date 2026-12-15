@@ -8,6 +8,7 @@ main()
 	// test command "pieces" (scripts/zm/reimagined/_zm_debug.gsc)
 	level.debug_take_craftable_piece = maps\mp\zombies\_zm_craftables::player_take_piece;
 	level.debug_power_map = ::debug_capture_all_generators;
+	level.debug_ee_portal_func = ::debug_ee_portal;
 
 	// used to give the shield back with the same damage (Tombstone and multiplayer mode respawns)
 	level.zm_shield_set_health_func = maps\mp\zombies\_zm_weap_riotshield_tomb::player_set_shield_health;
@@ -138,7 +139,6 @@ main()
 	level._effect["fire_ug_impact_exp_sm"] = loadfx("weapon/zmb_staff/fx_zmb_staff_fire_ug_impact_exp_sm");
 	level._effect["fire_ug_impact_exp_loop"] = loadfx("weapon/zmb_staff/fx_zmb_staff_fire_ug_impact_exp_loop");
 
-	maps\mp\_explosive_bolt::init();
 	register_clientfields();
 }
 
@@ -1053,88 +1053,6 @@ craftablestub_update_prompt(player, unitrigger)
 	return true;
 }
 
-random_perk_machine_watch_fire_sale()
-{
-	machines = getentarray("random_perk_machine", "targetname");
-
-	foreach (machine in machines)
-	{
-		machine.is_temp_ball_location = 0;
-	}
-
-	while (1)
-	{
-		level waittill("powerup fire sale");
-
-		level._random_zombie_perk_old_cost = level._random_zombie_perk_cost;
-		level._random_zombie_perk_cost = 250;
-
-		foreach (machine in machines)
-		{
-			if (!machine.is_current_ball_location)
-			{
-				machine thread show_temp_random_perk_machine();
-			}
-			else
-			{
-				machine thread random_perk_machine_fire_sale_fix();
-			}
-		}
-
-		level waittill("fire_sale_off");
-
-		level._random_zombie_perk_cost = level._random_zombie_perk_old_cost;
-
-		foreach (machine in machines)
-		{
-			if (machine.is_temp_ball_location)
-			{
-				machine thread hide_temp_random_perk_machine();
-			}
-		}
-	}
-}
-
-random_perk_machine_fire_sale_fix()
-{
-	level endon("fire_sale_off");
-
-	level waittill("random_perk_moving");
-	waittillframeend;
-
-	level.random_perk_start_machine.is_temp_ball_location = 0;
-
-	self thread show_temp_random_perk_machine();
-}
-
-show_temp_random_perk_machine()
-{
-	self.is_temp_ball_location = 1;
-	self thread maps\mp\zombies\_zm_perk_random::machine_think();
-}
-
-hide_temp_random_perk_machine()
-{
-	level endon("powerup fire sale");
-
-	if (isdefined(self.machine_user))
-	{
-		self waittill_either("grab_check", "time_out_check");
-		waittillframeend;
-	}
-
-	self.is_temp_ball_location = 0;
-	self.is_current_ball_location = 0;
-	self notify("machine_think");
-	self thread maps\mp\zombies\_zm_perk_random::update_animation("shut_down");
-	thread maps\mp\zombies\_zm_unitrigger::unregister_unitrigger(self.unitrigger_stub);
-	wait 3;
-	self setclientfield("turn_on_location_indicator", 0);
-	self maps\mp\zombies\_zm_perk_random::conditional_power_indicators();
-	self hidepart("j_ball");
-	thread maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(self.unitrigger_stub, ::wunderfizz_unitrigger_think);
-}
-
 grief_mechz_spawn_after_time()
 {
 	if (!is_encounter())
@@ -1227,5 +1145,28 @@ debug_capture_all_generators()
 		zone maps\mp\zm_tomb_capture_zones::generator_state_power_up();
 		level setclientfield(zone.script_noteworthy, zone.n_current_progress / 100);
 		wait 0.05;
+	}
+}
+
+// .eeportal debug: Crazy Place portal states of the main easter egg (closed, open, open with beam)
+debug_ee_portal(state)
+{
+	level setclientfield("ee_sam_portal", state);
+
+	if (state == 2)
+	{
+		if (!isdefined(level.debug_ee_beam))
+		{
+			s_pos = getstruct("player_portal_final", "targetname");
+			level.debug_ee_beam = spawn("script_model", s_pos.origin + vectorscale((0, 0, -1), 300.0));
+			level.debug_ee_beam.angles = vectorscale((0, 1, 0), 90.0);
+			level.debug_ee_beam setmodel("tag_origin");
+			playfxontag(level._effect["ee_beam"], level.debug_ee_beam, "tag_origin");
+		}
+	}
+	else if (isdefined(level.debug_ee_beam))
+	{
+		level.debug_ee_beam delete();
+		level.debug_ee_beam = undefined;
 	}
 }

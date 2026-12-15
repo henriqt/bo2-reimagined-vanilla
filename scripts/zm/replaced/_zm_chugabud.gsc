@@ -420,31 +420,6 @@ chugabud_spawn_corpse()
 	return corpse;
 }
 
-chugabud_bleed_timeout_hud_create(delay)
-{
-	hud = self createbar((0.25, 0.25, 1), level.secondaryprogressbarwidth * 2, level.secondaryprogressbarheight);
-	hud setpoint("CENTER", undefined, level.secondaryprogressbarx, -1.75 * level.secondaryprogressbary);
-	hud.foreground = 1;
-	hud.bar.foreground = 1;
-	hud.barframe.foreground = 1;
-	hud.hidewheninmenu = 1;
-	hud.bar.hidewheninmenu = 1;
-	hud.barframe.hidewheninmenu = 1;
-	hud.archived = 0;
-	hud.bar.archived = 0;
-	hud.barframe.archived = 0;
-	hud.sort = 1;
-	hud.bar.sort = 2;
-	hud.barframe.sort = 3;
-	hud thread scripts\zm\_zm_reimagined::hide_on_scoreboard(self);
-	hud thread scripts\zm\_zm_reimagined::destroy_on_intermission();
-
-	hud updatebar(1);
-	hud.bar scaleovertime(delay, 1, hud.height);
-
-	return hud;
-}
-
 chugabud_corpse_revive_icon(player)
 {
 	objective_state(player.clone_obj_ind, "active");
@@ -500,7 +475,7 @@ chugabud_corpse_cleanup(corpse, was_revived, was_disconnect = 0)
 	}
 
 	objective_state(self.clone_obj_ind, "invisible");
-	objective_clearentity(self.clone_obj_ind, self);
+	objective_clearentity(self.clone_obj_ind);
 
 	if (isdefined(self.chugabud_bleed_timeout_hud))
 	{

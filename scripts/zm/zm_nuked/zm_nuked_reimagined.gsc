@@ -17,8 +17,6 @@ main()
 
 	level._effect["dog_phase_trail"] = loadfx("maps/zombie/fx_zombie_tesla_bolt_secondary");
 	level._effect["dog_phasing"] = loadfx("maps/zombie/fx_zmb_avog_phasing");
-
-	maps\_explosive_dart::init();
 }
 
 init()
@@ -48,11 +46,6 @@ zombie_init_done()
 	}
 
 	self setphysparams(15, 0, 48);
-}
-
-nuked_special_weapon_magicbox_check(weapon)
-{
-	return 1;
 }
 
 encounter_zombie_eye_glow_change()

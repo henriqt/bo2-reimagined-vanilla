@@ -40,7 +40,7 @@ alcatraz_audio_get_mod_type_override(impact, mod, weapon, zombie, instakill, dis
 		a_str_mod[a_str_mod.size] = "blundergat";
 	}
 
-	if (isdefined(zombie.damageweapon) && (zombie.damageweapon == "blundersplat_explosive_dart_zm" || zombie.damageweapon == "blundersplat_explosive_dart_upgraded_zm"))
+	if (isdefined(zombie.damageweapon) && zombie.damageweapon == "blundersplat_explosive_dart_zm")
 	{
 		a_str_mod[a_str_mod.size] = "acidgat";
 	}

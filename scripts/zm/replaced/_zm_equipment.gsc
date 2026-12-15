@@ -127,25 +127,6 @@ item_watch_explosions()
 	}
 }
 
-item_watch_damage()
-{
-	self endon("death");
-	self setcandamage(1);
-
-	while (1)
-	{
-		self.health = 1000000;
-		self waittill("damage", amount, attacker);
-
-		if (isdefined(attacker) && isplayer(attacker) && is_true(attacker.is_zombie))
-		{
-			amount = 1500;
-		}
-
-		self item_damage(amount);
-	}
-}
-
 item_damage(damage)
 {
 	if (isdefined(self.isriotshield) && self.isriotshield)

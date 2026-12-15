@@ -97,26 +97,6 @@ pickupshield(item)
 	self player_set_shield_health(damage, damagemax);
 }
 
-placeshield(origin, angles)
-{
-	if (self getcurrentweapon() != level.riotshield_name)
-	{
-		self switchtoweapon(level.riotshield_name);
-		self waittill("weapon_change");
-	}
-
-	item = self scripts\zm\reimagined\_zm_riotshield::doriotshielddeploy(origin, angles);
-
-	if (isdefined(item))
-	{
-		item.origin = self.origin + vectorscale((0, 0, 1), 30.0);
-		item.angles = self.angles;
-		item.owner = self;
-	}
-
-	return item;
-}
-
 cantransferriotshield(fromplayer, toplayer)
 {
 	if (isdefined(toplayer.screecher_weapon))
@@ -589,82 +569,6 @@ trackstuckzombies()
 	}
 }
 
-attack_shield(shield)
-{
-	self endon("death");
-	shield.owner endon("death");
-	shield.owner endon("disconnect");
-	shield.owner endon("start_riotshield_deploy");
-	shield.owner endon("destroy_riotshield");
-
-	if (isdefined(self.doing_shield_attack) && self.doing_shield_attack)
-		return false;
-
-	self.old_origin = self.origin;
-
-	if (getdvar("zombie_shield_attack_freq") == "")
-		setdvar("zombie_shield_attack_freq", "15");
-
-	freq = getdvarint("zombie_shield_attack_freq");
-	self.doing_shield_attack = 1;
-	self.enemyoverride[0] = shield.origin;
-	self.enemyoverride[1] = shield;
-	wait(randomint(100) / 100.0);
-	self thread maps\mp\zombies\_zm_audio::do_zombies_playvocals("attack", self.animname);
-	attackanim = "zm_riotshield_melee";
-
-	if (!self.has_legs)
-		attackanim = attackanim + "_crawl";
-
-	self orientmode("face point", shield.origin);
-	self animscripted(self.origin, flat_angle(vectortoangles(shield.origin - self.origin)), attackanim);
-
-	if (isdefined(shield.owner.player_shield_apply_damage))
-		shield.owner [[ shield.owner.player_shield_apply_damage ]](100, 0);
-	else
-		shield.owner player_damage_shield(100, 0);
-
-	self thread attack_shield_stop(shield);
-	wait(randomint(100) / 100.0);
-	self.doing_shield_attack = 0;
-	self orientmode("face default");
-}
-
-attack_shield_stop(shield)
-{
-	self notify("attack_shield_stop");
-	self endon("attack_shield_stop");
-	self endon("death");
-	shield waittill("death");
-	self stopanimscripted();
-
-	if (isdefined(self.doing_shield_attack) && self.doing_shield_attack)
-	{
-		breachanim = "zm_riotshield_breakthrough";
-
-		if (!self.has_legs)
-			breachanim = breachanim + "_crawl";
-
-		self animscripted(self.origin, flat_angle(self.angles), breachanim);
-	}
-}
-
-window_notetracks(msg, player)
-{
-	self endon("death");
-
-	while (true)
-	{
-		self waittill(msg, notetrack);
-
-		if (notetrack == "end")
-			return;
-
-		if (notetrack == "fire")
-			player player_damage_shield(100, 0);
-	}
-}
-
 watchstuckzombies()
 {
 	self endon("death");
@@ -676,40 +580,8 @@ watchstuckzombies()
 	self.riotshieldentity maps\mp\zombies\_zm_equipment::item_attract_zombies();
 }
 
-riotshield_active()
-{
-	return self maps\mp\zombies\_zm_equipment::is_equipment_active("riotshield_zm");
-}
-
 riotshield_debug_print(msg, color)
 {
-}
-
-shield_zombie_attract_func(poi)
-{
-}
-
-shield_zombie_arrive_func(poi)
-{
-	self endon("death");
-	self endon("zombie_acquire_enemy");
-	self endon("path_timer_done");
-	self waittill("goal");
-
-	if (isdefined(poi.owner))
-	{
-		poi.owner player_damage_shield(100, 0);
-
-		if (isdefined(poi.owner.player_shield_apply_damage))
-			poi.owner [[ poi.owner.player_shield_apply_damage ]](100, 0);
-	}
-}
-
-createriotshieldattractor()
-{
-	self create_zombie_point_of_interest(50, 8, 0, 1, ::shield_zombie_attract_func, ::shield_zombie_arrive_func);
-	self thread create_zombie_point_of_interest_attractor_positions(4, 15, 15);
-	return get_zombie_point_of_interest(self.origin);
 }
 
 riotshield_zombie_damage_response(mod, hit_location, hit_origin, player, amount)
@@ -721,26 +593,4 @@ riotshield_zombie_damage_response(mod, hit_location, hit_origin, player, amount)
 	}
 
 	return false;
-}
-
-watchriotshieldattractor()
-{
-	self endon("death");
-	self endon("disconnect");
-	self endon("start_riotshield_deploy");
-	self endon("destroy_riotshield");
-	self endon("deployed_riotshield");
-	poi = self.riotshieldentity createriotshieldattractor();
-}
-
-trackriotshieldattractor()
-{
-	self endon("death");
-	self endon("disconnect");
-
-	for (;;)
-	{
-		self waittill("deployed_riotshield");
-		self thread watchriotshieldattractor();
-	}
 }

@@ -176,34 +176,6 @@ afterlife_spawn_corpse()
 	return corpse;
 }
 
-afterlife_collision_push_players_off()
-{
-	self endon("death");
-
-	while (1)
-	{
-		players = get_players();
-
-		foreach (player in players)
-		{
-			ground_ent = player getgroundent();
-
-			if (isdefined(ground_ent) && ground_ent == self)
-			{
-				if (player getstance() == "prone")
-				{
-					player setstance("crouch");
-				}
-
-				dir = vectornormalize((player.origin - self.origin) * (1, 1, 0));
-				player setvelocity(dir * 200);
-			}
-		}
-
-		wait 0.05;
-	}
-}
-
 afterlife_clean_up_on_disconnect()
 {
 	e_corpse = self.e_afterlife_corpse;
@@ -226,7 +198,7 @@ afterlife_clean_up_on_disconnect()
 	e_corpse setclientfield("player_corpse_id", 0);
 
 	objective_state(self.clone_obj_ind, "invisible");
-	objective_clearentity(self.clone_obj_ind, e_corpse);
+	objective_clearentity(self.clone_obj_ind);
 
 	e_corpse notify("disconnect");
 	wait_network_frame();
@@ -355,7 +327,7 @@ afterlife_revive_trigger_think()
 			}
 
 			revive_success = reviver afterlife_revive_do_revive(self, gun);
-			reviver revive_give_back_weapons(gun);
+			reviver afterlife_revive_give_back_weapons(self, gun);
 
 			if (isplayer(self))
 			{
@@ -452,7 +424,7 @@ afterlife_revive_do_revive(playerbeingrevived, revivergun)
 	}
 
 	self.is_reviving_any++;
-	self thread laststand_clean_up_reviving_any(playerbeingrevived);
+	self thread scripts\zm\replaced\_zm_laststand::laststand_clean_up_reviving_any(playerbeingrevived, revivergun);
 	self.reviveprogressbar updatebar(0.01, 1 / revivetime);
 
 	self.revivetexthud.alignx = "center";
@@ -567,6 +539,54 @@ afterlife_revive_do_revive(playerbeingrevived, revivergun)
 	return revived;
 }
 
+afterlife_revive_give_back_weapons(playerbeingrevived, gun)
+{
+	revive_tool = level.revive_tool;
+
+	if (is_true(self.afterlife))
+	{
+		revive_tool = level.afterlife_revive_tool;
+	}
+
+	cur_wep = self getCurrentWeapon();
+
+	self takeweapon(revive_tool);
+
+	if (self maps\mp\zombies\_zm_laststand::player_is_in_laststand())
+	{
+		return;
+	}
+
+	if (cur_wep != revive_tool && is_true(self.revive_weapon_changed))
+	{
+		return;
+	}
+
+	if (self hasWeapon(level.item_meat_name))
+	{
+		return;
+	}
+
+	if (self hasWeapon("screecher_arms_zm"))
+	{
+		return;
+	}
+
+	if (gun != "none" && gun != "equip_gasmask_zm" && gun != "lower_equip_gasmask_zm" && self hasweapon(gun))
+	{
+		self switchtoweapon(gun);
+	}
+	else
+	{
+		primaryweapons = self getweaponslistprimaries();
+
+		if (isDefined(primaryweapons) && primaryweapons.size > 0)
+		{
+			self switchtoweapon(primaryweapons[0]);
+		}
+	}
+}
+
 afterlife_corpse_cleanup(corpse)
 {
 	playsoundatposition("zmb_afterlife_revived", corpse.origin);
@@ -588,7 +608,7 @@ afterlife_corpse_cleanup(corpse)
 	corpse setclientfield("player_corpse_id", 0);
 
 	objective_state(self.clone_obj_ind, "invisible");
-	objective_clearentity(self.clone_obj_ind, corpse);
+	objective_clearentity(self.clone_obj_ind);
 
 	corpse afterlife_corpse_remove_pois();
 	corpse ghost();
@@ -671,7 +691,7 @@ afterlife_player_damage_callback(einflictor, eattacker, idamage, idflags, smeans
 
 	if (smeansofdeath == "MOD_PROJECTILE" || smeansofdeath == "MOD_PROJECTILE_SPLASH" || smeansofdeath == "MOD_GRENADE" || smeansofdeath == "MOD_GRENADE_SPLASH")
 	{
-		if (sweapon == "blundersplat_explosive_dart_zm" || sweapon == "blundersplat_explosive_dart_upgraded_zm")
+		if (sweapon == "blundersplat_explosive_dart_zm")
 		{
 			if (self hasperk("specialty_flakjacket"))
 			{

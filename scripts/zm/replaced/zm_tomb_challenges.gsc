@@ -169,35 +169,6 @@ reward_double_tap(player, s_stat)
 	return 1;
 }
 
-get_random_perk()
-{
-	perks = [];
-
-	for (i = 0; i < level._random_perk_machine_perk_list.size; i++)
-	{
-		perk = level._random_perk_machine_perk_list[i];
-
-		if (isDefined(self.perk_purchased) && self.perk_purchased == perk)
-		{
-			continue;
-		}
-		else
-		{
-			if (!self hasperk(perk) && !self maps\mp\zombies\_zm_perks::has_perk_paused(perk))
-			{
-				perks[perks.size] = perk;
-			}
-		}
-	}
-
-	if (perks.size > 0)
-	{
-		perks = array_randomize(perks);
-		random_perk = perks[0];
-		return random_perk;
-	}
-}
-
 footprint_zombie_killed(attacker)
 {
 	a_volumes = getentarray("foot_box_volume", "script_noteworthy");

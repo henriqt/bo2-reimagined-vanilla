@@ -57,38 +57,6 @@ init_gamemodes()
 	add_map_location_gamemode("zgrief", "crazy_place", undefined, undefined, undefined);
 }
 
-entityspawned_tomb(localclientnum)
-{
-	if (!isdefined(self.type))
-	{
-		return;
-	}
-
-	if (self.type == "player")
-	{
-		self thread playerspawned(localclientnum);
-	}
-
-	if (self.type == "vehicle")
-	{
-		if (self.vehicletype == "heli_quadrotor_zm")
-		{
-			self thread clientscripts\mp\zombies\_zm_ai_quadrotor::spawned(localclientnum);
-		}
-	}
-
-	if (self.type == "missile")
-	{
-		switch (self.weapon)
-		{
-			case "crossbow_explosive_bolt_zm":
-			case "crossbow_explosive_bolt_upgraded_zm":
-				self thread clientscripts\mp\_explosive_bolt::spawned(localclientnum);
-				break;
-		}
-	}
-}
-
 sndweatherupdate(player)
 {
 	level notify("sndWeatherUpdating");

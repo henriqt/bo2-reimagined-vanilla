@@ -7,8 +7,8 @@ rem  Requires: OpenAssetTools (Linker.exe) and PowerShell 7 (pwsh)
 rem  Environment variables: OAT_BASE = Linker.exe folder
 rem                         OAT_GAME = Black Ops 2 root folder
 rem                         OAT_CAMPAIGN = campaign install folder (optional)
-rem  The campaign files (so_cmp_afghanistan.ff, common.ff, frontend.ff,
-rem  code_post_gfx.ff) are optional: if missing, the assets the mod uses
+rem  The campaign files (so_cmp_afghanistan.ff, frontend.ff, code_post_gfx.ff)
+rem  are optional: if missing, the assets the mod uses
 rem  from them are taken from the original release mod.ff (base_release\mod.ff).
 rem  The camos (camo_materials) come from the original mod.ff, because their
 rem  images live in the game's .ipak files, which OpenAssetTools can't read.
@@ -21,7 +21,7 @@ rem ==========================================================================
 
 title Full build - BO2 Reimagined Vanilla
 
-rem mod folder (Reimagined Vanilla) and Jbleezy's original Reimagined folder (only used to copy the base mod.ff and sound banks)
+rem mod folder and the original Reimagined folder (only used for the base mod.ff and sound banks)
 set "MOD_DIR=%localappdata%\Plutonium\storage\t6\mods\zm_reimagined_vanilla"
 set "ORIG_DIR=%localappdata%\Plutonium\storage\t6\mods\zm_reimagined"
 set "RELEASE_FF=%CD%\base_release\mod.ff"
@@ -88,51 +88,6 @@ if %ERRORLEVEL% neq 0 pause & exit
 --add-source-search-path "%CD%\zone_source\dependencies" ^
 --output-folder "%CD%\zone_source\dependencies" ^
 outline_techniquesets
-
-if %ERRORLEVEL% neq 0 pause & exit
-
-"%OAT_BASE%\Linker.exe" ^
---load "%CD%\zone_source\dependencies\camo_materials.ff" ^
---load "%CD%\zone\all\weapons!metalstorm_mms_sp.ff" ^
---base-folder "%OAT_BASE%" ^
---add-asset-search-path "%CD%" ^
---add-source-search-path "%CD%\zone_source\includes" ^
---output-folder "%CD%\zone_source\includes" ^
-weapons!metalstorm_mms_sp
-
-if %ERRORLEVEL% neq 0 pause & exit
-
-"%OAT_BASE%\Linker.exe" ^
---load "%CD%\zone_source\dependencies\camo_materials.ff" ^
---load "%CD%\zone\all\weapons!exptitus6_sp.ff" ^
---base-folder "%OAT_BASE%" ^
---add-asset-search-path "%CD%" ^
---add-source-search-path "%CD%\zone_source\includes" ^
---output-folder "%CD%\zone_source\includes" ^
-weapons!exptitus6_sp
-
-if %ERRORLEVEL% neq 0 pause & exit
-
-set "USE_SP=0"
-if exist "%OAT_GAME%\zone\all\patch.ff" if exist "%OAT_GAME%\zone\all\common.ff" set "USE_SP=1"
-if "%USE_SP%"=="1" (
-"%OAT_BASE%\Linker.exe" ^
---load "%OAT_GAME%\zone\all\patch.ff" ^
---load "%OAT_GAME%\zone\all\common.ff" ^
---base-folder "%OAT_BASE%" ^
---add-asset-search-path "%CD%" ^
---add-source-search-path "%CD%\zone_source\includes" ^
---output-folder "%CD%\zone_source\includes" ^
-common
-) else (
-"%OAT_BASE%\Linker.exe" ^
---load "%RELEASE_FF%" ^
---base-folder "%OAT_BASE%" ^
---add-asset-search-path "%CD%" ^
---add-source-search-path "%CD%\zone_source\includes" ^
---output-folder "%CD%\zone_source\includes" ^
-common
-)
 
 if %ERRORLEVEL% neq 0 pause & exit
 
@@ -389,9 +344,6 @@ if %ERRORLEVEL% neq 0 pause & exit
 "%OAT_BASE%\Linker.exe" ^
 --load "%CD%\zone_source\dependencies\camo_materials.ff" ^
 --load "%CD%\zone_source\dependencies\outline_techniquesets.ff" ^
---load "%CD%\zone_source\includes\weapons!metalstorm_mms_sp.ff" ^
---load "%CD%\zone_source\includes\weapons!exptitus6_sp.ff" ^
---load "%CD%\zone_source\includes\common.ff" ^
 --load "%CD%\zone_source\includes\code_post_gfx.ff" ^
 --load "%CD%\zone_source\includes\frontend.ff" ^
 --load "%CD%\zone_source\includes\afghanistan.ff" ^

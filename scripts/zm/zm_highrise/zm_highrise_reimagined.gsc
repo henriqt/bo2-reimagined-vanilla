@@ -15,7 +15,6 @@ main()
 	replaceFunc(maps\mp\zm_highrise_sq::init, scripts\zm\replaced\zm_highrise_sq::init);
 	replaceFunc(maps\mp\zm_highrise_sq::start_highrise_sidequest, scripts\zm\replaced\zm_highrise_sq::start_highrise_sidequest);
 	replaceFunc(maps\mp\zm_highrise_sq::sidequest_logic, scripts\zm\replaced\zm_highrise_sq::sidequest_logic);
-	replaceFunc(maps\mp\zm_highrise_sq::sq_is_weapon_sniper, scripts\zm\replaced\zm_highrise_sq::sq_is_weapon_sniper);
 	replaceFunc(maps\mp\zm_highrise_sq_atd::stage_logic, scripts\zm\replaced\zm_highrise_sq_atd::stage_logic);
 	replaceFunc(maps\mp\zm_highrise_sq_ssp::ssp1_watch_ball, scripts\zm\replaced\zm_highrise_sq_ssp::ssp1_watch_ball);
 	replaceFunc(maps\mp\zm_highrise_sq_ssp::stage_logic_2, scripts\zm\replaced\zm_highrise_sq_ssp::stage_logic_2);
@@ -214,11 +213,6 @@ zombie_init_done()
 	}
 
 	self setphysparams(15, 0, 48);
-}
-
-highrise_special_weapon_magicbox_check(weapon)
-{
-	return 1;
 }
 
 zm_traversal_override(traversealias)
@@ -951,7 +945,7 @@ escape_pod_rise_alarm_cleanup(alarms)
 }
 
 // Individual keys: 4 keys spawn at the vanilla key spots.
-// Each player picks up their own; using it on an elevator consumes it (no point cost) and it respawns where it was picked up.
+// Each player picks up their own; using it on an elevator consumes it (no cost) and it respawns at its spot.
 // If the player dies or leaves, their key also returns to that spot.
 elevator_keys_init()
 {

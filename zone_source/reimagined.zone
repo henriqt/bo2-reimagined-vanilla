@@ -133,7 +133,6 @@ script,scripts/zm/zm_prison/zm_prison_reimagined.csc
 script,scripts/zm/zm_buried/zm_buried_reimagined.csc
 script,scripts/zm/zm_tomb/zm_tomb_reimagined.csc
 script,scripts/zm/zencounter/zencounter_reimagined.csc
-script,scripts/zm/replaced/_explosive_bolt.csc
 script,scripts/zm/replaced/_sticky_grenade.csc
 script,scripts/zm/replaced/_zm.csc
 script,scripts/zm/replaced/_zm_ai_brutus.csc
@@ -145,7 +144,6 @@ script,scripts/zm/replaced/_zm_perks.csc
 script,scripts/zm/replaced/_zm_perk_random.csc
 script,scripts/zm/replaced/_zm_perk_vulture.csc
 script,scripts/zm/replaced/_zm_powerups.csc
-script,scripts/zm/replaced/_zm_powerup_zombie_blood.csc
 script,scripts/zm/replaced/_zm_turned.csc
 script,scripts/zm/replaced/_zm_weapons.csc
 script,scripts/zm/replaced/zm_transit.csc

@@ -39,39 +39,3 @@ screecher_init_done()
 		wait 0.1;
 	}
 }
-
-// lamp portals disappear again after use (vanilla); Reimagined kept them active
-
-teleport_player(player)
-{
-	// random destination on every use, avoiding lamps near other players (vanilla)
-	lights = getstructarray("screecher_escape", "targetname");
-	lights = array_randomize(lights);
-	dest_light = undefined;
-
-	foreach (light in lights)
-	{
-		if (light == self)
-		{
-			continue;
-		}
-
-		if (light other_players_close_to_light(player))
-		{
-			continue;
-		}
-
-		dest_light = light;
-		break;
-	}
-
-	if (isdefined(dest_light))
-	{
-		playsoundatposition("zmb_screecher_portal_arrive", dest_light.origin);
-		player maps\mp\zombies\_zm_gump::player_teleport_blackscreen_on();
-		player setorigin(dest_light.origin);
-		player notify("used_screecher_hole");
-		player maps\mp\zombies\_zm_stats::increment_client_stat("screecher_teleporters_used", 0);
-		player maps\mp\zombies\_zm_stats::increment_player_stat("screecher_teleporters_used");
-	}
-}

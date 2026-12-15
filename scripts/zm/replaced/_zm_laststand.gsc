@@ -145,8 +145,6 @@ revive_trigger_think()
 				continue;
 			}
 
-			reviver thread scripts\zm\_zm_reimagined::temp_weapon_disable_fast_weapon_switch(revive_tool);
-
 			reviver giveweapon(revive_tool);
 			reviver switchtoweapon(revive_tool);
 			reviver setweaponammostock(revive_tool, 1);
@@ -712,10 +710,20 @@ laststand_clean_up_reviving_any(playerbeingrevived, revivergun)
 			self.revivetexthud destroy();
 		}
 
+		// MOTD: a reviver in afterlife holds the afterlife syrette
+		if (isdefined(playerbeingrevived.e_afterlife_player) && is_true(self.afterlife))
+		{
+			self takeweapon(level.afterlife_revive_tool);
+		}
+
 		self revive_give_back_weapons(playerbeingrevived_player, revivergun);
 	}
 
-	objective_clearplayerusing(obj_ind, self);
+	// MOTD afterlife corpses have no obj_ind
+	if (isdefined(obj_ind))
+	{
+		objective_clearplayerusing(obj_ind, self);
+	}
 }
 
 revive_give_back_weapons(playerbeingrevived, gun)
@@ -725,11 +733,6 @@ revive_give_back_weapons(playerbeingrevived, gun)
 	if (self.team != playerbeingrevived.team)
 	{
 		revive_tool = level.execute_tool;
-	}
-
-	if (is_true(self.afterlife))
-	{
-		revive_tool = level.afterlife_revive_tool;
 	}
 
 	cur_wep = self getCurrentWeapon();

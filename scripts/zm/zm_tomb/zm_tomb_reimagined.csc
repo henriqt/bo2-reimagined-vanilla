@@ -4,7 +4,6 @@
 main()
 {
 	replaceFunc(clientscripts\mp\zm_tomb::init_gamemodes, scripts\zm\replaced\zm_tomb::init_gamemodes);
-	replaceFunc(clientscripts\mp\zm_tomb::entityspawned_tomb, scripts\zm\replaced\zm_tomb::entityspawned_tomb);
 	replaceFunc(clientscripts\mp\zm_tomb::sndweatherupdate, scripts\zm\replaced\zm_tomb::sndweatherupdate);
 	replaceFunc(clientscripts\mp\zm_tomb::_rain_thread, scripts\zm\replaced\zm_tomb::_rain_thread);
 	replaceFunc(clientscripts\mp\zm_tomb::_snow_thread, scripts\zm\replaced\zm_tomb::_snow_thread);
@@ -29,8 +28,6 @@ main()
 	replaceFunc(clientscripts\mp\zombies\_zm_perk_random::stop_vortex_fx, scripts\zm\replaced\_zm_perk_random::stop_vortex_fx);
 	replaceFunc(clientscripts\mp\zombies\_zm_perk_random::fx_departure_steam, scripts\zm\replaced\_zm_perk_random::fx_departure_steam);
 	replaceFunc(clientscripts\mp\zombies\_zm_perk_random::fx_location_indicator, scripts\zm\replaced\_zm_perk_random::fx_location_indicator);
-
-	clientscripts\mp\_explosive_bolt::main();
 }
 
 init()

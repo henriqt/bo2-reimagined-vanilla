@@ -46,7 +46,6 @@ main()
 	replaceFunc(maps\mp\zm_prison_sq_bg::sq_bg_macguffin_think, scripts\zm\replaced\zm_prison_sq_bg::sq_bg_macguffin_think);
 	replaceFunc(maps\mp\zm_prison_sq_final::stage_one, scripts\zm\replaced\zm_prison_sq_final::stage_one);
 	replaceFunc(maps\mp\zm_prison_sq_final::final_flight_trigger, scripts\zm\replaced\zm_prison_sq_final::final_flight_trigger);
-	replaceFunc(maps\mp\zm_prison_sq_wth::sq_is_weapon_sniper, scripts\zm\replaced\zm_prison_sq_wth::sq_is_weapon_sniper);
 	replaceFunc(maps\mp\zombies\_zm_afterlife::init_player, scripts\zm\replaced\_zm_afterlife::init_player);
 	replaceFunc(maps\mp\zombies\_zm_afterlife::afterlife_add, scripts\zm\replaced\_zm_afterlife::afterlife_add);
 	replaceFunc(maps\mp\zombies\_zm_afterlife::afterlife_laststand, scripts\zm\replaced\_zm_afterlife::afterlife_laststand);
@@ -375,14 +374,6 @@ spawn_kill_brushes()
 
 	t_killbrush_2 = spawn("trigger_box", (1572, 9807, 1472), 0, 380, 160, 64);
 	t_killbrush_2.script_noteworthy = "kill_brush";
-}
-
-docks_gates_remain_open()
-{
-	if (flag_exists("docks_gates_remain_open"))
-	{
-		flag_set("docks_gates_remain_open");
-	}
 }
 
 // Acidgat kit: a player who already has an Acidgat keeps the Blundergat.

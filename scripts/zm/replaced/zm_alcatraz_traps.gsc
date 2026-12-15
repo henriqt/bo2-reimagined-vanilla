@@ -356,32 +356,6 @@ tower_trap_trigger_think()
 	}
 }
 
-tower_upgrade_trigger_think()
-{
-	while (1)
-	{
-		level thread open_tower_trap_upgrade_panel();
-
-		level waittill(self.upgrade_trigger.script_string);
-
-		self.upgrade_trigger.in_use = 1;
-		self.upgrade_trigger.is_available = 0;
-
-		level.trapped_track["tower_upgrade"] = 1;
-		level notify("tower_trap_upgraded");
-		level notify("close_tower_trap_upgrade_panel");
-		self upgrade_tower_trap_weapon();
-
-		level waittill("end_of_round");
-
-		self tower_trap_weapon();
-		self.upgrade_trigger notify("afterlife_interact_reset");
-		self.upgrade_trigger notify("available");
-		self.upgrade_trigger.in_use = 0;
-		self.upgrade_trigger.is_available = 1;
-	}
-}
-
 tower_trap_weapon()
 {
 	self.weapon_name = "tower_trap_zm";

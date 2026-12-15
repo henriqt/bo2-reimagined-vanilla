@@ -3,7 +3,6 @@
 
 main()
 {
-	replaceFunc(clientscripts\mp\_explosive_bolt::fx_think, scripts\zm\replaced\_explosive_bolt::fx_think);
 	replaceFunc(clientscripts\mp\_sticky_grenade::start_light_fx, scripts\zm\replaced\_sticky_grenade::start_light_fx);
 	replaceFunc(clientscripts\mp\zombies\_zm::zombe_gametype_premain, scripts\zm\replaced\_zm::zombe_gametype_premain);
 	replaceFunc(clientscripts\mp\zombies\_zm::start_zombie_gametype, scripts\zm\replaced\_zm::start_zombie_gametype);
@@ -74,12 +73,6 @@ perk_changes()
 	{
 		level.zombiemode_using_deadshot_perk = 1;
 	}
-}
-
-init_chugabud()
-{
-	clientscripts\mp\_visionset_mgr::vsmgr_register_visionset_info("zm_whos_who", 5000, 1, "zm_whos_who", "zm_whos_who");
-	level thread clientscripts\mp\zombies\_zm_perks::chugabud_setup_afterlife_filters();
 }
 
 // Shared parts (MOTD/Origins style) on Tranzit, Die Rise and Buried (classic mode)

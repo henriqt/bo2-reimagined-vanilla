@@ -10,7 +10,7 @@ stage_logic_1()
 {
 	watch_player_springpads(0);
 
-	// with 4 players all 4 Trample Steams must be placed together (vanilla); fewer players can't, so the Reimagined rule applies
+	// 4 players: all 4 Trample Steams placed together (vanilla); fewer players use the Reimagined rule
 	if (get_players().size >= 4)
 	{
 		wait_for_all_springpads_placed("pts_ghoul", "pts_1_springpads_placed");

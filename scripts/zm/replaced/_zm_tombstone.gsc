@@ -643,14 +643,14 @@ is_weapon_available_in_tombstone(weapon, ignore_player)
 // ---------------------------------------------------------------------------
 // Tombstone rework (solo and coop, independent of other perks)
 // - On going down, the tombstone appears immediately (as Reimagined already did).
-// - If revived (Quick Revive in solo or a teammate in coop), the player keeps their weapons; the tombstone gives back
-//   the perks, the equipment (if missing) and the Mule Kick extra weapon.
-// - If they bleed out (solo without Quick Revive, or nobody revived in coop), they respawn a few seconds later with the
-//   exact weapons and equipment from when they went down, without perks: in solo near the tombstone, in coop next to the
-//   player closest to it. The tombstone stays there to give back the perks.
+// - Revived: the player keeps their weapons; the tombstone gives back the perks,
+//   missing equipment and the Mule Kick weapon.
+// - Bled out: respawn a few seconds later with the weapons and equipment from the down,
+//   without perks (solo: near the tombstone; coop: next to the closest player).
+//   The tombstone stays to give back the perks.
 // ---------------------------------------------------------------------------
 
-// picking up the tombstone: everything as it was when going down (checkpoint) + perks; the Mule Kick weapon comes back with Mule Kick
+// tombstone pickup: loadout from the down + perks (the Mule Kick weapon comes back with Mule Kick)
 tombstone_give()
 {
 	// checkpoint: weapons, ammo, grenades, equipment and shield exactly as they were when going down

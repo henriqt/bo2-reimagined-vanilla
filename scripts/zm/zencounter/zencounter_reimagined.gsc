@@ -2431,20 +2431,6 @@ grief_laststand_weapons_return()
 	return 1;
 }
 
-red_flashing_overlay_loop()
-{
-	level endon("restart_round");
-	self endon("disconnect");
-
-	while (1)
-	{
-		self notify("hit_again");
-		self player_flag_set("player_has_red_flashing_overlay");
-
-		wait 1;
-	}
-}
-
 unlimited_zombies()
 {
 	while (1)

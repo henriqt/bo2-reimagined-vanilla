@@ -124,7 +124,7 @@ extra_death_func_to_check_for_splat_death()
 
 	if (self.damagemod == "MOD_GRENADE" || self.damagemod == "MOD_GRENADE_SPLASH")
 	{
-		if (self.damageweapon == "blundersplat_explosive_dart_zm" || self.damageweapon == "blundersplat_explosive_dart_upgraded_zm")
+		if (self.damageweapon == "blundersplat_explosive_dart_zm")
 		{
 			if (isplayer(self.attacker))
 			{

@@ -273,17 +273,6 @@ zombie_punch_damage(ai_zombie, n_mod)
 	}
 }
 
-air_knockdown_zombie(player)
-{
-	self endon("death");
-	player endon("disconnect");
-
-	waittillframeend;
-
-	self.v_punched_from = player.origin;
-	self animcustom(maps\mp\zombies\_zm_weap_one_inch_punch::knockdown_zombie_animate);
-}
-
 is_player_facing(zombie, v_punch_yaw)
 {
 	v_player_to_zombie_yaw = get2dyaw(self.origin, zombie.origin);

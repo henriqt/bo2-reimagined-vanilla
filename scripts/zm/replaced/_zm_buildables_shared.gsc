@@ -10,7 +10,7 @@
 #include maps\mp\zombies\_zm_weapons;
 
 // Shared buildable parts (MOTD/Origins style) on Tranzit, Die Rise and Buried (classic mode).
-// - Picking up a part does not take the player's hand: it goes to the team inventory and lights up on the HUD and scoreboard.
+// - Parts go to the team inventory (not the hand) and light up on the HUD and scoreboard.
 // - A workbench only builds with ALL the parts (like Origins); holding the button once builds everything.
 // - Keys, booze, candy, chalk and Buried easter egg parts stay held items, like vanilla.
 // Each part icon uses its own world clientfield ("piece_<buildable>_<part>"), like MOTD.
@@ -168,7 +168,7 @@ sq_common_table_setup()
 			piece.built = 1;
 		}
 
-		// light up after the black screen: the top-left notification shows the built table and the scoreboard lights up with it
+		// after the black screen: notify the built table and light it up on the scoreboard
 		level thread sq_common_hud_reshow(stub);
 	}
 	else if (is_true(level.sq_common_hud_early) && isdefined(stub.buildablezone) && isdefined(stub.buildablezone.pieces))
@@ -295,7 +295,7 @@ sq_common_navcard_trigger_spawn(trig_pos)
 	return spawn("trigger_radius_use", trig_pos.origin, 0, 48, 48);
 }
 
-// Whether the player holds any navcard (vanilla keeps navcards in player stats; navcard_grabbed = picked up this match)
+// player holds any navcard (stored in player stats; navcard_grabbed = picked up this match)
 sq_player_has_navcard(player)
 {
 	if (!isdefined(player))

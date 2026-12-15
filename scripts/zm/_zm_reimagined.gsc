@@ -31,7 +31,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm::round_spawn_failsafe, scripts\zm\replaced\_zm::round_spawn_failsafe);
 	replaceFunc(maps\mp\zombies\_zm::ai_calculate_health, scripts\zm\replaced\_zm::ai_calculate_health);
 	replaceFunc(maps\mp\zombies\_zm::onallplayersready, scripts\zm\replaced\_zm::onallplayersready);
-	replaceFunc(maps\mp\zombies\_zm::last_stand_pistol_rank_init, scripts\zm\replaced\_zm::last_stand_pistol_rank_init);
 	replaceFunc(maps\mp\zombies\_zm::last_stand_best_pistol, scripts\zm\replaced\_zm::last_stand_best_pistol);
 	replaceFunc(maps\mp\zombies\_zm::can_track_ammo, scripts\zm\replaced\_zm::can_track_ammo);
 	replaceFunc(maps\mp\zombies\_zm::take_additionalprimaryweapon, scripts\zm\replaced\_zm::take_additionalprimaryweapon);
@@ -76,6 +75,9 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_laststand::revive_trigger_spawn, scripts\zm\replaced\_zm_laststand::revive_trigger_spawn);
 	replaceFunc(maps\mp\zombies\_zm_laststand::can_revive, scripts\zm\replaced\_zm_laststand::can_revive);
 	replaceFunc(maps\mp\zombies\_zm_laststand::revive_do_revive, scripts\zm\replaced\_zm_laststand::revive_do_revive);
+	replaceFunc(maps\mp\zombies\_zm_laststand::revive_success, scripts\zm\replaced\_zm_laststand::revive_success);
+	replaceFunc(maps\mp\zombies\_zm_laststand::laststand_clean_up_on_disconnect, scripts\zm\replaced\_zm_laststand::laststand_clean_up_on_disconnect);
+	replaceFunc(maps\mp\zombies\_zm_laststand::laststand_clean_up_reviving_any, scripts\zm\replaced\_zm_laststand::laststand_clean_up_reviving_any);
 	replaceFunc(maps\mp\zombies\_zm_laststand::auto_revive, scripts\zm\replaced\_zm_laststand::auto_revive);
 	replaceFunc(maps\mp\zombies\_zm_laststand::bleed_out, scripts\zm\replaced\_zm_laststand::bleed_out);
 	replaceFunc(maps\mp\zombies\_zm_laststand::revive_hud_create, scripts\zm\replaced\_zm_laststand::revive_hud_create);
@@ -580,8 +582,6 @@ on_player_spawned()
 
 			self thread held_melee_weapon_world_model_fix();
 
-			self thread give_additional_perks();
-
 			self thread bank_gain_interest_after_rounds();
 			self thread weapon_locker_give_ammo_after_rounds();
 
@@ -589,11 +589,6 @@ on_player_spawned()
 
 			self thread primary_weapon_slots_think();
 			self thread additionalprimaryweapon_indicator();
-
-			if (maps\mp\zombies\_zm_weapons::is_weapon_included("crossbow_zm"))
-			{
-				self thread scripts\zm\reimagined\_zm_weap_crossbow::watch_for_monkey_bolt();
-			}
 		}
 
 		if (self.sessionstate != "playing")
@@ -606,9 +601,6 @@ on_player_spawned()
 		objective_setgamemodeflags(self.obj_ind, 1);
 
 		self useservervisionset(0);
-
-		self set_perks();
-		self set_favorite_wall_weapons();
 	}
 }
 
@@ -714,7 +706,7 @@ on_player_disconnect()
 	self waittill("disconnect");
 
 	objective_state(self.obj_ind, "invisible");
-	objective_clearentity(self.obj_ind, self);
+	objective_clearentity(self.obj_ind);
 	objective_setgamemodeflags(self.obj_ind, 0);
 	objective_position(self.obj_ind, (0, 0, 0));
 }
@@ -872,16 +864,8 @@ set_dvars()
 	setDvar("bg_jetgun_disable_z_thrust", 1); // Jet Gun change kept from Reimagined
 	setDvar("bg_jetgun_fix_spin", 1);
 
-	if (maps\mp\zombies\_zm_weapons::is_weapon_included("metalstorm_mms_zm"))
-	{
-		setDvar("bg_chargeShotMaxBulletsInQueue", 5);
-		setDvar("bg_chargeShotQueueTime", 250);
-	}
-	else
-	{
-		setDvar("bg_chargeShotMaxBulletsInQueue", 3);
-		setDvar("bg_chargeShotQueueTime", 500);
-	}
+	setDvar("bg_chargeShotMaxBulletsInQueue", 3);
+	setDvar("bg_chargeShotQueueTime", 500);
 
 	setDvar("bg_chargeShotEmptyFire", 0);
 	setDvar("bg_chargeShotAllowChargingWithoutRepress", 0);
@@ -952,58 +936,6 @@ set_client_dvars()
 
 	self setClientDvar("r_fog", 1);
 	self setClientDvar("r_dof_enable", 1);
-}
-
-set_client_dvar_loop(dvar)
-{
-	self endon("disconnect");
-
-	// this will send menu response back after getting to the waittill
-	self luinotifyevent(&"get_dvar", 1, istring(dvar));
-
-	while (1)
-	{
-		self waittill("menuresponse", menu, value);
-
-		if (menu == tolower(dvar))
-		{
-			self setClientDvar(dvar, value);
-		}
-	}
-}
-
-set_perks()
-{
-}
-
-set_favorite_wall_weapons()
-{
-	if (!isdefined(self.favorite_wall_weapons_list))
-	{
-		return;
-	}
-
-	for (i = 0; i < self.favorite_wall_weapons_list.size; i++)
-	{
-		if (self.favorite_wall_weapons_list[i] == "rottweil72_zm")
-		{
-			self.favorite_wall_weapons_list[i] = "ballista_zm";
-		}
-		else if (self.favorite_wall_weapons_list[i] == "m14_zm")
-		{
-			self.favorite_wall_weapons_list[i] = "saritch_zm";
-		}
-		else if (self.favorite_wall_weapons_list[i] == "m16_zm")
-		{
-			self.favorite_wall_weapons_list[i] = "sig556_zm";
-		}
-	}
-}
-
-disable_lean()
-{
-	self._allow_lean = 0;
-	self allowlean(0);
 }
 
 notify_on_player_commands()
@@ -1101,332 +1033,6 @@ lui_notify_events()
 	}
 }
 
-enemy_counter_hud()
-{
-	flag_wait("hud_visible");
-
-	if (is_encounter())
-	{
-		return;
-	}
-
-	level.enemy_counter_hud_value = 0;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_update_enemy_counter", 1, level.enemy_counter_hud_value);
-	}
-
-	while (1)
-	{
-		enemies = get_current_zombie_count() + level.zombie_total;
-
-		if (level flag_exists("spawn_ghosts") && flag("spawn_ghosts") && isdefined(level.get_current_ghost_count_func))
-		{
-			enemies = [[level.get_current_ghost_count_func]]();
-		}
-		else if (level flag_exists("sq_tpo_special_round_active") && flag("sq_tpo_special_round_active"))
-		{
-			enemies = 0;
-		}
-
-		if (level.enemy_counter_hud_value == enemies)
-		{
-			wait 0.05;
-			continue;
-		}
-
-		level.enemy_counter_hud_value = enemies;
-
-		players = get_players();
-
-		foreach (player in players)
-		{
-			player luinotifyevent(&"hud_update_enemy_counter", 1, level.enemy_counter_hud_value);
-		}
-
-		wait 0.05;
-	}
-}
-
-timer_hud()
-{
-	level endon("end_game");
-	level endon("stop_timers");
-
-	flag_wait("hud_visible");
-
-	level thread round_timer_hud_loop();
-
-	level.total_timer_hud_value = 0;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_update_total_timer", 1, level.total_timer_hud_value);
-	}
-
-	if (!flag("initial_blackscreen_passed"))
-	{
-		level waittill("initial_blackscreen_passed");
-	}
-
-	if (is_encounter())
-	{
-		level waittill("restart_round_start");
-	}
-
-	while (1)
-	{
-		wait 1;
-
-		level.total_timer_hud_value++;
-
-		players = get_players();
-
-		foreach (player in players)
-		{
-			player luinotifyevent(&"hud_update_total_timer", 1, level.total_timer_hud_value);
-		}
-	}
-}
-
-round_timer_hud_loop()
-{
-	level endon("end_game");
-	level endon("stop_timers");
-
-	if (is_encounter() && level.scr_zm_ui_gametype != "zsr")
-	{
-		return;
-	}
-
-	level.round_timer_hud_value = 0;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_update_round_timer", 1, level.round_timer_hud_value);
-	}
-
-	if (!flag("initial_blackscreen_passed"))
-	{
-		level waittill("initial_blackscreen_passed");
-	}
-
-	if (is_encounter())
-	{
-		level waittill("restart_round_start");
-	}
-
-	while (1)
-	{
-		level thread round_timer_hud();
-
-		if (is_encounter())
-		{
-			level waittill("restart_round_start");
-		}
-		else
-		{
-			level waittill("end_of_round");
-			level waittill("start_of_round");
-		}
-	}
-}
-
-round_timer_hud()
-{
-	level endon("end_game");
-	level endon("stop_timers");
-	level notify("round_timer_hud");
-	level endon("round_timer_hud");
-
-	if (is_encounter())
-	{
-		level endon("restart_round");
-	}
-	else
-	{
-		level endon("end_of_round");
-	}
-
-	level thread round_total_timer_hud();
-
-	level.round_timer_hud_value = 0;
-	level.round_total_timer_hud_value = undefined;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_update_round_timer", 1, level.round_timer_hud_value);
-		player luinotifyevent(&"hud_fade_out_round_total_timer", 1, 500);
-	}
-
-	while (1)
-	{
-		wait 1;
-
-		level.round_timer_hud_value++;
-
-		players = get_players();
-
-		foreach (player in players)
-		{
-			player luinotifyevent(&"hud_update_round_timer", 1, level.round_timer_hud_value);
-		}
-	}
-}
-
-round_total_timer_hud()
-{
-	level endon("end_game");
-	level endon("stop_timers");
-	level notify("round_total_timer_hud");
-	level endon("round_total_timer_hud");
-
-	if (is_encounter())
-	{
-		return;
-	}
-
-	level waittill("end_of_round");
-
-	level.round_total_timer_hud_value = level.total_timer_hud_value;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_update_round_total_timer", 1, level.round_total_timer_hud_value);
-		player luinotifyevent(&"hud_fade_in_round_total_timer", 1, 500);
-	}
-}
-
-health_bar_hud()
-{
-	level endon("intermission");
-	self endon("disconnect");
-
-	self waittill_next_snapshot();
-
-	flag_wait("hud_visible");
-
-	prev_health = 0;
-	prev_maxhealth = 0;
-	prev_shield_health = 0;
-
-	while (1)
-	{
-		player = self get_current_spectating_player();
-
-		shield_health = 0;
-
-		if (is_true(player.hasriotshield) && isdefined(player.shielddamagetaken) && player.shielddamagetaken < level.zombie_vars["riotshield_hit_points"])
-		{
-			shield_health = level.zombie_vars["riotshield_hit_points"] - player.shielddamagetaken;
-			shield_health = int((shield_health / level.zombie_vars["riotshield_hit_points"]) * 100);
-		}
-
-		if (player.health == prev_health && player.maxhealth == prev_maxhealth && shield_health == prev_shield_health)
-		{
-			wait 0.05;
-			waittillframeend;
-			waittillframeend; // wait for playerhealthregen
-			continue;
-		}
-
-		self luinotifyevent(&"hud_update_health_bar", 3, player.health, player.maxhealth, shield_health);
-
-		prev_health = player.health;
-		prev_maxhealth = player.maxhealth;
-		prev_shield_health = shield_health;
-
-		wait 0.05;
-		waittillframeend;
-		waittillframeend; // wait for playerhealthregen
-	}
-}
-
-zone_name_hud()
-{
-	level endon("intermission");
-	self endon("disconnect");
-
-	self waittill_next_snapshot();
-
-	flag_wait("hud_visible");
-
-	prev_player = self;
-	prev_zone_name = &"";
-
-	while (1)
-	{
-		player = self get_current_spectating_player();
-
-		zone = player get_current_zone();
-		zone_name = player get_zone_display_name(zone);
-
-		if (zone_name == prev_zone_name && player == prev_player)
-		{
-			wait 0.05;
-			continue;
-		}
-
-		self thread zone_name_hud_fade(player, zone_name, prev_player, prev_zone_name);
-
-		prev_player = player;
-		prev_zone_name = zone_name;
-
-		wait 0.05;
-	}
-}
-
-zone_name_hud_fade(player, zone_name, prev_player, prev_zone_name)
-{
-	level endon("intermission");
-	self endon("disconnect");
-	self notify("zone_name_hud_fade");
-	self endon("zone_name_hud_fade");
-
-	if (player != prev_player)
-	{
-		self luinotifyevent(&"hud_update_zone_name", 1, zone_name);
-
-		if (zone_name == &"")
-		{
-			self luinotifyevent(&"hud_fade_out_zone_name");
-		}
-		else
-		{
-			self luinotifyevent(&"hud_fade_in_zone_name");
-		}
-
-		return;
-	}
-
-	if (prev_zone_name != &"")
-	{
-		self luinotifyevent(&"hud_fade_out_zone_name", 1, 250);
-
-		wait 0.25;
-	}
-
-	self luinotifyevent(&"hud_update_zone_name", 1, zone_name);
-
-	if (zone_name != &"")
-	{
-		self luinotifyevent(&"hud_fade_in_zone_name", 1, 250);
-
-		wait 0.25;
-	}
-}
-
 get_zone_display_name(zone)
 {
 	if (isdefined(self) && (isplayer(self) || isai(self)))
@@ -1454,84 +1060,6 @@ get_zone_display_name(zone)
 	}
 
 	return istring(toupper(level.script + "_" + zone));
-}
-
-bleedout_bar_hud()
-{
-	self endon("disconnect");
-
-	if (is_true(self.intermission))
-	{
-		return;
-	}
-
-	if (is_true(self.playersuicided))
-	{
-		return;
-	}
-
-	if (flag("wait_and_revive"))
-	{
-		return;
-	}
-
-	hud = self createbar((1, 0, 0), level.secondaryprogressbarwidth * 2, level.secondaryprogressbarheight);
-	hud setpoint("CENTER", undefined, level.secondaryprogressbarx, -1 * level.secondaryprogressbary);
-	hud.foreground = 1;
-	hud.bar.foreground = 1;
-	hud.barframe.foreground = 1;
-	hud.hidewheninmenu = 1;
-	hud.bar.hidewheninmenu = 1;
-	hud.barframe.hidewheninmenu = 1;
-	hud.sort = 1;
-	hud.bar.sort = 2;
-	hud.barframe.sort = 3;
-	hud thread hide_on_scoreboard(self);
-	hud thread destroy_on_intermission();
-
-	self thread bleedout_bar_hud_updatebar(hud);
-
-	self waittill_any("player_revived", "bled_out");
-
-	hud destroyelem();
-}
-
-// scaleovertime doesn't work past 30 seconds so here is a workaround
-bleedout_bar_hud_updatebar(hud)
-{
-	hud endon("death");
-
-	bleedout_time = getDvarInt("player_lastStandBleedoutTime");
-	interval_time = 30;
-	interval_frac = interval_time / bleedout_time;
-	num_intervals = int(bleedout_time / interval_time) + 1;
-
-	hud updatebar(1);
-
-	for (i = 0; i < num_intervals; i++)
-	{
-		time = bleedout_time;
-
-		if (time > interval_time)
-		{
-			time = interval_time;
-		}
-
-		frac = 0.99 - ((i + 1) * interval_frac);
-
-		barwidth = int((hud.width * frac) + 0.5);
-
-		if (barwidth < 1)
-		{
-			barwidth = 1;
-		}
-
-		hud.bar scaleovertime(time, barwidth, hud.height);
-
-		wait time;
-
-		bleedout_time -= time;
-	}
 }
 
 countdown_hud(text, text_param, time)
@@ -1692,30 +1220,6 @@ setscoreboardcolumns_gametype()
 	}
 }
 
-swap_marathon_perk()
-{
-	vending_triggers = getentarray("zombie_vending", "targetname");
-
-	foreach (trigger in vending_triggers)
-	{
-		if (trigger.script_noteworthy == "specialty_longersprint")
-		{
-			trigger.script_noteworthy = "specialty_movefaster";
-		}
-	}
-
-	if (isDefined(level._random_perk_machine_perk_list))
-	{
-		for (i = 0; i < level._random_perk_machine_perk_list.size; i++)
-		{
-			if (level._random_perk_machine_perk_list[i] == "specialty_longersprint")
-			{
-				level._random_perk_machine_perk_list[i] = "specialty_movefaster";
-			}
-		}
-	}
-}
-
 disable_story_vo()
 {
 	if (getdvarint("character_dialog"))
@@ -1753,90 +1257,6 @@ ent_cleanup_on_disconnect(ent)
 	{
 		ent delete();
 	}
-}
-
-damaged_blood_fx()
-{
-	level endon("intermission");
-	self endon("disconnect");
-
-	while (1)
-	{
-		prev_health = self.health;
-
-		wait 0.05;
-		waittillframeend;
-		waittillframeend; // wait for playerhealthregen
-
-		damage = prev_health - self.health;
-
-		if ((is_player_valid(self) && damage >= 25) || is_true(self.play_damaged_blood_fx))
-		{
-			self.play_damaged_blood_fx = undefined;
-
-			playfxontag(level._effect["headshot"], self.player_fx_ent, "tag_origin");
-			playfxontag(level._effect["headshot_nochunks"], self.player_fx_ent, "tag_origin");
-		}
-	}
-}
-
-veryhurt_blood_fx()
-{
-	level endon("intermission");
-	self endon("disconnect");
-
-	while (1)
-	{
-		wait 0.05;
-		waittillframeend;
-		waittillframeend; // wait for playerhealthregen
-
-		while (is_player_valid(self) && self.health <= 50)
-		{
-			playfxontag(level._effect["zombie_guts_explosion"], self.player_fx_ent, "tag_origin");
-
-			wait 1;
-			waittillframeend;
-			waittillframeend; // wait for playerhealthregen
-		}
-	}
-}
-
-player_revive_protection()
-{
-	self endon("disconnect");
-	self endon("zombified");
-	self endon("player_downed");
-	self endon("meat_grabbed");
-	self endon("meat_stink_player_start");
-
-	self thread player_revive_protection_timeout();
-
-	self.revive_protection = 1;
-
-	for (i = 0; i < 20; i++)
-	{
-		self.ignoreme = 1;
-		wait 0.05;
-	}
-
-	if (!isDefined(level.meat_player))
-	{
-		self.ignoreme = 0;
-	}
-
-	self.revive_protection = 0;
-	self notify("player_revive_protection_end");
-}
-
-player_revive_protection_timeout()
-{
-	self endon("disconnect");
-	self endon("player_revive_protection_end");
-
-	self waittill_any("zombified", "player_downed", "meat_grabbed", "meat_stink_player_start");
-
-	self.revive_protection = 0;
 }
 
 last_held_primary_weapon_tracker()
@@ -1966,26 +1386,6 @@ weapon_changes()
 		register_melee_weapon_for_level("held_tazer_knuckles_zm");
 	}
 
-	if (level.script == "zm_transit")
-	{
-		include_weapon("metalstorm_mms_zm");
-		include_weapon("metalstorm_mms_upgraded_zm", 0);
-		add_limited_weapon("metalstorm_mms_zm", 1);
-		add_limited_weapon("metalstorm_mms_upgraded_zm", 1);
-		add_zombie_weapon("metalstorm_mms_zm", "metalstorm_mms_upgraded_zm", &"WEAPON_METALSTORM", 1000, "", "", undefined, 1);
-	}
-
-	if (level.script == "zm_nuked")
-	{
-		include_weapon("titus6_zm");
-		include_weapon("titus6_upgraded_zm", 0);
-		add_limited_weapon("titus6_zm", 1);
-		add_limited_weapon("titus6_upgraded_zm", 1);
-		add_zombie_weapon("titus6_zm", "titus6_upgraded_zm", &"WEAPON_TITUS6_EXPLOSIVE", 1000, "", "", undefined, 1);
-		precacheitem("titus6_explosive_dart_zm");
-		precacheitem("titus6_explosive_dart_upgraded_zm");
-	}
-
 	if (level.script == "zm_prison")
 	{
 		include_weapon("held_knife_zm_alcatraz", 0);
@@ -2017,45 +1417,6 @@ weapon_changes()
 
 		include_weapon("held_one_inch_punch_lightning_zm", 0);
 		register_melee_weapon_for_level("held_one_inch_punch_lightning_zm");
-	}
-
-	if (level.script == "zm_nuked" || level.script == "zm_transit" || level.script == "zm_highrise" || level.script == "zm_buried" || level.script == "zm_prison" || level.script == "zm_tomb")
-	{
-		vox = "";
-
-		if (level.script == "zm_prison" || level.script == "zm_tomb")
-		{
-			vox = "wpck_smg";
-		}
-
-		include_weapon("peacekeeper_zm");
-		include_weapon("peacekeeper_upgraded_zm", 0);
-		add_zombie_weapon("peacekeeper_zm", "peacekeeper_upgraded_zm", &"WEAPON_PEACEKEEPER", 1000, vox, "", undefined, 1);
-
-		// the vanilla attachment table has no Peacekeeper (Reimagined weapon): keep the default attachment Reimagined used
-		if (isdefined(level.zombie_weapons["peacekeeper_zm"]) && !isdefined(level.zombie_weapons["peacekeeper_zm"].default_attachment))
-		{
-			level.zombie_weapons["peacekeeper_zm"].default_attachment = "grip+reflex";
-		}
-	}
-
-	if (level.script == "zm_tomb")
-	{
-		include_weapon("crossbow_zm");
-		include_weapon("crossbow_upgraded_zm", 0);
-		add_limited_weapon("crossbow_zm", 1);
-		add_limited_weapon("crossbow_upgraded_zm", 1);
-		add_zombie_weapon("crossbow_zm", "crossbow_upgraded_zm", &"WEAPON_CROSSBOW_EXPLOSIVE", 1000, "wpck_explo", "", undefined, 1);
-		precacheitem("crossbow_explosive_bolt_zm");
-		precacheitem("crossbow_explosive_bolt_upgraded_zm");
-	}
-
-	if (level.script == "zm_tomb")
-	{
-		include_weapon("mp44_fastads_zm");
-		include_weapon("mp44_fastads_upgraded_zm", 0);
-		add_zombie_weapon("mp44_fastads_zm", "mp44_fastads_upgraded_zm", &"ZMWEAPON_MP44_WALLBUY", 1400, "wpck_rifle", "", undefined, 1);
-		add_shared_ammo_weapon("mp44_fastads_zm", "mp44_zm");
 	}
 
 	// prices of the Crazy Place wallbuys (Reimagined); in vanilla these are box-only weapons with no real price
@@ -2092,48 +1453,6 @@ weapon_changes()
 		add_zombie_weapon("riotshield_zm", undefined, &"ZOMBIE_WEAPON_RIOTSHIELD", 2000, "riot", "", undefined);
 		scripts\zm\reimagined\_zm_weap_riotshield::init();
 		level.zm_shield_set_health_func = scripts\zm\reimagined\_zm_weap_riotshield::player_set_shield_health;
-	}
-}
-
-player_give_willy_pete()
-{
-	self endon("disconnect");
-
-	self setclientfieldtoplayer("tomahawk_in_use", 0);
-
-	wait 0.05;
-
-	self giveweapon("willy_pete_zm");
-}
-
-wallbuy_cost_changes()
-{
-	flag_wait("initial_blackscreen_passed");
-
-	if (isDefined(level.zombie_weapons["beretta93r_zm"]))
-	{
-		cost = 900;
-		level.zombie_weapons["beretta93r_zm"].cost = cost;
-		level.zombie_weapons["beretta93r_zm"].ammo_cost = int(cost / 2);
-	}
-
-	if (isDefined(level.zombie_weapons["870mcs_zm"]))
-	{
-		cost = 1200;
-		level.zombie_weapons["870mcs_zm"].cost = cost;
-		level.zombie_weapons["870mcs_zm"].ammo_cost = int(cost / 2);
-	}
-
-	if (isDefined(level.zombie_weapons["an94_zm"]))
-	{
-		cost = 1500;
-		level.zombie_weapons["an94_zm"].cost = cost;
-		level.zombie_weapons["an94_zm"].ammo_cost = int(cost / 2);
-	}
-
-	if (isDefined(level.zombie_weapons["thompson_zm"]))
-	{
-		level.zombie_weapons["thompson_zm"].ammo_cost = 750;
 	}
 }
 
@@ -2663,56 +1982,6 @@ removebuildable(buildable, poolname)
 	}
 }
 
-onuseplantobject_mtower(player)
-{
-	level setclientfield("sq_gl_b_vt", 1);
-	level setclientfield("sq_gl_b_bb", 1);
-	level setclientfield("sq_gl_b_a", 1);
-	level setclientfield("sq_gl_b_ws", 1);
-	level notify("mtower_object_planted");
-
-	self maps\mp\zombies\_zm_buildables::buildablestub_finish_build(player);
-	player playsound("zmb_buildable_complete");
-
-	level thread unregister_tower_unitriggers();
-}
-
-onuseplantobject_rtower(player)
-{
-	m_tower = getent("sq_guillotine", "targetname");
-	m_tower sq_tower_spawn_attachment("p6_zm_bu_sq_crystal", "j_crystal_01");
-	m_tower sq_tower_spawn_attachment("p6_zm_bu_sq_satellite_dish", "j_satellite");
-	m_tower sq_tower_spawn_attachment("p6_zm_bu_sq_antenna", "j_antenna");
-	m_tower sq_tower_spawn_attachment("p6_zm_bu_sq_wire_spool", "j_spool");
-	level notify("rtower_object_planted");
-
-	self maps\mp\zombies\_zm_buildables::buildablestub_finish_build(player);
-	player playsound("zmb_buildable_complete");
-
-	level thread unregister_tower_unitriggers();
-}
-
-sq_tower_spawn_attachment(str_model, str_tag)
-{
-	m_part = spawn("script_model", self gettagorigin(str_tag));
-	m_part.angles = self gettagangles(str_tag);
-	m_part setmodel(str_model);
-}
-
-unregister_tower_unitriggers()
-{
-	foreach (stub in level.buildable_stubs)
-	{
-		if (isDefined(stub.equipname))
-		{
-			if (stub.equipname == "buried_sq_bt_m_tower" || stub.equipname == "buried_sq_bt_r_tower")
-			{
-				maps\mp\zombies\_zm_unitrigger::unregister_unitrigger(stub);
-			}
-		}
-	}
-}
-
 // MOTD\Origins style buildables
 buildcraftables()
 {
@@ -2732,71 +2001,6 @@ buildcraftables()
 		{
 		}
 	}
-}
-
-takecraftableparts(buildable)
-{
-	player = get_players()[0];
-
-	foreach (stub in level.zombie_include_craftables)
-	{
-		if (stub.name == buildable)
-		{
-			foreach (piece in stub.a_piecestubs)
-			{
-				piecespawn = piece.piecespawn;
-
-				if (isDefined(piecespawn))
-				{
-					player player_take_piece(piecespawn);
-				}
-			}
-
-			return;
-		}
-	}
-}
-
-buildcraftable(buildable)
-{
-	player = get_players()[0];
-
-	foreach (stub in level.a_uts_craftables)
-	{
-		if (stub.craftablestub.name == buildable)
-		{
-			foreach (piece in stub.craftablespawn.a_piecespawns)
-			{
-				piecespawn = get_craftable_piece(stub.craftablestub.name, piece.piecename);
-
-				if (isDefined(piecespawn))
-				{
-					player player_take_piece(piecespawn);
-				}
-			}
-
-			return;
-		}
-	}
-}
-
-get_craftable_piece(str_craftable, str_piece)
-{
-	foreach (uts_craftable in level.a_uts_craftables)
-	{
-		if (uts_craftable.craftablestub.name == str_craftable)
-		{
-			foreach (piecespawn in uts_craftable.craftablespawn.a_piecespawns)
-			{
-				if (piecespawn.piecename == str_piece)
-				{
-					return piecespawn;
-				}
-			}
-		}
-	}
-
-	return undefined;
 }
 
 player_take_piece(piecespawn)
@@ -2852,24 +2056,6 @@ piece_unspawn()
 	self.unitrigger = undefined;
 }
 
-remove_buildable_pieces(buildable_name)
-{
-	foreach (buildable in level.zombie_include_buildables)
-	{
-		if (IsDefined(buildable.name) && buildable.name == buildable_name)
-		{
-			pieces = buildable.buildablepieces;
-
-			for (i = 0; i < pieces.size; i++)
-			{
-				pieces[i] maps\mp\zombies\_zm_buildables::piece_unspawn();
-			}
-
-			return;
-		}
-	}
-}
-
 jetgun_remove_forced_weapon_switch()
 {
 	if (!IsDefined(level.zombie_include_buildables))
@@ -2887,31 +2073,14 @@ jetgun_remove_forced_weapon_switch()
 	}
 }
 
-// The Jet Gun is a weapon: after it is taken from the workbench it can come from the Mystery Box
-// (only 1 on the map at a time, due to the weapon limit), like the Sliquifier on Die Rise. No forced weapon switch (weapon_give already switches).
+// Jet Gun as a weapon: once taken from the workbench it can come from the Mystery Box
+// (1 per map, weapon limit), like the Sliquifier. weapon_give already switches to it.
 onbuyweapon_jetgun_weapon(player)
 {
 	if (isdefined(level.zombie_weapons["jetgun_zm"]))
 	{
 		level.zombie_include_weapons["jetgun_zm"] = 1;
 		level.zombie_weapons["jetgun_zm"].is_in_box = 1;
-	}
-}
-
-give_additional_perks()
-{
-	self endon("disconnect");
-
-	while (1)
-	{
-		self waittill_any("perk_acquired", "perk_lost");
-
-		if (self HasPerk("specialty_deadshot"))
-		{
-		}
-		else
-		{
-		}
 	}
 }
 
@@ -3410,36 +2579,6 @@ delete_placeable_mines()
 	}
 }
 
-temp_weapon_disable_fast_weapon_switch(temp_weapon)
-{
-	self endon("disconnect");
-
-	if (!self hasperk("specialty_fastweaponswitch"))
-	{
-		return;
-	}
-
-	if (self hasperk("specialty_fastreload"))
-	{
-		self unsetperk("specialty_fastweaponswitch");
-	}
-
-	while (1)
-	{
-		wait 0.05;
-
-		if (!self isswitchingweapons() || self getcurrentweapon() == temp_weapon || !self hasweapon(temp_weapon))
-		{
-			break;
-		}
-	}
-
-	if (self hasperk("specialty_fastreload"))
-	{
-		self setperk("specialty_fastweaponswitch");
-	}
-}
-
 should_respawn()
 {
 	if (is_true(level.intermission))
@@ -3473,11 +2612,6 @@ is_tazer_weapon(weapon)
 is_overheat_weapon(weapon)
 {
 	return weapon == "jetgun_zm" || weapon == "slowgun_zm";
-}
-
-is_magicbox_wonder_weapon(weapon)
-{
-	return weapon == "metalstorm_mms_zm" || weapon == "titus6_zm" || weapon == "slipgun_zm" || weapon == "slowgun_zm" || weapon == "blundergat_zm";
 }
 
 is_touching_elevator()

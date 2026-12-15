@@ -39,33 +39,3 @@ minus_to_player_score(points, ignore_double_points_upgrade)
 	self.pers["score"] = self.score;
 	level notify("spent_points", self, points);
 }
-
-player_add_points_kill_bonus(mod, hit_location)
-{
-	if (mod == "MOD_MELEE")
-	{
-		self score_cf_increment_info("death_melee");
-		return level.zombie_vars["zombie_score_bonus_melee"];
-	}
-
-	score = 0;
-
-	if (isdefined(hit_location))
-	{
-		switch (hit_location)
-		{
-			case "helmet":
-			case "head":
-			case "neck":
-				self score_cf_increment_info("death_head");
-				score = level.zombie_vars["zombie_score_bonus_head"];
-				break;
-
-			default:
-				self score_cf_increment_info("death_normal");
-				break;
-		}
-	}
-
-	return score;
-}

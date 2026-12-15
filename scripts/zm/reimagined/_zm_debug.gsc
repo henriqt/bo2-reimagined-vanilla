@@ -139,6 +139,14 @@ debug_command(command_str)
 			self debug_fly_toggle();
 			break;
 
+		case "hud":
+			self debug_hud();
+			break;
+
+		case "eeportal":
+			self debug_ee_portal(arg1);
+			break;
+
 		case "tp":
 			self debug_teleport_crosshair();
 			break;
@@ -246,7 +254,7 @@ debug_help()
 	self endon("disconnect");
 
 	lines = [];
-	lines[lines.size] = "god / notarget / noclip (enables console /noclip) / fly (mod flying) / tp / pos";
+	lines[lines.size] = "god / notarget / noclip (enables console /noclip) / fly (mod flying) / tp / pos / hud (hides the HUD)";
 	lines[lines.size] = "box (lists box locations) / box <location> (moves the box and you there, e.g. box cabin)";
 	lines[lines.size] = "money <amount> / infmoney / give <weapon> / pap / ammo / infammo";
 	lines[lines.size] = "ww (lists wonder weapons) / ww <name>, e.g. ww jetgun, ww acidgat, ww fire_pap";
@@ -256,6 +264,7 @@ debug_help()
 	lines[lines.size] = "powerup <full_ammo|insta_kill|double_points|nuke|carpenter|fire_sale|minigun|free_perk|...>";
 	lines[lines.size] = "round <n> / nextround / killall / zombies <on|off> / power / down / revive";
 	lines[lines.size] = "pieces (all parts) / pieces <buildable> (e.g. pieces shield) / pieces list (buildables of this map)";
+	lines[lines.size] = "eeportal <0|1|2> (Origins: Crazy Place portal of the main easter egg, 0 off, 1 closed, 2 open with the beam)";
 
 	foreach (line in lines)
 	{
@@ -282,6 +291,48 @@ debug_god()
 	self.debug_god = 1;
 	// no game invulnerability (it blocked the PhD explosion); damage is zeroed in player_damage_override
 	self debug_print("God: ^2on");
+}
+
+// Origins: shows the Crazy Place portal of the main easter egg (screenshots); defined in the map script
+debug_ee_portal(arg)
+{
+	if (!isdefined(level.debug_ee_portal_func))
+	{
+		self debug_print("eeportal only works on Origins");
+		return;
+	}
+
+	state = 2;
+
+	if (isdefined(arg))
+	{
+		state = int(arg);
+	}
+
+	if (state < 0 || state > 2)
+	{
+		self debug_print("Use: eeportal <0|1|2> (0 off, 1 closed, 2 open with the beam)");
+		return;
+	}
+
+	[[level.debug_ee_portal_func]](state);
+	self debug_print("EE portal: " + state);
+}
+
+// hides the whole HUD (screenshots), the same flag vanilla uses in cutscenes
+debug_hud()
+{
+	if (is_true(self.debug_hud_hidden))
+	{
+		self.debug_hud_hidden = 0;
+		self setclientuivisibilityflag("hud_visible", 1);
+		self debug_print("HUD: ^2on");
+		return;
+	}
+
+	self.debug_hud_hidden = 1;
+	self debug_print("HUD: ^1off (use hud again to show it)");
+	self setclientuivisibilityflag("hud_visible", 0);
 }
 
 debug_notarget()
@@ -1387,7 +1438,7 @@ debug_power()
 	self debug_print("Power on");
 }
 
-// pick up the parts of every buildable on the map, or of one buildable (name: a debug_buildable_name alias or its internal name)
+// pick up the parts of every buildable, or of one (debug_buildable_name alias or internal name)
 debug_pieces(name)
 {
 	self endon("disconnect");

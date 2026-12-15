@@ -268,19 +268,3 @@ headchopperbuildable()
 	stub = maps\mp\zombies\_zm_buildables::buildable_trigger_think("headchopper_buildable_trigger", "headchopper_zm", "equip_headchopper_zm", hint, 1, 1);
 	maps\mp\zombies\_zm_buildables_pooled::add_buildable_to_pool(stub, "buried");
 }
-
-watch_cell_open_close(door)
-{
-	level.cell_open = 0;
-
-	while (true)
-	{
-		level waittill("cell_open");
-
-		level.cell_open = 1;
-
-		level waittill("cell_close");
-
-		level.cell_open = 0;
-	}
-}

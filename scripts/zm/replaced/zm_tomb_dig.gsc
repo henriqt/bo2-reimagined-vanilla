@@ -305,18 +305,6 @@ ee_zombie_blood_dig_disconnect_watch()
 	}
 }
 
-increment_player_perk_purchase_limit()
-{
-	perk = maps\mp\zombies\_zm_perk_random::get_weighted_random_perk(self);
-
-	if (self hasPerk(perk))
-	{
-		return;
-	}
-
-	self maps\mp\zombies\_zm_perks::give_perk(perk);
-}
-
 dig_up_weapon(digger)
 {
 	a_common_weapons = array("ballista_zm", "c96_zm", "870mcs_zm");

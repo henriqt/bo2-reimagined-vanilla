@@ -364,28 +364,6 @@ watch_for_player_pickup_staff()
 	}
 }
 
-get_staff_enum_from_element_weapon(weapon_drop)
-{
-	if (isSubStr(weapon_drop, "fire"))
-	{
-		return 1;
-	}
-	else if (isSubStr(weapon_drop, "air"))
-	{
-		return 2;
-	}
-	else if (isSubStr(weapon_drop, "lightning"))
-	{
-		return 3;
-	}
-	else if (isSubStr(weapon_drop, "water"))
-	{
-		return 4;
-	}
-
-	return 1;
-}
-
 can_pickup_staff()
 {
 	b_primary_equipped = 0;

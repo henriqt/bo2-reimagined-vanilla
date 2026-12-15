@@ -127,11 +127,6 @@ zombie_init_done()
 	self setphysparams(15, 0, 48);
 }
 
-transit_special_weapon_magicbox_check(weapon)
-{
-	return 1;
-}
-
 electric_door_changes()
 {
 	if (is_classic())
@@ -196,37 +191,6 @@ local_doors_stay_open_with_power()
 
 		flag_waitopen("power_on");
 		level.local_doors_stay_open = 0;
-	}
-}
-
-power_local_electric_doors_globally()
-{
-	if (!is_classic())
-	{
-		return;
-	}
-
-	for (;;)
-	{
-		flag_wait("power_on");
-
-		local_power = [];
-		zombie_doors = getentarray("zombie_door", "targetname");
-
-		for (i = 0; i < zombie_doors.size; i++)
-		{
-			if (isDefined(zombie_doors[i].script_noteworthy) && zombie_doors[i].script_noteworthy == "local_electric_door")
-			{
-				local_power[local_power.size] = maps\mp\zombies\_zm_power::add_local_power(zombie_doors[i].origin, 16);
-			}
-		}
-
-		flag_waitopen("power_on");
-
-		for (i = 0; i < local_power.size; i++)
-		{
-			maps\mp\zombies\_zm_power::end_local_power(local_power[i]);
-		}
 	}
 }
 
@@ -696,122 +660,6 @@ path_exploit_fixes()
 	player_trigger_radius = 72;
 	zombie_goto_point = (1098, -1521, 128);
 	level thread maps\mp\zombies\_zm_ffotd::path_exploit_fix(zombie_trigger_origin, zombie_trigger_radius, zombie_trigger_height, player_trigger_origin, player_trigger_radius, zombie_goto_point);
-}
-
-power_station_exposure_change()
-{
-	flag_wait("start_zombie_round_logic");
-
-	while (1)
-	{
-		players = get_players();
-
-		foreach (player in players)
-		{
-			if (!isDefined(player.power_station_exposure_changed))
-			{
-				player.power_station_exposure_changed = 0;
-			}
-
-			spectating_player = player scripts\zm\_zm_reimagined::get_current_spectating_player();
-
-			if (!player.power_station_exposure_changed)
-			{
-				if (spectating_player maps\mp\zombies\_zm_zonemgr::entity_in_zone("zone_prr") || spectating_player maps\mp\zombies\_zm_zonemgr::entity_in_zone("zone_pcr"))
-				{
-					player.power_station_exposure_changed = 1;
-
-					if (spectating_player maps\mp\zombies\_zm_zonemgr::entity_in_zone("zone_prr"))
-					{
-						player thread change_exposure_over_time(3.5, 4, 0.5);
-					}
-					else
-					{
-						player thread change_exposure_over_time(3, 4, 0.5);
-					}
-				}
-			}
-			else
-			{
-				if (!(spectating_player maps\mp\zombies\_zm_zonemgr::entity_in_zone("zone_prr") || spectating_player maps\mp\zombies\_zm_zonemgr::entity_in_zone("zone_pcr")))
-				{
-					player.power_station_exposure_changed = 0;
-
-					if (spectating_player maps\mp\zombies\_zm_zonemgr::entity_in_zone("zone_pow_warehouse"))
-					{
-						player thread change_exposure_over_time(4, 3, 0.5, 1);
-					}
-					else
-					{
-						player thread change_exposure_over_time(4, 3, 0, 1);
-					}
-				}
-			}
-		}
-
-		wait 0.05;
-	}
-}
-
-change_exposure_over_time(start_val, end_val, time, end_tweak = 0)
-{
-	self notify("change_exposure_over_time");
-	self endon("change_exposure_over_time");
-
-	if (time == 0)
-	{
-		self.r_exposureValue = undefined;
-		self setClientDvar("r_exposureTweak", 0);
-		return;
-	}
-
-	if (!isdefined(self.r_exposureValue))
-	{
-		self.r_exposureValue = start_val;
-		self setClientDvar("r_exposureTweak", 1);
-	}
-
-	intervals = time * 20;
-	rate = abs(end_val - start_val) / intervals;
-	i = 0;
-
-	while (i < intervals)
-	{
-		if (end_val > start_val)
-		{
-			self.r_exposureValue += rate;
-
-			if (self.r_exposureValue > end_val)
-			{
-				self.r_exposureValue = end_val;
-			}
-		}
-		else
-		{
-			self.r_exposureValue -= rate;
-
-			if (self.r_exposureValue < end_val)
-			{
-				self.r_exposureValue = end_val;
-			}
-		}
-
-		self setClientDvar("r_exposureValue", self.r_exposureValue);
-
-		if (self.r_exposureValue == end_val)
-		{
-			break;
-		}
-
-		i++;
-		wait 0.05;
-	}
-
-	if (end_tweak)
-	{
-		self.r_exposureValue = undefined;
-		self setClientDvar("r_exposureTweak", 0);
-	}
 }
 
 attach_powerups_to_bus()

@@ -239,7 +239,7 @@ CoD.SharedBuildableItemDisplay.new = function(Widget)
 	end
 	local Count = #Fields[MapName]
 	-- The HUD and scoreboard are recreated every match (first_snapshot, including fast_restart):
-	-- reset the stored state like the MOTD CraftableItemDisplay; otherwise the scoreboard showed the previous match's parts
+	-- reset the stored state (like MOTD's CraftableItemDisplay), or the scoreboard shows the last match's parts
 	CoD.SharedBuildableItemDisplay.CraftableStates = {}
 	for Index = 1, Count, 1 do
 		if CoD.SharedBuildableItemDisplay.CraftableStates[Index] == nil then
