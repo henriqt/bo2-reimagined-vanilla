@@ -630,7 +630,6 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 			Engine.SetDvar("ui_gametype_pro", 0)
 		end
 		AddGameOptionsButtons(PrivateGameLobbyButtonPane, LobbyDvars, "dvar", OptionsRowHeight)
-		PrivateGameLobbyButtonPane:registerEventHandler("start_game", CoD.PrivateGameLobby.ButtonStartGame)
 		PrivateGameLobbyButtonPane:registerEventHandler("enable_sliding_zm", CoD.PrivateGameLobby.EnableSlidingZombie)
 		PrivateGameLobbyButtonPane.defaultFocusButton = PrivateGameLobbyButtonPane.body.startMatchButton
 		PrivateGameLobbyButtonPane.body.buttonList.hintText:setAlpha(1)
@@ -669,10 +668,6 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 	if PrivateGameLobbyButtonPane.menuName ~= "TheaterLobby" then
 		CoD.GameGlobeZombie.MoveToUpDirectly()
 	end
-end
-
-CoD.PrivateGameLobby.ButtonStartGame = function(PrivateGameLobbyButtonPane, ClientInstance)
-	Engine.Exec(ClientInstance.controller, "xpartygo")
 end
 
 CoD.PrivateGameLobby.ButtonGameLobbyUpdate_Zombie = function(GametypeSettingButton, f14_arg1)
