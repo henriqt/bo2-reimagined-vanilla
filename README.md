@@ -14,22 +14,64 @@ A fork of [BO2 Reimagined](https://github.com/Jbleezy/BO2-Reimagined) for [Pluto
 **Author:** henriqt  
 **Base:** Reimagined by **Jbleezy**: the whole foundation this fork is built on is his work. Please check and support the [original project](https://github.com/Jbleezy/BO2-Reimagined).
 
-## What changes from Reimagined
+> **Alpha:** the easter eggs of every map are still being tested. Please report any bug in the issues.
 
-Most of Reimagined's gameplay changes were reverted to how the original game works (weapons, perks, maps, zombies and HUD). What stays different from vanilla:
+## The idea
 
-- **Fixes:** bug fixes from Reimagined, plus new ones (spawning, respawn position, elevators, HUD, weapons that differed between maps and more).
-- **Easter Eggs:** all completable solo. The NAV tables and Navcards work as in vanilla, with an easier build/insert area and a subtle indicator.
-- **Shared buildable pieces:** TranZit, Die Rise and Buried pieces go to a team inventory, shown in the scoreboard (TAB) by category.
-- **TranZit:** bus and Jet Gun changes.
-- **Die Rise:** elevator keys respawn after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises.
-- **Who's Who / Tombstone:** reworked so both work in solo and co-op, saving your exact loadout when you go down (checkpoint).
-- **Mule Kick:** buying it again returns the lost weapon with the same ammo.
-- **Prices:** Double Tap Root Beer 2.0 costs 2500 and the Pack-a-Punch attachment swap costs 1500.
-- **Double Tap 2.0 / Deadshot:** Double Tap keeps the double shot and faster fire rate, but each bullet deals 80% damage. Deadshot deals +25% headshot damage (no aim assist). Both together match the original Double Tap headshot damage.
-- **Mystery Box:** extra locations in TranZit (Cabin) and Die Rise.
-- **Power-ups:** drops stick to moving vehicles (bus, tank, elevators, gondola).
-- **Game modes:** Reimagined's multiplayer modes (Grief, Race, Meat, etc.) are kept, with extra Custom Games options: score to win, starting points and Magic with a Pro level.
+Black Ops 2 Zombies the way I think it should have been back in its day: the original game, but with **the same buildable pieces mechanics and the same HUD on every map**. In vanilla, each map handles pieces, held items and their HUD in its own way. Here, picking up, sharing and building pieces works the same everywhere, and the HUD shows them the same way everywhere. Everything else stays as close to vanilla as possible.
+
+## What is vanilla again
+
+Most of Reimagined's gameplay changes were reverted to how the original game works:
+
+- Movement, zombie health, speed and spawning, and the 2-hit down with vanilla health regen.
+- Weapons and wallbuys (Reimagined's extra weapons are not included).
+- Perks, perk machines and the perk limit of 4 on every machine.
+- Maps, zones and texts.
+- The HUD, apart from pieces and held items (Reimagined's extra HUD elements are gone).
+- Vulture Aid, Buried's ending (the button needs the easter egg of all 3 maps by the same side) and Origins' giant robots (one foot opens per pass).
+
+## What stays different from vanilla
+
+### Fixes
+- Bug fixes from Reimagined, plus new ones (spawning, respawn position, elevators, HUD, weapons that differed between maps and more).
+- Damage now checks the weapon that hit, not the one in hand: grenades thrown before entering the afterlife no longer open afterlife doors (MOTD), and charged staff shots count as the staff (Origins).
+- Revive: the right Syrette is taken back after reviving in or from the afterlife (MOTD).
+- Claymore laser no longer plays at a wrong position.
+- Pack-a-Punched M16 plays the right animation when switching back from the grenade launcher.
+
+### Easter eggs
+- All easter eggs can be completed solo. Some steps made for more players keep their vanilla rules when there are enough players.
+- NAV tables and Navcards work as in vanilla, with an easier build/insert area and a subtle indicator.
+- Buried, Richtofen's side: only the permanent Fire Sale (no permanent 4th weapon). Richtofen's possessed zombie on Maxis' side gives only a power-up (no 500 points).
+
+### Buildables
+- **Shared pieces (TranZit, Die Rise, Buried):** pieces go to a team inventory, shown on the HUD and in the scoreboard (TAB) by category.
+- **Open workbenches:** any equipment can be built on any equipment workbench of the map (change it with 1/2), as on MOTD and Origins.
+- All workbenches say "Hold F to build".
+
+### Maps
+- **TranZit:** the bus is 1.75x faster. The Jet Gun is a weapon: once taken from the workbench it can also come from the Mystery Box (1 per map), gives 50 points per kill and cools down 1.5x faster. Extra Mystery Box location in the Cabin.
+- **Die Rise:** each player has their own elevator key, which respawns after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises. Zombies keep walking inside moving elevators. Extra Mystery Box locations.
+- **Mob of the Dead:** all barriers start built (the map has no Carpenter). Stamin-Up in the Cafeteria, with a perk machine in the map's style. The afterlife counter sits in the held item slots.
+- **Origins:** all barriers start built (the map has no Carpenter). The One Inch Punch tablet sits in the held item slots, and the gramophone square shows next to the records.
+
+### Perks and Pack-a-Punch
+- **Who's Who / Tombstone:** reworked so both work in solo and co-op, saving your exact loadout when you go down.
+- **Mule Kick:** you always lose the 3rd weapon; buying it again returns that weapon with the same ammo.
+- **Double Tap Root Beer 2.0:** costs 2500 and keeps the double shot and faster fire rate, but each bullet deals 80% damage.
+- **Deadshot Daiquiri:** +25% headshot damage (no aim assist). Both perks together match the original Double Tap headshot damage. It also tightens the Acid Gat's spread.
+- **Pack-a-Punch:** the attachment swap costs 1500. The camo of TranZit, Die Rise, Buried and Nuketown has a black and white second layer.
+
+### HUD and menus
+- Picked up pieces show one group at a time at the top of the screen, on every map.
+- Held items (keys, booze, candy, chalk, easter egg parts) use Buried's 3 slots on every map.
+- Wonder Weapon reticles fixed, a cleaner Jugger-Nog icon and the Syrette's name while reviving.
+- A lobby image for each Survival location.
+- Power-ups stick to moving vehicles (bus, tank, elevators, gondola).
+
+### Game modes
+Reimagined's multiplayer modes (Grief, Race, Meat, Turned and more) are kept, with Reimagined's own rules. Extra Custom Games options: score to win, starting points and Magic with a Pro level.
 
 ## Installation
 
