@@ -55,7 +55,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_audio::is_last_zombie, scripts\zm\replaced\_zm_audio::is_last_zombie);
 	replaceFunc(maps\mp\zombies\_zm_audio_announcer::init_gamemodespecificvox, scripts\zm\replaced\_zm_audio_announcer::init_gamemodespecificvox);
 	replaceFunc(maps\mp\zombies\_zm_audio_announcer::playleaderdialogonplayer, scripts\zm\replaced\_zm_audio_announcer::playleaderdialogonplayer);
-	replaceFunc(maps\mp\zombies\_zm_stats::set_global_stat, scripts\zm\replaced\_zm_stats::set_global_stat);
 	replaceFunc(maps\mp\zombies\_zm_playerhealth::playerhealthregen, scripts\zm\replaced\_zm_playerhealth::playerhealthregen);
 	replaceFunc(maps\mp\zombies\_zm_utility::init_player_offhand_weapons, scripts\zm\replaced\_zm_utility::init_player_offhand_weapons);
 	replaceFunc(maps\mp\zombies\_zm_utility::give_start_weapon, scripts\zm\replaced\_zm_utility::give_start_weapon);
@@ -756,6 +755,7 @@ post_init()
 	level.zombie_vars["zombie_perk_divetonuke_min_damage"] = 1000;
 	level.zombie_vars["zombie_perk_divetonuke_max_damage"] = 5000;
 	level.playersuicideallowed = undefined;
+	// free perks from drops work right away, even before the power is on (vanilla Buried paused them)
 	level.disable_free_perks_before_power = undefined;
 	level.should_respawn_func = ::should_respawn;
 
@@ -1442,6 +1442,13 @@ weapon_changes()
 	{
 		level.zombie_weapons["ksg_zm"].cost = 1800;
 		level.zombie_weapons["ksg_zm"].ammo_cost = 900;
+	}
+
+	// Remington 870 costs 750 on every map, solo and co-op (the vanilla Origins solo price)
+	if (isdefined(level.zombie_weapons["870mcs_zm"]))
+	{
+		level.zombie_weapons["870mcs_zm"].cost = 750;
+		level.zombie_weapons["870mcs_zm"].ammo_cost = 380;
 	}
 
 	// Tranzit Zombie Shield in the alternate modes of maps without a shield
@@ -2709,19 +2716,19 @@ update_perk_order()
 	perk_order_str = "";
 	player = self get_current_spectating_player();
 
-	if (isdefined(player.perks_disabled))
-	{
-		foreach (perk in player.perks_disabled)
-		{
-			perk_order_str += perk + ";";
-		}
-	}
-
 	if (isdefined(player.perks_active))
 	{
 		foreach (perk in player.perks_active)
 		{
-			perk_order_str += perk + ";";
+			// ":0" marks a paused perk (machine without power), shown dimmed
+			if (player maps\mp\zombies\_zm_perks::has_perk_paused(perk))
+			{
+				perk_order_str += perk + ":0;";
+			}
+			else
+			{
+				perk_order_str += perk + ";";
+			}
 		}
 	}
 

@@ -42,9 +42,10 @@ jail_traversal_fix()
 					self setphysparams(25, 0, 72);
 					wait 1;
 
+					// back to the standing height used on every map
 					if (is_true(self.has_legs))
 					{
-						self setphysparams(15, 0, 72);
+						self setphysparams(15, 0, 48);
 					}
 					else
 					{

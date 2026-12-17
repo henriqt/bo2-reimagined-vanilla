@@ -203,13 +203,6 @@ screecher_attacking()
 		return;
 	}
 
-	// first attack hint (vanilla only shows it solo; here for everyone)
-	if (!is_true(player.screecher_seen_hint))
-	{
-		player thread screecher_first_seen_hint_think_all();
-		player.screecher_seen_hint = 1;
-	}
-
 	if (screecher_should_runaway(player))
 	{
 		self thread screecher_detach(player);
@@ -372,8 +365,10 @@ screecher_cleanup()
 			level thread maps\mp\zombies\_zm_audio::player_zombie_kill_vox(self.damagelocation, attacker, self.damagemod, self);
 		}
 
-		// Reimagined free perk chance kept
-		if (isdefined(self.origin) && issubstr(self getanimstatefromasd(), "zm_jump") && randomint(100) < 2)
+		// rare free perk (2%, from Reimagined), only for shooting it down while it jumps or flies
+		// at a player (the jump starts 240 units away) and is still more than 128 units from
+		// every player, so the drop can be seen before it is picked up
+		if (isdefined(self.origin) && self screecher_free_perk_kill() && randomint(100) < 2)
 		{
 			trace = groundtrace(self.origin + vectorscale((0, 0, 1), 10.0), self.origin + vectorscale((0, 0, -1), 150.0), 0, undefined, 1);
 			power_up_origin = trace["position"];
@@ -467,19 +462,29 @@ screecher_should_runaway(player)
 	return 0;
 }
 
-// copy of vanilla without the solo_game check, so the hint shows in co-op
-screecher_first_seen_hint_think_all()
+screecher_free_perk_kill()
 {
-	self endon("disconnect");
+	state = self getanimstatefromasd();
 
-	fade_time = 3.0;
-	hudelem = self maps\mp\gametypes_zm\_hud_util::createfontstring("objective", 2);
-	hudelem maps\mp\gametypes_zm\_hud_util::setpoint("TOP", undefined, 0, 200);
-	hudelem.label = &"ZOMBIE_SCREECHER_ATTACH_FIRST";
-	hudelem.sort = 0.5;
-	hudelem.alpha = 1;
-	hudelem fadeovertime(fade_time);
-	hudelem.alpha = 0;
-	wait(fade_time);
-	hudelem destroy();
+	if (state != "zm_jump_up" && state != "zm_jump_loop")
+	{
+		return false;
+	}
+
+	if (isdefined(self.damagemod) && self.damagemod == "MOD_MELEE")
+	{
+		return false;
+	}
+
+	players = get_players();
+
+	foreach (player in players)
+	{
+		if (distancesquared(player.origin, self.origin) < 128 * 128)
+		{
+			return false;
+		}
+	}
+
+	return true;
 }

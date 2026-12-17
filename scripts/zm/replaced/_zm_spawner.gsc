@@ -632,8 +632,9 @@ zombie_complete_emerging_into_playable_area()
 {
 	if (isdefined(self.animname) && self.animname == "zombie" && is_true(self.has_legs))
 	{
-		// standing collision height 72 on every map, like BO1/BO3; crawlers stay at 24
-		self setphysparams(15, 0, 72);
+		// standing collision height 48 on every map (vanilla TranZit, Die Rise, Nuketown and MOTD;
+		// Buried and Origins used 72); crawlers stay at 24
+		self setphysparams(15, 0, 48);
 	}
 
 	self.completed_emerging_into_playable_area = 1;
