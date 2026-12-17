@@ -1,7 +1,7 @@
 <h1 align="center">Black Ops 2 Zombies - Reimagined Vanilla</h1>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-e8822a" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.0-e8822a" />
   <img alt="Plutonium T6" src="https://img.shields.io/badge/Plutonium-T6-1f1f1f" />
   <img alt="Black Ops II Zombies" src="https://img.shields.io/badge/Black_Ops_II-Zombies-7a1f1f" />
   <a href="https://github.com/Jbleezy/BO2-Reimagined"><img alt="Based on BO2 Reimagined" src="https://img.shields.io/badge/based_on-BO2_Reimagined-555" /></a>
@@ -13,6 +13,8 @@ A fork of [BO2 Reimagined](https://github.com/Jbleezy/BO2-Reimagined) for [Pluto
 
 **Author:** henriqt  
 **Base:** Reimagined by **Jbleezy**: the whole foundation this fork is built on is his work. Please check and support the [original project](https://github.com/Jbleezy/BO2-Reimagined).
+
+This mod was developed with the help of AI.
 
 > **Alpha:** the easter eggs of every map are still being tested. Please report any bug in the issues.
 
@@ -39,6 +41,7 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 - Revive: the right Syrette is taken back after reviving in or from the afterlife (MOTD).
 - Claymore laser no longer plays at a wrong position.
 - Pack-a-Punched M16 plays the right animation when switching back from the grenade launcher.
+- Solo Play counts as solo on MOTD and Origins, as in vanilla (3 afterlives on MOTD). Custom Games, even alone, uses the co-op rules.
 
 ### Easter eggs
 - All easter eggs can be completed solo. Some steps made for more players keep their vanilla rules when there are enough players.
@@ -51,12 +54,15 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 - All workbenches say "Hold F to build".
 
 ### Maps
-- **TranZit:** the bus is 1.75x faster. The Jet Gun is a weapon: once taken from the workbench it can also come from the Mystery Box (1 per map), gives 50 points per kill and cools down 1.5x faster. Extra Mystery Box location in the Cabin.
-- **Die Rise:** each player has their own elevator key, which respawns after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises. Zombies keep walking inside moving elevators. Extra Mystery Box locations.
+- **Remington 870:** costs 750 on every map, solo and co-op.
+- **Zombies:** the same standing collision height (48) on every map, as on TranZit, Die Rise, Nuketown and MOTD (Buried and Origins used 72).
+- **TranZit:** the bus is 1.75x faster. The Jet Gun is a weapon: once taken from the workbench it can also come from the Mystery Box (1 per map), gives 50 points per kill and cools down 1.5x faster. Extra Mystery Box location in the Cabin. A door opened by the Turbine while the power is on stays open. Denizens have a rare (2%) chance to drop a free perk when shot down mid-jump, still away from the players. Denizens hold on from the first attack (solo too) and show no hint, as in Reimagined.
+- **Die Rise:** each player has their own elevator key, which respawns after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises. Zombies keep walking inside moving elevators. Extra Mystery Box locations. Doors that open the same zone open together (Dragon Rooftop and Sweatshop, from Reimagined).
 - **Mob of the Dead:** all barriers start built (the map has no Carpenter). Stamin-Up in the Cafeteria, with a perk machine in the map's style. The afterlife counter sits in the held item slots.
-- **Origins:** all barriers start built (the map has no Carpenter). The One Inch Punch tablet sits in the held item slots, and the gramophone square shows next to the records.
+- **Origins:** all barriers start built (the map has no Carpenter). The One Inch Punch tablet sits in the held item slots, and the gramophone square shows next to the records. In solo, the Beretta 93R keeps its normal price (doors still get the vanilla solo discount).
 
 ### Perks and Pack-a-Punch
+- **Free perks from drops** work right away on Buried too, even before the power is on.
 - **Who's Who / Tombstone:** reworked so both work in solo and co-op, saving your exact loadout when you go down.
 - **Mule Kick:** you always lose the 3rd weapon; buying it again returns that weapon with the same ammo.
 - **Double Tap Root Beer 2.0:** costs 2500 and keeps the double shot and faster fire rate, but each bullet deals 80% damage.
