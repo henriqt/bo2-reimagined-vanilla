@@ -17,7 +17,8 @@ maxis_sidequest()
 {
 	level endon("power_on");
 
-	if (flag("power_on") || (isdefined(level.maxcompleted) && level.maxcompleted) || (isdefined(level.richcompleted) && level.richcompleted))
+	// the side saved as last completed stays blocked (vanilla); only one side per game
+	if (flag("power_on") || (isdefined(level.maxcompleted) && level.maxcompleted) || is_true(level.sq_transit_side_completed))
 	{
 		return;
 	}
@@ -25,7 +26,7 @@ maxis_sidequest()
 	update_sidequest_stats("sq_transit_maxis_stage_1");
 
 	// with 2+ players the quest is vanilla (2 Turbines at the tower, 2 lamps at once);
-	// solo can't do that (only 1 Turbine), so the Reimagined rule applies (1 Turbine, one lamp at a time)
+	// solo can't do that (only 1 Turbine): 1 Turbine at the tower and the same 2 lamps, one at a time
 	level.sq_transit_maxis_solo = get_players().size == 1;
 
 	if (level.sq_transit_maxis_solo)
@@ -197,7 +198,7 @@ maxis_sidequest_c()
 			level.sq_maxis_c_screecher_lights[level.sq_maxis_c_screecher_lights.size] = screecher_zone;
 			level.sq_progress["maxis"]["C_screecher_light"]++;
 
-			if (level.sq_progress["maxis"]["C_screecher_light"] >= 8)
+			if (level.sq_progress["maxis"]["C_screecher_light"] >= 2)
 			{
 				if (!turbine_2_talked)
 				{
@@ -251,6 +252,7 @@ maxis_sidequest_complete()
 	level sidequest_complete("maxis");
 	level.sq_progress["maxis"]["FINISHED"] = 1;
 	level.maxcompleted = 1;
+	level.sq_transit_side_completed = 1;
 	clientnotify("sq_kfx");
 
 	if (isdefined(level.richcompleted) && level.richcompleted)
@@ -283,7 +285,8 @@ richtofen_sidequest()
 {
 	level endon("power_turned_off");
 
-	if (!flag("power_on") || (isdefined(level.richcompleted) && level.richcompleted) || (isdefined(level.maxcompleted) && level.maxcompleted))
+	// the side saved as last completed stays blocked (vanilla); only one side per game
+	if (!flag("power_on") || (isdefined(level.richcompleted) && level.richcompleted) || is_true(level.sq_transit_side_completed))
 	{
 		return;
 	}
@@ -298,7 +301,7 @@ richtofen_sidequest()
 	level thread richtofen_sidequest_b();
 
 	// with 2+ players: EMP 4 lamps within 5 seconds (vanilla);
-	// solo can't do that, so the Reimagined rule applies (one lamp at a time)
+	// solo can't do that: the same 4 lamps, one at a time and without the time limit
 	level.sq_transit_rich_solo = get_players().size == 1;
 
 	if (level.sq_transit_rich_solo)
@@ -344,7 +347,7 @@ richtofen_sidequest_c()
 		level.sq_richtofen_c_screecher_lights[level.sq_richtofen_c_screecher_lights.size] = screecher_zone;
 		level.sq_progress["rich"]["C_screecher_light"]++;
 
-		if (level.sq_progress["rich"]["C_screecher_light"] >= 8)
+		if (level.sq_progress["rich"]["C_screecher_light"] >= 4)
 		{
 			break;
 		}
@@ -372,6 +375,7 @@ richtofen_sidequest_complete()
 	level thread sidequest_complete("richtofen");
 	level.sq_progress["rich"]["FINISHED"] = 1;
 	level.richcompleted = 1;
+	level.sq_transit_side_completed = 1;
 	clientnotify("sq_kfx");
 
 	if (isdefined(level.maxcompleted) && level.maxcompleted)
@@ -434,8 +438,6 @@ get_screecher_zone_origin(script_noteworthy)
 
 droppowerup(story)
 {
-	level thread scripts\zm\reimagined\_zm_sq::sq_complete_time_hud();
-
 	level thread scripts\zm\reimagined\_zm_sq::sq_play_song();
 
 	players = get_players();
@@ -469,59 +471,6 @@ droppowerup(story)
 		wait 1;
 		trail delete();
 		wait(randomintrange(mintime, maxtime));
-	}
-}
-
-droppoweruptemptation(story, origin)
-{
-	powerup = spawn("script_model", origin);
-	powerup endon("powerup_grabbed");
-	powerup endon("powerup_timedout");
-	temptation_array = array("insta_kill", "nuke", "double_points", "fire_sale");
-	temptation_index = 0;
-	first_time = 1;
-	rotation = 0;
-	temptation_array = array_randomize(temptation_array);
-
-	while (isdefined(powerup))
-	{
-		powerup maps\mp\zombies\_zm_powerups::powerup_setup(temptation_array[temptation_index]);
-
-		if (first_time)
-		{
-			powerup thread maps\mp\zombies\_zm_powerups::powerup_timeout();
-			powerup thread maps\mp\zombies\_zm_powerups::powerup_wobble();
-			powerup thread maps\mp\zombies\_zm_powerups::powerup_grab();
-			first_time = 0;
-		}
-
-		if (rotation == 0)
-		{
-			wait 15.0;
-			rotation++;
-		}
-		else if (rotation == 1)
-		{
-			wait 7.5;
-			rotation++;
-		}
-		else if (rotation == 2)
-		{
-			wait 2.5;
-			rotation++;
-		}
-		else
-		{
-			wait 1.5;
-			rotation++;
-		}
-
-		temptation_index++;
-
-		if (temptation_index >= temptation_array.size)
-		{
-			temptation_index = 0;
-		}
 	}
 }
 

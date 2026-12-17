@@ -25,8 +25,19 @@ give_sq_bg_reward()
 		wait 0.1;
 	}
 
-	str_reward_weapon = "blundergat_zm";
-	str_loc = &"ZM_PRISON_SQ_BG";
+	// solo: whoever already has the Blundergat gets the Acid Gat (vanilla)
+	a_players = getplayers();
+
+	if (a_players.size == 1 && a_players[0] hasweapon("blundergat_zm"))
+	{
+		str_reward_weapon = "blundersplat_zm";
+		str_loc = &"ZM_PRISON_SQ_BS";
+	}
+	else
+	{
+		str_reward_weapon = "blundergat_zm";
+		str_loc = &"ZM_PRISON_SQ_BG";
+	}
 	m_reward_model = spawn_weapon_model(str_reward_weapon, undefined, s_reward_origin.origin, s_reward_origin.angles + (0, 0, 90));
 	m_reward_model moveto(m_reward_model.origin + vectorscale((0, 0, 1), 14.0), 5);
 	level setclientfield("sq_bg_reward_portal", 1);

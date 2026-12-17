@@ -111,3 +111,30 @@ corpse_room_watcher()
 		}
 	}
 }
+// any upgraded Ballistic Knife counts (also the Bowie and Galvaknuckles versions); vanilla only took the plain one
+corpse_room_revive_watcher()
+{
+	level endon("end_revive_watcher");
+	weaponname = "none";
+	str_type = "none";
+	t_corpse_room_dmg = getent("corpse_room_trigger", "targetname");
+
+	while (!is_upgraded_ballistic_knife(weaponname) || str_type != "MOD_IMPACT")
+	{
+		t_corpse_room_dmg waittill("damage", amount, inflictor, direction, point, type);
+
+		if (isplayer(inflictor))
+		{
+			weaponname = inflictor.currentweapon;
+			str_type = type;
+		}
+	}
+
+	vo_maxis_ssp_complete();
+	flag_set("ssp2_resurrection_done");
+}
+
+is_upgraded_ballistic_knife(weaponname)
+{
+	return isdefined(weaponname) && issubstr(weaponname, "knife_ballistic") && issubstr(weaponname, "upgraded");
+}

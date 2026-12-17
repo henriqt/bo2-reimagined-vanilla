@@ -39,9 +39,12 @@ main()
 	replaceFunc(maps\mp\zm_buried_sq::make_richtofen_zombie, scripts\zm\replaced\zm_buried_sq::make_richtofen_zombie);
 	replaceFunc(maps\mp\zm_buried_sq::sq_give_player_rewards, scripts\zm\replaced\zm_buried_sq::sq_give_player_rewards);
 	replaceFunc(maps\mp\zm_buried_sq::mule_kick_allows_4_weapons, scripts\zm\replaced\zm_buried_sq::mule_kick_allows_4_weapons);
+	replaceFunc(maps\mp\zm_buried_sq::sq_metagame, scripts\zm\replaced\zm_buried_sq::sq_metagame);
 	replaceFunc(maps\mp\zm_buried_sq_tpo::promote_to_corpse_model, scripts\zm\replaced\zm_buried_sq_tpo::promote_to_corpse_model);
 	replaceFunc(maps\mp\zm_buried_sq_tpo::get_randomized_corpse_list, scripts\zm\replaced\zm_buried_sq_tpo::get_randomized_corpse_list);
 	replaceFunc(maps\mp\zm_buried_sq_ip::stage_logic, scripts\zm\replaced\zm_buried_sq_ip::stage_logic);
+	replaceFunc(maps\mp\zm_buried_sq_ts::ts_is_bowie_knife, scripts\zm\replaced\zm_buried_sq_ts::ts_is_bowie_knife);
+	replaceFunc(maps\mp\zm_buried_sq_ts::ts_is_galvaknuckles, scripts\zm\replaced\zm_buried_sq_ts::ts_is_galvaknuckles);
 	replaceFunc(maps\mp\zm_buried_sq_ows::ows_targets_start, scripts\zm\replaced\zm_buried_sq_ows::ows_targets_start);
 	replaceFunc(maps\mp\zm_buried_distance_tracking::escaped_zombies_cleanup_init, scripts\zm\replaced\zm_buried_distance_tracking::escaped_zombies_cleanup_init);
 	replaceFunc(maps\mp\zm_buried_distance_tracking::delete_zombie_noone_looking, scripts\zm\replaced\zm_buried_distance_tracking::delete_zombie_noone_looking);

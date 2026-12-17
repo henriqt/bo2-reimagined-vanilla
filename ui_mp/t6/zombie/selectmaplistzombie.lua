@@ -292,13 +292,72 @@ local function mapListCreateButtonMutables(controller, mutables)
 	text:setAlpha(1)
 	mutables:addElement(text)
 	mutables.text = text
+
+	-- navcard inserted: small lightning right after the name, like the one on the vanilla globe signpost
+	local navCard = LUI.UIImage.new()
+	navCard:setTopBottom(false, false, -11, 11)
+	navCard:setImage(RegisterMaterial("menu_zm_signpost_lightning"))
+	navCard:setAlpha(0)
+	mutables:addElement(navCard)
+	text.navCard = navCard
+end
+
+local function mapListColorWhite(element, time)
+	element:beginAnimation("color_white", time)
+	element:setRGB(1, 1, 1)
+end
+
+-- Victis maps, like the signpost on the vanilla globe: the name pulses in the color of the
+-- last easter egg side completed (Richtofen blue, Maxis orange) and the lightning shows the
+-- navcard inserted, pulsing with the name. The list refreshes every button on each selection
+-- change, so this only restarts the pulse when the button shows another map or state.
+local function mapListSetSideQuestColor(controller, text, mapName, mapText)
+	local side = 0
+	local navCardApplied = 0
+
+	if CoD.Zombie.IsSideQuestMap(mapName) then
+		side = UIExpression.GetDStat(controller, "PlayerStatsList", "SQ_" .. UIExpression.ToUpper(nil, string.sub(mapName, 4)) .. "_LAST_COMPLETED", "StatValue")
+		navCardApplied = UIExpression.GetDStat(controller, "PlayerStatsList", "NAVCARD_APPLIED_" .. UIExpression.ToUpper(nil, mapName), "StatValue")
+	end
+
+	if text.sideQuestMapName == mapName and text.sideQuestSide == side and text.sideQuestNavCard == navCardApplied then
+		return
+	end
+
+	text.sideQuestMapName = mapName
+	text.sideQuestSide = side
+	text.sideQuestNavCard = navCardApplied
+	text:closeStateAlternator()
+	text:setRGB(1, 1, 1)
+	text.navCard:closeStateAlternator()
+	text.navCard:setRGB(1, 1, 1)
+	text.navCard:setAlpha(0)
+
+	local storyLine = CoD.Zombie.SideQuestStoryLine[side]
+
+	if storyLine ~= nil then
+		text:alternateStates(0, storyLine.colorFunction, mapListColorWhite, 750, 750)
+
+		if navCardApplied > 0 then
+			-- the list text uses the default font at the button height
+			local textLeft, textTop, textRight, textBottom = GetTextDimensions(mapText, CoD.fonts.Default, CoD.CoD9Button.Height)
+			local navCardLeft = 2 + textRight + 6
+
+			text.navCard:setLeftRight(true, false, navCardLeft, navCardLeft + 22)
+			text.navCard:setAlpha(1)
+			text.navCard:alternateStates(0, storyLine.colorFunction, mapListColorWhite, 750, 750)
+		end
+	end
 end
 
 local function mapListGetButtonData(controller, index, mutables, self)
 	if UIExpression.DvarString(nil, "ui_gametype") == "zclassic" then
-		mutables.text:setText(CoD.GetZombieGameTypeDescription(CoD.Zombie.GAMETYPE_ZCLASSIC, CoD.SelectMapListZombie.Maps[index].ui_mapname))
+		local mapText = CoD.GetZombieGameTypeDescription(CoD.Zombie.GAMETYPE_ZCLASSIC, CoD.SelectMapListZombie.Maps[index].ui_mapname)
+		mutables.text:setText(mapText)
+		mapListSetSideQuestColor(controller, mutables.text, CoD.SelectMapListZombie.Maps[index].ui_mapname, mapText)
 	else
 		mutables.text:setText(Engine.Localize(UIExpression.TableLookup(nil, CoD.gametypesTable, 0, 5, 3, CoD.SelectMapListZombie.Locations[index].ui_zm_mapstartlocation, 4)))
+		mutables.text.navCard:setAlpha(0)
 	end
 end
 

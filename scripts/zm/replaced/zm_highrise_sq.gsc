@@ -233,8 +233,6 @@ sq_give_all_perks()
 		n_fireball_exploder = 901;
 	}
 
-	level thread scripts\zm\reimagined\_zm_sq::sq_complete_time_hud();
-
 	level thread scripts\zm\reimagined\_zm_sq::sq_play_song();
 
 	players = getplayers();

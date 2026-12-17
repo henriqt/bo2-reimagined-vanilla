@@ -147,6 +147,18 @@ debug_command(command_str)
 			self debug_ee_portal(arg1);
 			break;
 
+		case "song":
+			self debug_song();
+			break;
+
+		case "sqside":
+			self debug_sq_side(arg1);
+			break;
+
+		case "navcard":
+			self debug_navcard(arg1);
+			break;
+
 		case "tp":
 			self debug_teleport_crosshair();
 			break;
@@ -265,6 +277,9 @@ debug_help()
 	lines[lines.size] = "round <n> / nextround / killall / zombies <on|off> / power / down / revive";
 	lines[lines.size] = "pieces (all parts) / pieces <buildable> (e.g. pieces shield) / pieces list (buildables of this map)";
 	lines[lines.size] = "eeportal <0|1|2> (Origins: Crazy Place portal of the main easter egg, 0 off, 1 closed, 2 open with the beam)";
+	lines[lines.size] = "song (plays or stops this map's easter egg song)";
+	lines[lines.size] = "sqside <rich|maxis|none> (TranZit, Die Rise, Buried: saves the last easter egg side completed on this map)";
+	lines[lines.size] = "navcard <on|off> (TranZit, Die Rise, Buried: saves the navcard of this map as inserted or not)";
 
 	foreach (line in lines)
 	{
@@ -291,6 +306,97 @@ debug_god()
 	self.debug_god = 1;
 	// no game invulnerability (it blocked the PhD explosion); damage is zeroed in player_damage_override
 	self debug_print("God: ^2on");
+}
+
+// saves the navcard of this map as inserted or not (map list lightning)
+debug_navcard(state)
+{
+	if (level.script != "zm_transit" && level.script != "zm_highrise" && level.script != "zm_buried")
+	{
+		self debug_print("Only on TranZit, Die Rise and Buried");
+		return;
+	}
+
+	value = undefined;
+
+	if (isdefined(state) && state == "on")
+	{
+		value = 1;
+	}
+	else if (isdefined(state) && state == "off")
+	{
+		value = 0;
+	}
+
+	if (!isdefined(value))
+	{
+		self debug_print("Use: navcard <on|off>");
+		return;
+	}
+
+	stat_name = "navcard_applied_" + level.script;
+	self maps\mp\zombies\_zm_stats::set_global_stat(stat_name, value);
+	self debug_print(stat_name + " = " + value + " (saved when the match ends)");
+}
+
+// saves the last easter egg side completed on this map (map list color, side lock, Buried ending)
+debug_sq_side(side)
+{
+	if (level.script != "zm_transit" && level.script != "zm_highrise" && level.script != "zm_buried")
+	{
+		self debug_print("Only on TranZit, Die Rise and Buried");
+		return;
+	}
+
+	value = undefined;
+
+	if (isdefined(side) && side == "rich")
+	{
+		value = 1;
+	}
+	else if (isdefined(side) && side == "maxis")
+	{
+		value = 2;
+	}
+	else if (isdefined(side) && side == "none")
+	{
+		value = 0;
+	}
+
+	if (!isdefined(value))
+	{
+		self debug_print("Use: sqside <rich|maxis|none>");
+		return;
+	}
+
+	stat_name = "sq_" + getsubstr(level.script, 3) + "_last_completed";
+	self maps\mp\zombies\_zm_stats::set_global_stat(stat_name, value);
+	self debug_print(stat_name + " = " + value + " (saved when the match ends)");
+}
+
+// plays the song given by the main easter egg right away, to check its sound
+debug_song()
+{
+	if (isdefined(level.debug_song_ent))
+	{
+		level.debug_song_ent stopsounds();
+		wait 0.05;
+		level.debug_song_ent delete();
+		self debug_print("Song: ^1off");
+		return;
+	}
+
+	song = scripts\zm\reimagined\_zm_sq::sq_get_song_for_map();
+
+	if (song == "")
+	{
+		self debug_print("This map has no easter egg song");
+		return;
+	}
+
+	level.debug_song_ent = spawn("script_origin", (0, 0, 0));
+	level.debug_song_ent playsound(song);
+	self debug_print("Song: ^2" + song);
 }
 
 // Origins: shows the Crazy Place portal of the main easter egg (screenshots); defined in the map script

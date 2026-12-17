@@ -2,47 +2,6 @@
 #include maps\mp\_utility;
 #include maps\mp\zombies\_zm_utility;
 
-navcomputer_waitfor_navcard()
-{
-	trig_pos = getstruct("sq_common_key", "targetname");
-	navcomputer_use_trig = spawn("trigger_radius_use", trig_pos.origin, 0, 48, 48);
-	navcomputer_use_trig.cost = 100000;
-	navcomputer_use_trig setcursorhint("HINT_NOICON");
-	navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_USE", navcomputer_use_trig.cost);
-	navcomputer_use_trig triggerignoreteam();
-
-	while (true)
-	{
-		navcomputer_use_trig waittill("trigger", who);
-
-		if (isplayer(who) && is_player_valid(who))
-		{
-			if (who.score >= navcomputer_use_trig.cost)
-			{
-				who maps\mp\zombies\_zm_score::minus_to_player_score(navcomputer_use_trig.cost);
-
-				navcomputer_use_trig sethintstring(&"ZOMBIE_NAVCARD_SUCCESS");
-				navcomputer_use_trig playsound("zmb_sq_navcard_success");
-
-				players = get_players();
-
-				foreach (player in players)
-				{
-					player freezecontrols(1);
-				}
-
-				level notify("end_game");
-
-				return;
-			}
-			else
-			{
-				navcomputer_use_trig playsound("zmb_sq_navcard_fail");
-			}
-		}
-	}
-}
-
 sq_give_player_all_perks()
 {
 	perks = [];
@@ -166,28 +125,4 @@ sq_get_time_for_song(song)
 	}
 
 	return 0;
-}
-
-sq_complete_time_hud()
-{
-	level.quest_timer_hud_value = level.total_timer_hud_value;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_update_quest_timer", 1, level.quest_timer_hud_value);
-		player luinotifyevent(&"hud_fade_in_quest_timer", 1, 500);
-	}
-
-	wait 10;
-
-	level.quest_timer_hud_value = undefined;
-
-	players = get_players();
-
-	foreach (player in players)
-	{
-		player luinotifyevent(&"hud_fade_out_quest_timer", 1, 500);
-	}
 }

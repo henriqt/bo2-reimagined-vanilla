@@ -82,7 +82,6 @@ stage_two()
 	level.m_headphones delete();
 	t_plane_fly_afterlife = getent("plane_fly_afterlife_trigger", "script_noteworthy");
 	t_plane_fly_afterlife playsound("zmb_easteregg_laugh");
-	t_plane_fly_afterlife trigger_on();
 
 	level thread scripts\zm\reimagined\_zm_sq::sq_play_song();
 
@@ -94,6 +93,43 @@ stage_two()
 		{
 			player thread scripts\zm\reimagined\_zm_sq::sq_give_player_all_perks();
 		}
+	}
+
+	// co-op: the afterlife plane needs Arlington in the match (vanilla).
+	// Solo (vanilla never turned it on): any character can use it, Arlington gets the good
+	// ending and the others the bad one (as Reimagined)
+	trigger_is_on = 0;
+
+	while (true)
+	{
+		arlington_is_present = 0;
+		players = getplayers();
+
+		foreach (player in players)
+		{
+			if (isdefined(player) && isdefined(player.character_name) && player.character_name == "Arlington")
+			{
+				arlington_is_present = 1;
+			}
+		}
+
+		if (players.size == 1)
+		{
+			arlington_is_present = 1;
+		}
+
+		if (arlington_is_present && !trigger_is_on)
+		{
+			t_plane_fly_afterlife trigger_on();
+			trigger_is_on = 1;
+		}
+		else if (!arlington_is_present && trigger_is_on)
+		{
+			t_plane_fly_afterlife trigger_off();
+			trigger_is_on = 0;
+		}
+
+		wait 0.1;
 	}
 }
 
