@@ -89,6 +89,8 @@ main()
 	replaceFunc(maps\mp\zm_tomb_utility::weather_manager, scripts\zm\replaced\zm_tomb_utility::weather_manager);
 	replaceFunc(maps\mp\zm_tomb_utility::update_staff_accessories, scripts\zm\replaced\zm_tomb_utility::update_staff_accessories);
 	replaceFunc(maps\mp\zm_tomb_utility::player_slow_movement_speed_monitor, scripts\zm\replaced\zm_tomb_utility::player_slow_movement_speed_monitor);
+	replaceFunc(maps\mp\zm_tomb_utility::check_solo_status, scripts\zm\replaced\zm_tomb_utility::check_solo_status);
+	replaceFunc(maps\mp\zm_tomb_utility::adjustments_for_solo, scripts\zm\replaced\zm_tomb_utility::adjustments_for_solo);
 	replaceFunc(maps\mp\zm_tomb_utility::do_damage_network_safe, scripts\zm\replaced\zm_tomb_utility::do_damage_network_safe);
 	replaceFunc(maps\mp\zm_tomb_ffotd::update_charger_position, scripts\zm\replaced\zm_tomb_ffotd::update_charger_position);
 	replaceFunc(maps\mp\zm_tomb_ffotd::player_spawn_fix, scripts\zm\replaced\zm_tomb_ffotd::player_spawn_fix);

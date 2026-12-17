@@ -2473,7 +2473,8 @@ is_solo_death(players)
 {
 	if (players.size == 1 && flag("solo_game"))
 	{
-		if (is_true(self.insta_killed))
+		// insta-kill deaths end the game, except the solo Quick Revive respawn (waiting_to_revive)
+		if (is_true(self.insta_killed) && !is_true(self.waiting_to_revive))
 		{
 			return 1;
 		}
@@ -3287,6 +3288,7 @@ end_game()
 	wait 666;
 }
 
+// runs at the end of every round and when a player leaves: Quick Revive switches between solo and co-op (vanilla)
 check_quickrevive_for_hotjoin(disconnecting_player)
 {
 	if (is_encounter())
@@ -3296,6 +3298,7 @@ check_quickrevive_for_hotjoin(disconnecting_player)
 
 	solo_mode = 0;
 	subtract_num = 0;
+	should_update = 0;
 
 	if (isdefined(disconnecting_player))
 	{
@@ -3304,15 +3307,33 @@ check_quickrevive_for_hotjoin(disconnecting_player)
 
 	players = get_players();
 
-	if (players.size - subtract_num == 1)
+	if (players.size - subtract_num == 1 || is_true(level.force_solo_quick_revive))
 	{
 		solo_mode = 1;
+
+		if (!flag("solo_game"))
+		{
+			should_update = 1;
+		}
+
 		flag_set("solo_game");
 	}
 	else
 	{
+		if (flag("solo_game"))
+		{
+			should_update = 1;
+		}
+
 		flag_clear("solo_game");
 	}
 
+	level.using_solo_revive = solo_mode;
+	level.revive_machine_is_solo = solo_mode;
 	set_default_laststand_pistol(solo_mode);
+
+	if (should_update && isdefined(level.quick_revive_machine))
+	{
+		maps\mp\zombies\_zm::update_quick_revive(solo_mode);
+	}
 }

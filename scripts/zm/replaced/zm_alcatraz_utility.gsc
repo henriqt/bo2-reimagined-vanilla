@@ -150,3 +150,17 @@ drop_all_barriers()
 {
 	// all barriers start built (no Carpenter on this map)
 }
+
+// vanilla: an offline or public online game with 1 player is solo. The mod's Solo Play menu
+// starts a private game marked with party_solo 1 (Custom Games sets it to 0), so it is solo too.
+check_solo_status()
+{
+	if (getnumexpectedplayers() == 1 && (!sessionmodeisonlinegame() || !sessionmodeisprivate() || getdvarint("party_solo") == 1))
+	{
+		level.is_forever_solo_game = 1;
+	}
+	else
+	{
+		level.is_forever_solo_game = 0;
+	}
+}

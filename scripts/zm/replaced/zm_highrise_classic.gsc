@@ -308,11 +308,6 @@ insta_kill_player(perks_can_respawn_player, kill_if_falling)
 		return;
 	}
 
-	if (get_players().size == 1 && flag("solo_game") && (isdefined(self.waiting_to_revive) && self.waiting_to_revive))
-	{
-		return;
-	}
-
 	if (!is_player_killable(self))
 	{
 		return;
@@ -333,6 +328,16 @@ insta_kill_player(perks_can_respawn_player, kill_if_falling)
 
 	self maps\mp\zombies\_zm_buildables::player_return_piece_to_original_spawn();
 
+	// solo with a Quick Revive life left: back at the start instead of dying (vanilla)
+	if (getnumconnectedplayers() == 1 && isdefined(self.lives) && self.lives > 0 && !self hasperk("specialty_finalstand"))
+	{
+		self notify("chugabud_effects_cleanup");
+		self thread blood_splat();
+		self solo_insta_kill_respawn();
+		self.insta_killed = 0;
+		return;
+	}
+
 	if (!touching_elevator)
 	{
 		self playlocalsound(level.zmb_laugh_alias);
@@ -344,6 +349,43 @@ insta_kill_player(perks_can_respawn_player, kill_if_falling)
 	self scripts\zm\_zm_reimagined::player_suicide();
 
 	self.insta_killed = 0;
+}
+
+solo_insta_kill_respawn()
+{
+	in_last_stand = self maps\mp\zombies\_zm_laststand::player_is_in_laststand();
+	self.waiting_to_revive = 1;
+	points = getstruct("zone_green_start", "script_noteworthy");
+	spawn_points = getstructarray(points.target, "targetname");
+	point = spawn_points[0];
+
+	if (!in_last_stand)
+	{
+		self dodamage(self.health + 1000, (0, 0, 0));
+	}
+
+	wait 0.5;
+	self freezecontrols(1);
+	wait 0.25;
+	self setorigin(point.origin + vectorscale((0, 0, 1), 20.0));
+	self.angles = point.angles;
+
+	if (in_last_stand)
+	{
+		flag_set("instant_revive");
+		self.stopflashingbadlytime = gettime() + 1000;
+		wait_network_frame();
+		flag_clear("instant_revive");
+	}
+	else
+	{
+		self thread maps\mp\zombies\_zm_laststand::auto_revive(self);
+		self.waiting_to_revive = 0;
+		self.solo_respawn = 0;
+		self.lives = 0;
+	}
+
+	self freezecontrols(0);
 }
 
 highrise_pap_move_in(trigger, origin_offset, angles_offset)

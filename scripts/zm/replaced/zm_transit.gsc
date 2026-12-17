@@ -471,11 +471,6 @@ insta_kill_player()
 		return;
 	}
 
-	if (get_players().size == 1 && flag("solo_game") && (isdefined(self.waiting_to_revive) && self.waiting_to_revive))
-	{
-		return;
-	}
-
 	if (!is_player_killable(self))
 	{
 		return;
@@ -484,6 +479,15 @@ insta_kill_player()
 	self.insta_killed = 1;
 
 	self maps\mp\zombies\_zm_buildables::player_return_piece_to_original_spawn();
+
+	// solo with a Quick Revive life left: back at the bus depot instead of dying (vanilla)
+	if (getnumconnectedplayers() == 1 && isdefined(self.lives) && self.lives > 0)
+	{
+		self solo_insta_kill_respawn();
+		self notify("burned");
+		self.insta_killed = 0;
+		return;
+	}
 
 	self playlocalsound(level.zmb_laugh_alias);
 
@@ -495,63 +499,36 @@ insta_kill_player()
 	self.insta_killed = 0;
 }
 
-sndplaymusicegg(player, ent)
+solo_insta_kill_respawn()
 {
-	song = sndplaymusicegg_get_song_for_origin(ent);
-	time = sndplaymusicegg_get_time_for_song(song);
+	in_last_stand = self maps\mp\zombies\_zm_laststand::player_is_in_laststand();
+	self.waiting_to_revive = 1;
+	points = getstruct("zone_pcr", "script_noteworthy");
+	spawn_points = getstructarray(points.target, "targetname");
+	point = spawn_points[0];
+	self dodamage(self.health + 1000, (0, 0, 0));
+	maps\mp\_visionset_mgr::vsmgr_activate("overlay", "zm_transit_burn", self, 1, level.zm_transit_burn_max_duration);
+	wait 0.5;
+	self freezecontrols(1);
+	wait 0.25;
+	self setorigin(point.origin + vectorscale((0, 0, 1), 20.0));
+	self.angles = point.angles;
 
-	level.music_override = 1;
-	wait 1;
-	ent playsound(song);
-	level thread sndplaymusicegg_wait(time);
-	level waittill_either("end_game", "sndSongDone");
-	ent stopsounds();
-	wait 0.05;
-	ent delete();
-	level.music_override = 0;
-}
-
-sndplaymusicegg_wait(time)
-{
-	level endon("end_game");
-	wait time;
-	level notify("sndSongDone");
-}
-
-sndplaymusicegg_get_song_for_origin(ent)
-{
-	if (ent.origin == (1864, -7, -19))
+	if (in_last_stand)
 	{
-		return "mus_zmb_secret_song";
+		flag_set("instant_revive");
+		wait_network_frame();
+		flag_clear("instant_revive");
 	}
-	else if (ent.origin == (7914, -6557, 269))
+	else
 	{
-		return "mus_zmb_secret_song_a7x_carry_on";
-	}
-	else if (ent.origin == (-7562, 4570, -19))
-	{
-		return "mus_zmb_secret_song_skrillex_try_it_out";
+		self thread maps\mp\zombies\_zm_laststand::auto_revive(self);
+		self.waiting_to_revive = 0;
+		self.solo_respawn = 0;
+		self.lives = 0;
 	}
 
-	return "";
-}
-
-sndplaymusicegg_get_time_for_song(song)
-{
-	if (song == "mus_zmb_secret_song")
-	{
-		return 256;
-	}
-	else if (song == "mus_zmb_secret_song_a7x_carry_on")
-	{
-		return 254;
-	}
-	else if (song == "mus_zmb_secret_song_skrillex_try_it_out")
-	{
-		return 231;
-	}
-
-	return 0;
+	self freezecontrols(0);
 }
 
 // Jet Gun is a weapon (like the Sliquifier), no longer included as equipment

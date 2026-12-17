@@ -415,3 +415,30 @@ player_slow_movement_speed_monitor()
 		wait 0.1;
 	}
 }
+
+// solo door and debris discounts (vanilla); the Beretta 93R keeps its normal price and the
+// Remington 870 costs 750 on every map
+adjustments_for_solo()
+{
+	if (isdefined(level.is_forever_solo_game) && level.is_forever_solo_game)
+	{
+		a_door_buys = getentarray("zombie_door", "targetname");
+		array_thread(a_door_buys, maps\mp\zm_tomb_utility::door_price_reduction_for_solo);
+		a_debris_buys = getentarray("zombie_debris", "targetname");
+		array_thread(a_debris_buys, maps\mp\zm_tomb_utility::door_price_reduction_for_solo);
+	}
+}
+
+// vanilla: an offline or public online game with 1 player is solo. The mod's Solo Play menu
+// starts a private game marked with party_solo 1 (Custom Games sets it to 0), so it is solo too.
+check_solo_status()
+{
+	if (getnumexpectedplayers() == 1 && (!sessionmodeisonlinegame() || !sessionmodeisprivate() || getdvarint("party_solo") == 1))
+	{
+		level.is_forever_solo_game = 1;
+	}
+	else
+	{
+		level.is_forever_solo_game = 0;
+	}
+}

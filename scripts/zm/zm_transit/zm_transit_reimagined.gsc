@@ -36,7 +36,6 @@ main()
 	replaceFunc(maps\mp\zm_transit::grenade_safe_to_bounce, scripts\zm\replaced\zm_transit::grenade_safe_to_bounce);
 	replaceFunc(maps\mp\zm_transit::can_revive, scripts\zm\replaced\zm_transit::can_revive);
 	replaceFunc(maps\mp\zm_transit::insta_kill_player, scripts\zm\replaced\zm_transit::insta_kill_player);
-	replaceFunc(maps\mp\zm_transit::sndplaymusicegg, scripts\zm\replaced\zm_transit::sndplaymusicegg);
 	replaceFunc(maps\mp\zm_transit_ffotd::main_end, scripts\zm\replaced\zm_transit_ffotd::main_end);
 	replaceFunc(maps\mp\zm_transit_gamemodes::init, scripts\zm\replaced\zm_transit_gamemodes::init);
 	replaceFunc(maps\mp\zm_transit_classic::spawn_inert_zombies, scripts\zm\replaced\zm_transit_classic::spawn_inert_zombies);

@@ -118,7 +118,8 @@ end
 -- afterlife count is shown again (3 lives solo), like vanilla
 CoD.HudAfterlifeDisplay.UpdatePlayerLives = function(f3_arg0, f3_arg1)
 	f3_arg0.afterlifeInventoryCount:setText(f3_arg1.newValue)
-	if f3_arg1.oldValue < f3_arg1.newValue then
+	-- no pulse in afterlife: its last step would show the hidden count (solo starts the game at 0 -> 2)
+	if f3_arg1.oldValue < f3_arg1.newValue and not f3_arg0.inAfterlife then
 		if f3_arg0.afterLifeInventoryContainer.alternatorTimer then
 			f3_arg0.afterLifeInventoryContainer:closeStateAlternator()
 		end
@@ -134,6 +135,9 @@ CoD.HudAfterlifeDisplay.UpdatePlayerInAfterlife = function(f4_arg0, f4_arg1)
 		f4_arg0.afterlifeIconContainer:setAlpha(1)
 		if f4_arg1.wasDemoJump == false and f4_local0 == false then
 			f4_arg0.afterlifeIcon:setShaderVector(0, 1, 0, 0, 0)
+		end
+		if f4_arg0.afterLifeInventoryContainer.alternatorTimer then
+			f4_arg0.afterLifeInventoryContainer:closeStateAlternator()
 		end
 		f4_arg0.afterLifeInventoryContainer:setAlpha(0)
 		f4_arg0.clientNum = f4_arg1.entNum
