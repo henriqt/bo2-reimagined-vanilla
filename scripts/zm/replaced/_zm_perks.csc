@@ -6,49 +6,44 @@
 
 perks_register_clientfield()
 {
-	if (clientscripts\mp\zombies\_zm_weapons::is_weapon_included("emp_grenade_zm"))
-	{
-		registerclientfield("toplayer", "perks_paused", 1, 1, "int", undefined, 0, 1);
-	}
-
 	if (is_true(level.zombiemode_using_additionalprimaryweapon_perk))
 	{
-		registerclientfield("toplayer", "perk_additional_primary_weapon", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_additional_primary_weapon", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_deadshot_perk))
 	{
-		registerclientfield("toplayer", "perk_dead_shot", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_dead_shot", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_doubletap_perk))
 	{
-		registerclientfield("toplayer", "perk_double_tap", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_double_tap", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_juggernaut_perk))
 	{
-		registerclientfield("toplayer", "perk_juggernaut", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_juggernaut", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_marathon_perk))
 	{
-		registerclientfield("toplayer", "perk_marathon", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_marathon", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_revive_perk))
 	{
-		registerclientfield("toplayer", "perk_quick_revive", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_quick_revive", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_sleightofhand_perk))
 	{
-		registerclientfield("toplayer", "perk_sleight_of_hand", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_sleight_of_hand", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_tombstone_perk))
 	{
-		registerclientfield("toplayer", "perk_tombstone", 1, 1, "int", level.zombies_global_perk_client_callback, 0, 1);
+		registerclientfield("toplayer", "perk_tombstone", 1, 2, "int", level.zombies_global_perk_client_callback, 0, 1);
 	}
 
 	if (is_true(level.zombiemode_using_chugabud_perk))
@@ -80,11 +75,6 @@ perks_register_clientfield()
 perk_init_code_callbacks()
 {
 	wait 0.1;
-
-	if (clientscripts\mp\zombies\_zm_weapons::is_weapon_included("emp_grenade_zm"))
-	{
-		setupclientfieldcodecallbacks("toplayer", 1, "perks_paused");
-	}
 
 	if (is_true(level.zombiemode_using_additionalprimaryweapon_perk))
 	{

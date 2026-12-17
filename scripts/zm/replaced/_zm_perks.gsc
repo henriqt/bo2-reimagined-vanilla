@@ -311,49 +311,44 @@ perk_machine_spawn_init()
 
 perks_register_clientfield()
 {
-	if (isdefined(level.zombie_include_weapons) && isdefined(level.zombie_include_weapons["emp_grenade_zm"]))
-	{
-		registerclientfield("toplayer", "perks_paused", 1, 1, "int");
-	}
-
 	if (isdefined(level.zombiemode_using_additionalprimaryweapon_perk) && level.zombiemode_using_additionalprimaryweapon_perk)
 	{
-		registerclientfield("toplayer", "perk_additional_primary_weapon", 1, 1, "int");
+		registerclientfield("toplayer", "perk_additional_primary_weapon", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_deadshot_perk) && level.zombiemode_using_deadshot_perk)
 	{
-		registerclientfield("toplayer", "perk_dead_shot", 1, 1, "int");
+		registerclientfield("toplayer", "perk_dead_shot", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_doubletap_perk) && level.zombiemode_using_doubletap_perk)
 	{
-		registerclientfield("toplayer", "perk_double_tap", 1, 1, "int");
+		registerclientfield("toplayer", "perk_double_tap", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_juggernaut_perk) && level.zombiemode_using_juggernaut_perk)
 	{
-		registerclientfield("toplayer", "perk_juggernaut", 1, 1, "int");
+		registerclientfield("toplayer", "perk_juggernaut", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_marathon_perk) && level.zombiemode_using_marathon_perk)
 	{
-		registerclientfield("toplayer", "perk_marathon", 1, 1, "int");
+		registerclientfield("toplayer", "perk_marathon", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_revive_perk) && level.zombiemode_using_revive_perk)
 	{
-		registerclientfield("toplayer", "perk_quick_revive", 1, 1, "int");
+		registerclientfield("toplayer", "perk_quick_revive", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_sleightofhand_perk) && level.zombiemode_using_sleightofhand_perk)
 	{
-		registerclientfield("toplayer", "perk_sleight_of_hand", 1, 1, "int");
+		registerclientfield("toplayer", "perk_sleight_of_hand", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_tombstone_perk) && level.zombiemode_using_tombstone_perk)
 	{
-		registerclientfield("toplayer", "perk_tombstone", 1, 1, "int");
+		registerclientfield("toplayer", "perk_tombstone", 1, 2, "int");
 	}
 
 	if (isdefined(level.zombiemode_using_chugabud_perk) && level.zombiemode_using_chugabud_perk)
@@ -836,6 +831,13 @@ vending_trigger_think()
 		if (player.is_drinking > 0)
 		{
 			wait 0.1;
+			continue;
+		}
+
+		// a machine locked by Brutus can be unlocked even by a player who has its perk
+		if (is_true(self.is_locked) && isdefined(level.custom_perk_validation))
+		{
+			self [[level.custom_perk_validation]](player);
 			continue;
 		}
 
@@ -1916,11 +1918,6 @@ perk_think(perk)
 		arrayremovevalue(self.perks_active, perk, 0);
 	}
 
-	if (isDefined(self.perks_disabled) && isinarray(self.perks_disabled, perk))
-	{
-		arrayremovevalue(self.perks_disabled, perk, 0);
-	}
-
 	self notify("perk_lost");
 }
 
@@ -2406,15 +2403,89 @@ do_initial_power_off_callback(machine_array, perkname)
 
 has_perk_paused(perk)
 {
-	return isdefined(self.perks_disabled) && isinarray(self.perks_disabled, perk);
+	return isdefined(self.disabled_perks) && is_true(self.disabled_perks[perk]);
 }
 
+// vanilla: a perk machine without power (Turbine stopped, EMP, power off) pauses that perk for
+// every player who has it; the icon stays dimmed until the machine gets power again
 perk_pause(perk)
 {
-	// disabled
+	if (perk == "Pack_A_Punch" || perk == "specialty_weapupgrade")
+	{
+		return;
+	}
+
+	players = get_players();
+
+	foreach (player in players)
+	{
+		if (!isdefined(player.disabled_perks))
+		{
+			player.disabled_perks = [];
+		}
+
+		player.disabled_perks[perk] = is_true(player.disabled_perks[perk]) || player hasperk(perk);
+
+		if (player.disabled_perks[perk])
+		{
+			player unsetperk(perk);
+			player set_perk_clientfield(perk, 2);
+
+			if (perk == "specialty_armorvest" || perk == "specialty_armorvest_upgrade")
+			{
+				player setmaxhealth(player.premaxhealth);
+
+				if (player.health > player.maxhealth)
+				{
+					player.health = player.maxhealth;
+				}
+			}
+
+			if (perk == "specialty_additionalprimaryweapon" || perk == "specialty_additionalprimaryweapon_upgrade")
+			{
+				player maps\mp\zombies\_zm::take_additionalprimaryweapon();
+			}
+
+			if (isdefined(level._custom_perks[perk]) && isdefined(level._custom_perks[perk].player_thread_take))
+			{
+				player thread [[level._custom_perks[perk].player_thread_take]]();
+			}
+
+			player scripts\zm\_zm_reimagined::update_perk_order();
+		}
+	}
 }
 
 perk_unpause(perk)
 {
-	// disabled
+	if (!isdefined(perk) || perk == "Pack_A_Punch")
+	{
+		return;
+	}
+
+	players = get_players();
+
+	foreach (player in players)
+	{
+		if (player has_perk_paused(perk))
+		{
+			player.disabled_perks[perk] = 0;
+			player set_perk_clientfield(perk, 1);
+			player setperk(perk);
+
+			if (issubstr(perk, "specialty_scavenger"))
+			{
+				player.hasperkspecialtytombstone = 1;
+			}
+
+			player perk_set_max_health_if_jugg(perk, 0, 0);
+
+			if (isdefined(level._custom_perks[perk]) && isdefined(level._custom_perks[perk].player_thread_give))
+			{
+				player thread [[level._custom_perks[perk].player_thread_give]]();
+			}
+
+			player scripts\zm\_zm_reimagined::update_perk_order();
+		}
+	}
 }

@@ -65,6 +65,17 @@ standard_powered_items()
 
 perk_power_off(origin, radius)
 {
+	// vanilla: Quick Revive in solo is never paused
+	notify_name = self.target maps\mp\zombies\_zm_perks::getvendingmachinenotify();
+
+	if (isdefined(notify_name) && notify_name == "revive")
+	{
+		if (level flag_exists("solo_game") && flag("solo_game"))
+		{
+			return;
+		}
+	}
+
 	self.target notify("death");
 	self.target thread maps\mp\zombies\_zm_perks::vending_trigger_think();
 

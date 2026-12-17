@@ -977,6 +977,11 @@ playerlaststand(einflictor, attacker, idamage, smeansofdeath, sweapon, vdir, shi
 		}
 	}
 
+	if (isdefined(self.disabled_perks))
+	{
+		self.disabled_perks = [];
+	}
+
 	if (level.laststandgetupallowed)
 	{
 		self thread laststand_getup();

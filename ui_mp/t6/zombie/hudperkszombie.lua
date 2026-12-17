@@ -105,7 +105,6 @@ LUI.createMenu.PerksArea = function(LocalClientIndex)
 		PerksAreaWidget.perks[ClientFieldIndex] = Widget
 		PerksAreaWidget:registerEventHandler(CoD.Perks.ClientFieldNames[ClientFieldIndex].clientFieldName, CoD.Perks.Update)
 	end
-	PerksAreaWidget:registerEventHandler("perks_paused", CoD.Perks.UpdatePerksPaused)
 	PerksAreaWidget:registerEventHandler("hud_update_perk_order", CoD.Perks.UpdatePerkOrder)
 	PerksAreaWidget:registerEventHandler("hud_update_refresh", CoD.Perks.UpdateVisibility)
 	PerksAreaWidget:registerEventHandler("hud_update_bit_" .. CoD.BIT_HUD_VISIBLE, CoD.Perks.UpdateVisibility)
@@ -201,8 +200,31 @@ CoD.Perks.RemovePerkIcon = function(Menu, OwnedPerkIndex)
 			if f5_local5 and PerkWidget.perkGlowIcon then
 				PerkWidget.perkGlowIcon:setImage(f5_local5)
 			end
+			CoD.Perks.SetIconPaused(PerkWidget, NextPerkWidget.perkPaused)
 		end
 		PerkWidget.perkId = NextPerkWidget.perkId
+	end
+end
+
+-- vanilla: a paused perk (machine without power) stays on the HUD, dimmed
+CoD.Perks.SetIconPaused = function(PerkWidget, Paused)
+	PerkWidget.perkPaused = Paused
+	if Paused then
+		PerkWidget.perkIcon:setAlpha(CoD.Perks.PausedAlpha)
+		if PerkWidget.perkGlowIcon then
+			PerkWidget.perkGlowIcon:setAlpha(0)
+		end
+	else
+		PerkWidget.perkIcon:setAlpha(1)
+	end
+end
+
+CoD.Perks.PulseIcon = function(PerkWidget)
+	PerkWidget:beginAnimation("pulse", CoD.Perks.PulseDuration)
+	PerkWidget:setScale(CoD.Perks.PulseScale)
+	PerkWidget.perkIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
+	if PerkWidget.perkGlowIcon then
+		PerkWidget.perkGlowIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
 	end
 end
 
@@ -214,51 +236,30 @@ CoD.Perks.Update = function(Menu, ClientInstance)
 			if not PerkWidget.perkId then
 				PerkWidget.perkId = ClientInstance.name
 				PerkWidget.perkIcon:setImage(CoD.Perks.GetMaterial(Menu, ClientInstance.name))
+				PerkWidget.perkPaused = nil
+				PerkWidget.perkIcon:setAlpha(1)
 
-				if Menu.perksPaused then
-					PerkWidget:beginAnimation("pulse", CoD.Perks.PulseDuration)
-					PerkWidget:setScale(CoD.Perks.PulseScale)
-					PerkWidget.perkIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-					PerkWidget.perkIcon:setAlpha(CoD.Perks.PausedAlpha)
-					if PerkWidget.perkGlowIcon then
-						PerkWidget.perkGlowIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-						PerkWidget.perkGlowIcon:setAlpha(0)
-					end
-				else
-					PerkWidget.perkIcon:setAlpha(1)
+				if PerkWidget.perkId == "perk_vulture" then
+					CoD.Perks.AddVultureMeter(Menu, PerkWidget)
+					CoD.Perks.AddGlowIcon(Menu, PerkWidget)
 
-					if PerkWidget.perkId == "perk_vulture" then
-						CoD.Perks.AddVultureMeter(Menu, PerkWidget)
-						CoD.Perks.AddGlowIcon(Menu, PerkWidget)
-
-						local f6_local4 = CoD.Perks.GetGlowMaterial(Menu, ClientInstance.name)
-						if f6_local4 and PerkWidget.perkGlowIcon then
-							PerkWidget.perkGlowIcon:setImage(f6_local4)
-						end
+					local f6_local4 = CoD.Perks.GetGlowMaterial(Menu, ClientInstance.name)
+					if f6_local4 and PerkWidget.perkGlowIcon then
+						PerkWidget.perkGlowIcon:setImage(f6_local4)
 					end
 				end
 
 				break
 			elseif PerkWidget.perkId == ClientInstance.name then
-				if Menu.perksPaused then
-					PerkWidget:beginAnimation("pulse", CoD.Perks.PulseDuration)
-					PerkWidget:setScale(CoD.Perks.PulseScale)
-					PerkWidget.perkIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-					PerkWidget.perkIcon:setAlpha(CoD.Perks.PausedAlpha)
-					if PerkWidget.perkGlowIcon then
-						PerkWidget.perkGlowIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-						PerkWidget.perkGlowIcon:setAlpha(0)
-					end
-				else
-					PerkWidget:beginAnimation("pulse", CoD.Perks.PulseDuration)
-					PerkWidget:setScale(CoD.Perks.PulseScale)
-					PerkWidget.perkIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-					PerkWidget.perkIcon:setAlpha(1)
-					if PerkWidget.perkGlowIcon then
-						PerkWidget.perkGlowIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-					end
-				end
-
+				CoD.Perks.PulseIcon(PerkWidget)
+				CoD.Perks.SetIconPaused(PerkWidget, nil)
+				break
+			end
+		end
+		if ClientInstance.newValue == CoD.Perks.STATE_PAUSED then
+			if PerkWidget.perkId == ClientInstance.name then
+				CoD.Perks.PulseIcon(PerkWidget)
+				CoD.Perks.SetIconPaused(PerkWidget, true)
 				break
 			end
 		end
@@ -271,52 +272,18 @@ CoD.Perks.Update = function(Menu, ClientInstance)
 	end
 end
 
-CoD.Perks.UpdatePerksPaused = function(Menu, ClientInstance)
-	if ClientInstance.newValue == 1 then
-		Menu.perksPaused = true
-		local PerkWidget = nil
-		for OwnedPerkIndex = 1, #CoD.Perks.ClientFieldNames, 1 do
-			PerkWidget = Menu.perks[OwnedPerkIndex]
-
-			if not PerkWidget.perkId then
-				break
-			end
-
-			PerkWidget:beginAnimation("pulse", CoD.Perks.PulseDuration)
-			PerkWidget:setScale(CoD.Perks.PulseScale)
-			PerkWidget.perkIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-			PerkWidget.perkIcon:setAlpha(CoD.Perks.PausedAlpha)
-			if PerkWidget.perkGlowIcon then
-				PerkWidget.perkGlowIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-				PerkWidget.perkGlowIcon:setAlpha(0)
-			end
-		end
-	else
-		Menu.perksPaused = nil
-		local PerkWidget = nil
-		for OwnedPerkIndex = 1, #CoD.Perks.ClientFieldNames, 1 do
-			PerkWidget = Menu.perks[OwnedPerkIndex]
-
-			if not PerkWidget.perkId then
-				break
-			end
-
-			PerkWidget:beginAnimation("pulse", CoD.Perks.PulseDuration)
-			PerkWidget:setScale(CoD.Perks.PulseScale)
-			PerkWidget.perkIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-			PerkWidget.perkIcon:setAlpha(1)
-			if PerkWidget.perkGlowIcon then
-				PerkWidget.perkGlowIcon:beginAnimation("pulse", CoD.Perks.PulseDuration)
-			end
-		end
-	end
-end
-
 CoD.Perks.UpdatePerkOrder = function(Menu, ClientInstance)
 	local OrderedPerks = UIExpression.DvarString(nil, "perk_order")
 	local OrderedPerksIndex = 1
 
 	for Perk in string.gmatch(OrderedPerks, "(.-);") do
+		-- ":0" marks a paused perk
+		local Paused = nil
+		if string.sub(Perk, -2) == ":0" then
+			Paused = true
+			Perk = string.sub(Perk, 1, -3)
+		end
+
 		local PerkWidget = Menu.perks[OrderedPerksIndex]
 		PerkWidget.perkId = CoD.Perks.SpecialtyToClientFieldNames[Perk]
 		PerkWidget.perkIcon:setImage(CoD.Perks.GetMaterial(Menu, PerkWidget.perkId))
@@ -340,6 +307,8 @@ CoD.Perks.UpdatePerkOrder = function(Menu, ClientInstance)
 				PerkWidget.meterContainer = nil
 			end
 		end
+
+		CoD.Perks.SetIconPaused(PerkWidget, Paused)
 
 		OrderedPerksIndex = OrderedPerksIndex + 1
 	end

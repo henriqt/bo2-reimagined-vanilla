@@ -2184,14 +2184,16 @@ grief_laststand_weapon_save(einflictor, attacker, idamage, smeansofdeath, sweapo
 		}
 	}
 
+	// a perk paused by a machine without power (EMP) is lost like on a vanilla down
 	if (isdefined(self.perks_active))
 	{
-		self.grief_savedperks = arraycombine(self.grief_savedperks, self.perks_active, 0, 0);
-	}
-
-	if (isdefined(self.perks_disabled))
-	{
-		self.grief_savedperks = arraycombine(self.grief_savedperks, self.perks_disabled, 0, 0);
+		foreach (perk in self.perks_active)
+		{
+			if (!self maps\mp\zombies\_zm_perks::has_perk_paused(perk))
+			{
+				self.grief_savedperks[self.grief_savedperks.size] = perk;
+			}
+		}
 	}
 }
 
