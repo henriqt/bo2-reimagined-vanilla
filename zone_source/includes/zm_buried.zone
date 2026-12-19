@@ -1022,6 +1022,10 @@ weapon,svu_zm
 weapon,svu_upgraded_zm
 weapon,judge_zm
 weapon,judge_upgraded_zm
+
+// Remington New Model Army: fire sound from Reimagined (wpn_rnma_fire_*_pap) instead of the upgraded Python one
+weapon,rnma_upgraded_zm
+
 weapon,slowgun_zm
 weapon,slowgun_upgraded_zm
 

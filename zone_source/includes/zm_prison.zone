@@ -103,6 +103,9 @@ weapon,spoon_zm_alcatraz
 weapon,spork_zm_alcatraz
 weapon,item_head_zm
 
+// Vitriolic Withering: fire sound from Reimagined (wpn_blundersplat_fire_*_pap) instead of the upgraded Blundergat one
+weapon,blundersplat_upgraded_zm
+
 xmodel,p6_zm_al_vending_nuke_on
 xmodel,p6_zm_al_vending_ads_on
 xmodel,p6_zm_al_vending_three_gun_on

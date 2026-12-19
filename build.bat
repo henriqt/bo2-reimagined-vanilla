@@ -219,6 +219,7 @@ if %ERRORLEVEL% neq 0 pause & exit
 --load "%OAT_GAME%\zone\all\so_zencounter_zm_prison.ff" ^
 --base-folder "%OAT_BASE%" ^
 --add-asset-search-path "%CD%" ^
+--add-asset-search-path "%CD%\zone_source\raw" ^
 --add-source-search-path "%CD%\zone_source\includes" ^
 --output-folder "%CD%\zone_source\includes" ^
 zm_prison

@@ -18,6 +18,9 @@ weapon,sf_qcw05_upgraded_zm
 weapon,type95_zm
 weapon,type95_upgraded_zm
 
+// Mauser C96: fire sound from Reimagined (wpn_1911_fire_*_pap) instead of the Ray Gun Mark II one
+weapon,c96_upgraded_zm
+
 weapon,staff_fire_zm
 weapon,staff_fire_upgraded_zm
 weapon,staff_fire_upgraded2_zm
