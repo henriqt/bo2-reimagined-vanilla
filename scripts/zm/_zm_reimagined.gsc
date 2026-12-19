@@ -1451,6 +1451,13 @@ weapon_changes()
 		level.zombie_weapons["870mcs_zm"].ammo_cost = 380;
 	}
 
+	// B23R costs 900 on every map (the vanilla MOTD price)
+	if (isdefined(level.zombie_weapons["beretta93r_zm"]))
+	{
+		level.zombie_weapons["beretta93r_zm"].cost = 900;
+		level.zombie_weapons["beretta93r_zm"].ammo_cost = 450;
+	}
+
 	// Tranzit Zombie Shield in the alternate modes of maps without a shield
 	if (is_encounter() && (level.script == "zm_nuked" || level.script == "zm_highrise" || level.script == "zm_buried"))
 	{
