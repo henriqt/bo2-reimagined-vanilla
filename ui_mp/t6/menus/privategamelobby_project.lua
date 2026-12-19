@@ -564,9 +564,12 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 		local OptionsMaxRows = 5
 		local OptionsRowHeight = CoD.CoD9Button.Height
 		local OptionsBaseHint = nil
-		-- The spacer after Change Game Mode always stays; with more than 5 options, the rows, their font
+		-- Spacer after Change Game Mode only when options follow (Solo Play has none, so the description
+		-- stays right below the buttons, as in vanilla); with more than 5 options, the rows, their font
 		-- and the description shrink to fit the same space as 5 options
-		PrivateGameLobbyButtonPane.body.buttonList:addSpacer(CoD.CoD9Button.Height * 1)
+		if OptionsCount > 0 then
+			PrivateGameLobbyButtonPane.body.buttonList:addSpacer(CoD.CoD9Button.Height * 1)
+		end
 		if OptionsCount > OptionsMaxRows then
 			-- same total height as 5 options, counting the spacing between list rows
 			local OptionsSpacing = CoD.ButtonList.ButtonSpacing or 0
