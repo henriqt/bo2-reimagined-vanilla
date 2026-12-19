@@ -83,8 +83,8 @@ init()
 	level thread elevator_zombie_walk_think();
 }
 
-// zombies walk while riding a moving elevator, like the TranZit bus does with its riders;
-// when it stops or they step off, they get the normal round speed again (Classic and Survival only)
+// zombies walk while on an elevator, moving or not, like zombies on the TranZit bus (vanilla);
+// when they step off, they get the normal round speed again (Classic and Survival only)
 elevator_zombie_walk_think()
 {
 	level endon("end_game");
@@ -110,10 +110,7 @@ elevator_zombie_walk_think()
 				continue;
 			}
 
-			zombie.elevator_parent = undefined;
-			on_moving_elevator = zombie maps\mp\zm_highrise_elevators::object_is_on_elevator() && isdefined(zombie.elevator_parent) && is_true(zombie.elevator_parent.is_moving);
-
-			if (on_moving_elevator)
+			if (zombie maps\mp\zm_highrise_elevators::object_is_on_elevator())
 			{
 				if (!is_true(zombie.elevator_walk) && zombie.zombie_move_speed != "walk")
 				{
