@@ -56,10 +56,10 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 - All workbenches say "Hold F to build".
 
 ### Maps
-- **Prices:** the Remington 870 costs 750 and the B23R 900 on every map, solo and co-op.
+- **Prices:** on every map, solo and co-op: Remington 870 750, B23R 900, PDW-57 1200, AN-94 1500 and SVU-AS 1500.
 - **Zombies:** the same standing collision height (48) on every map, as on TranZit, Die Rise, Nuketown and MOTD (Buried and Origins used 72).
 - **TranZit:** the bus is 1.75x faster. The Jet Gun is a weapon: once taken from the workbench it can also come from the Mystery Box (1 per map), gives 50 points per kill and cools down 1.5x faster. Extra Mystery Box location in the Cabin. A door opened by the Turbine while the power is on stays open. Denizens have a rare (2%) chance to drop a free perk when shot down mid-jump, still away from the players. Denizens hold on from the first attack (solo too) and show no hint, as in Reimagined.
-- **Die Rise:** each player has their own elevator key, which respawns after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises. Zombies keep walking inside moving elevators. Extra Mystery Box locations. Doors that open the same zone open together (Dragon Rooftop and Sweatshop, from Reimagined).
+- **Die Rise:** each player has their own elevator key, which respawns after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises. Zombies walk instead of running while on an elevator. Extra Mystery Box locations. Doors that open the same zone open together (Dragon Rooftop and Sweatshop, from Reimagined).
 - **Mob of the Dead:** all barriers start built (the map has no Carpenter). Stamin-Up in the Cafeteria, with a perk machine in the map's style. The afterlife counter sits in the held item slots.
 - **Origins:** all barriers start built (the map has no Carpenter). The One Inch Punch tablet sits in the held item slots, and the gramophone square shows next to the records. In solo, the B23R keeps the price of every other map (doors still get the vanilla solo discount).
 
