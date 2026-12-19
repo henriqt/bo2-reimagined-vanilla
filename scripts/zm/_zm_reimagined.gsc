@@ -1458,6 +1458,27 @@ weapon_changes()
 		level.zombie_weapons["beretta93r_zm"].ammo_cost = 450;
 	}
 
+	// PDW-57 costs 1200 on every map
+	if (isdefined(level.zombie_weapons["pdw57_zm"]))
+	{
+		level.zombie_weapons["pdw57_zm"].cost = 1200;
+		level.zombie_weapons["pdw57_zm"].ammo_cost = 600;
+	}
+
+	// AN-94 costs 1500 on every map
+	if (isdefined(level.zombie_weapons["an94_zm"]))
+	{
+		level.zombie_weapons["an94_zm"].cost = 1500;
+		level.zombie_weapons["an94_zm"].ammo_cost = 750;
+	}
+
+	// SVU-AS costs 1500 on every map
+	if (isdefined(level.zombie_weapons["svu_zm"]))
+	{
+		level.zombie_weapons["svu_zm"].cost = 1500;
+		level.zombie_weapons["svu_zm"].ammo_cost = 750;
+	}
+
 	// Tranzit Zombie Shield in the alternate modes of maps without a shield
 	if (is_encounter() && (level.script == "zm_nuked" || level.script == "zm_highrise" || level.script == "zm_buried"))
 	{
