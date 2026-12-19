@@ -368,13 +368,21 @@ stage_final()
 
 		level waittill("showdown_over");
 	}
-	else if (isdefined(p_weasel))
-	{
-		level.winner = "weasel";
-	}
 	else
 	{
-		level.winner = "team";
+		if (isdefined(p_weasel))
+		{
+			level.winner = "weasel";
+		}
+		else
+		{
+			level.winner = "team";
+		}
+
+		// one player, no showdown: a few seconds of music before the white screen (10 s with the wait below);
+		// going down ends it early, like a player going down ends the vanilla showdown
+		level.no_end_game_check = 1;
+		final_solo_wait(8);
 	}
 
 	level clientnotify("sndSQF");
@@ -454,6 +462,22 @@ stage_final()
 	}
 
 	level notify("end_game");
+}
+
+final_solo_wait(n_time)
+{
+	for (i = 0; i < n_time * 20; i++)
+	{
+		foreach (player in getplayers())
+		{
+			if (!is_player_valid(player, 0, 0))
+			{
+				return;
+			}
+		}
+
+		wait 0.05;
+	}
 }
 
 final_battle_vo(p_weasel, a_player_team)
