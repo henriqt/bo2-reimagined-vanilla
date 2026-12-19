@@ -159,6 +159,10 @@ debug_command(command_str)
 			self debug_navcard(arg1);
 			break;
 
+		case "navicon":
+			self debug_navicon();
+			break;
+
 		case "tp":
 			self debug_teleport_crosshair();
 			break;
@@ -280,6 +284,7 @@ debug_help()
 	lines[lines.size] = "song (plays or stops this map's easter egg song)";
 	lines[lines.size] = "sqside <rich|maxis|none> (TranZit, Die Rise, Buried: saves the last easter egg side completed on this map)";
 	lines[lines.size] = "navcard <on|off> (TranZit, Die Rise, Buried: saves the navcard of this map as inserted or not)";
+	lines[lines.size] = "navicon (TranZit, Die Rise, Buried: shows the distance and alpha of the NAV table icon; again to stop)";
 
 	foreach (line in lines)
 	{
@@ -423,6 +428,49 @@ debug_ee_portal(arg)
 
 	[[level.debug_ee_portal_func]](state);
 	self debug_print("EE portal: " + state);
+}
+
+// shows the distance to the NAV table icon and its alpha, twice per second
+debug_navicon()
+{
+	if (is_true(self.debug_navicon))
+	{
+		self.debug_navicon = 0;
+		self notify("debug_navicon_stop");
+		self debug_print("NAV icon: ^1off");
+		return;
+	}
+
+	// same position as the icon: the navcard struct, 16 units up
+	key = getstruct("sq_common_key", "targetname");
+
+	if (!isdefined(key))
+	{
+		self debug_print("This map has no NAV table icon");
+		return;
+	}
+
+	self.debug_navicon = 1;
+	self thread debug_navicon_think(key.origin + (0, 0, 16));
+}
+
+debug_navicon_think(pos)
+{
+	self endon("disconnect");
+	self endon("debug_navicon_stop");
+
+	while (1)
+	{
+		alpha = 0;
+
+		if (isdefined(self.sq_common_indicator))
+		{
+			alpha = self.sq_common_indicator.alpha;
+		}
+
+		self debug_print("NAV icon: dist " + int(distance(self.origin, pos)) + " alpha " + alpha);
+		wait 0.5;
+	}
 }
 
 // hides the whole HUD (screenshots), the same flag vanilla uses in cutscenes
