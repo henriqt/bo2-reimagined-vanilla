@@ -20,40 +20,6 @@ treasure_chest_init(start_chest_name)
 	level.chest_moves = 0;
 	level.chest_level = 0;
 
-	// Die Rise classic: no Sweatshop box (it stays on the Sweatshop Survival/Grief map)
-	// and a new box against the maze wall behind the Sliquifier table
-	if (level.script == "zm_highrise")
-	{
-		classic_chests = [];
-
-		foreach (chest in level.chests)
-		{
-			if (!isdefined(chest))
-			{
-				continue;
-			}
-
-			if (is_classic() && isdefined(chest.script_noteworthy) && chest.script_noteworthy == "blue_level4_chest")
-			{
-				continue;
-			}
-
-			if (isdefined(chest.script_noteworthy) && chest.script_noteworthy == "blue_level5_chest")
-			{
-				if (!is_classic())
-				{
-					continue;
-				}
-
-				chest place_chest_against_wall();
-			}
-
-			classic_chests[classic_chests.size] = chest;
-		}
-
-		level.chests = classic_chests;
-	}
-
 	if (level.chests.size == 0)
 	{
 		return;
@@ -106,40 +72,6 @@ treasure_chest_init(start_chest_name)
 
 	init_starting_chest_location(start_chest_name);
 	array_thread(level.chests, ::treasure_chest_think);
-}
-
-// The struct stores the player position/angle looking at the wall; the box is
-// placed against that wall (front facing the player)
-place_chest_against_wall()
-{
-	zbarrier = getent(self.script_noteworthy + "_zbarrier", "script_noteworthy");
-
-	if (!isdefined(zbarrier) || !isdefined(self.angles))
-	{
-		return;
-	}
-
-	yaw = self.angles[1];
-	forward = anglestoforward((0, yaw, 0));
-	start = self.origin + (0, 0, 8);
-	// trace with the player size: stops ~15 units before the wall
-	hit = playerphysicstrace(start, start + vectorscale(forward, 256));
-	dist = distance2d(start, hit) + 15;
-
-	if (dist >= 255)
-	{
-		dist = 40;
-	}
-
-	// the box is ~40 deep: center ~22 from the wall
-	center = self.origin + vectorscale(forward, max(dist - 22, 0));
-	center = (center[0], center[1], self.origin[2]);
-	angles = (0, yaw + 90, 0);
-
-	self.origin = center;
-	self.angles = angles;
-	zbarrier.origin = center;
-	zbarrier.angles = angles;
 }
 
 init_starting_chest_location(start_chest_name)

@@ -1417,9 +1417,6 @@ LANG_ENGLISH        "Now available from the Mystery Box"
 REFERENCE           ZOMBIE_GO_TO_THE_BOX_LIMITED
 LANG_ENGLISH        "Will be available from the Mystery Box later"
 
-REFERENCE           ZOMBIE_BANK_WITHDRAW_PROMPT
-LANG_ENGLISH        "Hold ^3[{+activate}]^7 to withdraw &&1"
-
 // all NAV Table parts are built at once, so the vanilla "add part" prompt doesn't fit
 REFERENCE           ZM_BUILD_SQ_COMMON_TABLE
 LANG_ENGLISH        "Hold ^3[{+activate}]^7 to build NAV Table"

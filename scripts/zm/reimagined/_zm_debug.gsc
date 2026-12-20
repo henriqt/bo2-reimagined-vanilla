@@ -163,6 +163,10 @@ debug_command(command_str)
 			self debug_navicon();
 			break;
 
+		case "bank":
+			self debug_bank();
+			break;
+
 		case "tp":
 			self debug_teleport_crosshair();
 			break;
@@ -285,6 +289,7 @@ debug_help()
 	lines[lines.size] = "sqside <rich|maxis|none> (TranZit, Die Rise, Buried: saves the last easter egg side completed on this map)";
 	lines[lines.size] = "navcard <on|off> (TranZit, Die Rise, Buried: saves the navcard of this map as inserted or not)";
 	lines[lines.size] = "navicon (TranZit, Die Rise, Buried: shows the distance and alpha of the NAV table icon; again to stop)";
+	lines[lines.size] = "bank (TranZit, Die Rise, Buried: online saving, bank balance and stored weapon)";
 
 	foreach (line in lines)
 	{
@@ -452,6 +457,40 @@ debug_navicon()
 
 	self.debug_navicon = 1;
 	self thread debug_navicon_think(key.origin + (0, 0, 16));
+}
+
+// the bank and weapon locker only save between matches in an online session (vanilla)
+debug_bank()
+{
+	online = sessionmodeisonlinegame();
+	self debug_print("Online (saves between matches): " + online);
+
+	if (isdefined(self.account_value))
+	{
+		self debug_print("Bank: " + int(self.account_value * 1000));
+	}
+
+	if (!isdefined(level.weapon_locker_map))
+	{
+		return;
+	}
+
+	weapon = "none";
+
+	if (online)
+	{
+		if (self maps\mp\zombies\_zm_stats::has_stored_weapondata(level.weapon_locker_map))
+		{
+			weapondata = self maps\mp\zombies\_zm_stats::get_stored_weapondata(level.weapon_locker_map);
+			weapon = weapondata["name"];
+		}
+	}
+	else if (isdefined(self.stored_weapon_data))
+	{
+		weapon = self.stored_weapon_data["name"];
+	}
+
+	self debug_print("Weapon locker: " + weapon);
 }
 
 debug_navicon_think(pos)

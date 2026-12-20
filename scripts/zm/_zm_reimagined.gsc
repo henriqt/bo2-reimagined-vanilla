@@ -405,7 +405,7 @@ spawn_mystery_box_blocks_and_collision()
 			{
 				chests_to_spawn_ents[chests_to_spawn_ents.size] = chest;
 			}
-			else if (chest.script_noteworthy == "blue_level5_chest") // new maze box
+			else if (chest.script_noteworthy == "orange_level3_chest")
 			{
 				chests_to_spawn_ents[chests_to_spawn_ents.size] = chest;
 			}
@@ -581,9 +581,6 @@ on_player_spawned()
 
 			self thread held_melee_weapon_world_model_fix();
 
-			self thread bank_gain_interest_after_rounds();
-			self thread weapon_locker_give_ammo_after_rounds();
-
 			self thread alt_weapon_name_hud();
 
 			self thread primary_weapon_slots_think();
@@ -740,9 +737,6 @@ post_init()
 
 	wait 0.05;
 
-	level.ta_vaultfee = 0;
-	level.ta_tellerfee = 0;
-	level.weapon_locker_online = 0;
 	level.disable_melee_wallbuy_icons = 0;
 	// vanilla time to take a weapon from the box (12 s) and from Pack-a-Punch (15 s)
 	level.magicbox_timeout = 12;
@@ -760,8 +754,6 @@ post_init()
 	level.should_respawn_func = ::should_respawn;
 
 	disable_carpenter();
-
-	disable_bank_teller();
 
 	zone_changes();
 
@@ -1766,19 +1758,6 @@ disable_carpenter()
 	arrayremovevalue(level.zombie_powerup_array, "carpenter");
 }
 
-disable_bank_teller()
-{
-	level notify("stop_bank_teller");
-	bank_teller_dmg_trig = getent("bank_teller_tazer_trig", "targetname");
-
-	if (IsDefined(bank_teller_dmg_trig))
-	{
-		bank_teller_transfer_trig = getent(bank_teller_dmg_trig.target, "targetname");
-		bank_teller_transfer_trig delete();
-		bank_teller_dmg_trig delete();
-	}
-}
-
 buildbuildables()
 {
 	wait 1; // need a wait or else some buildables dont build
@@ -2116,58 +2095,6 @@ onbuyweapon_jetgun_weapon(player)
 	{
 		level.zombie_include_weapons["jetgun_zm"] = 1;
 		level.zombie_weapons["jetgun_zm"].is_in_box = 1;
-	}
-}
-
-bank_gain_interest_after_rounds()
-{
-	self endon("disconnect");
-
-	while (1)
-	{
-		level waittill("end_of_round");
-
-		if (isDefined(self.account_value))
-		{
-			self.account_value *= 1.2;
-
-			if (self.account_value > level.bank_account_max)
-			{
-				self.account_value = level.bank_account_max;
-			}
-
-			self notify("update_account_value");
-		}
-	}
-}
-
-weapon_locker_give_ammo_after_rounds()
-{
-	self endon("disconnect");
-
-	while (1)
-	{
-		level waittill("end_of_round");
-
-		if (isDefined(self.stored_weapon_data))
-		{
-			if (self.stored_weapon_data["name"] != "none")
-			{
-				self.stored_weapon_data["clip"] = weaponClipSize(self.stored_weapon_data["name"]);
-				self.stored_weapon_data["stock"] = weaponMaxAmmo(self.stored_weapon_data["name"]);
-			}
-
-			if (self.stored_weapon_data["dw_name"] != "none")
-			{
-				self.stored_weapon_data["lh_clip"] = weaponClipSize(self.stored_weapon_data["dw_name"]);
-			}
-
-			if (self.stored_weapon_data["alt_name"] != "none")
-			{
-				self.stored_weapon_data["alt_clip"] = weaponClipSize(self.stored_weapon_data["alt_name"]);
-				self.stored_weapon_data["alt_stock"] = weaponMaxAmmo(self.stored_weapon_data["alt_name"]);
-			}
-		}
 	}
 }
 
