@@ -517,6 +517,24 @@ local AddGameOptionsButtons = function(PrivateGameLobbyButtonPane, GameOptions, 
 					local BracketGap = CoD.CoD9Button.BracketSpacer + CoD.CoD9Button.BracketAnimDistance
 					BracketContainer:setLeftRight(true, false, BracketOffset - BracketGap, BracketOffset + BracketContainer.textWidth + BracketGap)
 				end
+				-- the X shown when an option is changed (24 px, 5 px left of the row) shrinks with the font too;
+				-- vanilla creates it only when shown, so it is resized each time it is shown
+				local StarScale = OptionTextHeight / CoD.CoD9Button.TextHeight
+				local ResizeStarIcon = function(Button)
+					if Button.starIcon then
+						local StarSize = 24 * StarScale
+						Button.starIcon:setLeftRight(true, false, -5 * StarScale - StarSize, -5 * StarScale)
+						Button.starIcon:setTopBottom(false, false, -StarScale - StarSize / 2, -StarScale + StarSize / 2)
+					end
+				end
+				local ShowStarIcon = GameOptionsButton.showStarIcon
+				if ShowStarIcon then
+					GameOptionsButton.showStarIcon = function(Button, Show)
+						ShowStarIcon(Button, Show)
+						ResizeStarIcon(Button)
+					end
+				end
+				ResizeStarIcon(GameOptionsButton)
 			end
 			for LabelIndex = 1, #GameOptions[GameOptionsIndex].labels, 1 do
 				GameOptionsButton:addChoice(PrivateGameLobbyButtonPane.panelManager.m_ownerController, Engine.Localize(GameOptions[GameOptionsIndex].labels[LabelIndex]), GameOptions[GameOptionsIndex].values[LabelIndex], nil, ChoiceCallback)
@@ -549,7 +567,7 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 		PrivateGameLobbyButtonPane.body.changeGameModeButton:setActionEventName("open_change_game_mode")
 		PrivateGameLobbyButtonPane.body.changeGameModeButton:registerEventHandler("button_update", CoD.PrivateGameLobby.Button_UpdateHostButton)
 		-- The spacing between the buttons and the options, and the option height, depend on how many options the mode has:
-		-- 5 options fit with the full spacing (Classic); with more options (Survival/Grief) the rows shrink
+		-- up to 4 options fit with the full spacing; with more options the rows shrink
 		local OptionsIsCustomGame = Engine.GameModeIsMode(CoD.GAMEMODE_PRIVATE_MATCH) == true and UIExpression.DvarBool(nil, "party_solo") == 0
 		local OptionsDvars = {}
 		for DvarIndex = 1, #CoD.PrivateGameLobby.Dvars, 1 do
@@ -561,26 +579,27 @@ CoD.PrivateGameLobby.PopulateButtons_Project_Zombie = function(PrivateGameLobbyB
 		if OptionsIsCustomGame then
 			OptionsCount = OptionsCount + CountGameOptionsButtons(CoD.PrivateGameLobby.GameTypeSettings)
 		end
-		local OptionsMaxRows = 5
+		-- options fit in the space of 4 rows, so the description ends above the "Game starting" countdown
+		local OptionsMaxRows = 4
 		local OptionsRowHeight = CoD.CoD9Button.Height
 		local OptionsBaseHint = nil
 		-- Spacer after Change Game Mode only when options follow (Solo Play has none, so the description
-		-- stays right below the buttons, as in vanilla); with more than 5 options, the rows, their font
-		-- and the description shrink to fit the same space as 5 options
+		-- stays right below the buttons, as in vanilla); with more than 4 options, the rows, their font
+		-- and the description shrink to fit the same space as 4 options
 		if OptionsCount > 0 then
 			PrivateGameLobbyButtonPane.body.buttonList:addSpacer(CoD.CoD9Button.Height * 1)
 		end
 		if OptionsCount > OptionsMaxRows then
-			-- same total height as 5 options, counting the spacing between list rows
+			-- same total height as 4 options, counting the spacing between list rows
 			local OptionsSpacing = CoD.ButtonList.ButtonSpacing or 0
 			-- options and description (2 lines) scaled together by the same ratio, so they end where
-			-- they end in Classic (5 options + normal description): the distance to the map image stays the same
+			-- 4 options + normal description end: the same bottom for every game mode
 			local OptionsHintLines = 2
-			local OptionsClassicHeight = OptionsMaxRows * (CoD.CoD9Button.Height + OptionsSpacing) + OptionsHintLines * CoD.HintText.Height
-			-- base = rows in the space of 5 options and a description 4 smaller; everything scaled by the same factor
+			local OptionsMaxHeight = OptionsMaxRows * (CoD.CoD9Button.Height + OptionsSpacing) + OptionsHintLines * CoD.HintText.Height
+			-- base = rows in the space of 4 options and a description 4 smaller; everything scaled by the same factor
 			local OptionsBaseRow = (CoD.CoD9Button.Height + OptionsSpacing) * OptionsMaxRows / OptionsCount - OptionsSpacing
 			OptionsBaseHint = CoD.HintText.Height - 4
-			local OptionsFactor = (OptionsClassicHeight - OptionsCount * OptionsSpacing) / (OptionsCount * OptionsBaseRow + OptionsHintLines * OptionsBaseHint)
+			local OptionsFactor = (OptionsMaxHeight - OptionsCount * OptionsSpacing) / (OptionsCount * OptionsBaseRow + OptionsHintLines * OptionsBaseHint)
 			OptionsRowHeight = OptionsBaseRow * OptionsFactor
 			OptionsBaseHint = OptionsBaseHint * OptionsFactor
 		end
