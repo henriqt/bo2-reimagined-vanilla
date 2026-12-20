@@ -1,7 +1,7 @@
 <h1 align="center">Black Ops 2 Zombies - Reimagined Vanilla</h1>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.1-e8822a" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.3-e8822a" />
   <img alt="Plutonium T6" src="https://img.shields.io/badge/Plutonium-T6-1f1f1f" />
   <img alt="Black Ops II Zombies" src="https://img.shields.io/badge/Black_Ops_II-Zombies-7a1f1f" />
   <a href="https://github.com/Jbleezy/BO2-Reimagined"><img alt="Based on BO2 Reimagined" src="https://img.shields.io/badge/based_on-BO2_Reimagined-555" /></a>
@@ -57,6 +57,7 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 
 ### Maps
 - **Prices:** on every map, solo and co-op: Remington 870 750, B23R 900, PDW-57 1200, AN-94 1500 and SVU-AS 1500.
+- **Bank and Weapon Locker (TranZit, Die Rise, Buried):** as in vanilla (saved between matches, 1000 to deposit, 100 point withdraw fee, the weapon comes back exactly as stored), but the bank holds up to 100,000 (vanilla: 250,000).
 - **Zombies:** the same standing collision height (48) on every map, as on TranZit, Die Rise, Nuketown and MOTD (Buried and Origins used 72).
 - **TranZit:** the bus is 1.75x faster. The Jet Gun is a weapon: once taken from the workbench it can also come from the Mystery Box (1 per map), gives 50 points per kill and cools down 1.5x faster. Extra Mystery Box location in the Cabin. A door opened by the Turbine while the power is on stays open. Denizens have a rare (2%) chance to drop a free perk when shot down mid-jump, still away from the players. Denizens hold on from the first attack (solo too) and show no hint, as in Reimagined.
 - **Die Rise:** each player has their own elevator key, which respawns after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises. Zombies walk instead of running while on an elevator. Extra Mystery Box locations. Doors that open the same zone open together (Dragon Rooftop and Sweatshop, from Reimagined).
@@ -74,8 +75,9 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 ### HUD and menus
 - Picked up pieces show one group at a time at the top of the screen, on every map.
 - Held items (keys, booze, candy, chalk, easter egg parts) use Buried's 3 slots on every map.
-- Wonder Weapon reticles fixed, a cleaner Jugger-Nog icon and the Syrette's name while reviving.
+- Wonder Weapon reticles fixed, a cleaner Jugger-Nog icon, a new Who's Who icon and the Syrette's name while reviving.
 - A lobby image for each Survival location.
+- Custom Games: with more than 4 options, the options, their description and the changed option mark shrink together, leaving room for the start countdown.
 - Power-ups stick to moving vehicles (bus, tank, elevators, gondola).
 
 ### Game modes
