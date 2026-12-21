@@ -503,16 +503,25 @@ solo_insta_kill_respawn()
 {
 	in_last_stand = self maps\mp\zombies\_zm_laststand::player_is_in_laststand();
 	self.waiting_to_revive = 1;
-	points = getstruct("zone_pcr", "script_noteworthy");
-	spawn_points = getstructarray(points.target, "targetname");
-	point = spawn_points[0];
+	// a safe spot near where the player died (as vanilla Buried); none found: the bus depot (vanilla)
+	v_point = scripts\zm\_zm_reimagined::get_insta_kill_spawn_point(self.origin, ::insta_kill_spawn_point_reject);
+	v_angles = self.angles;
+
+	if (!isdefined(v_point))
+	{
+		points = getstruct("zone_pcr", "script_noteworthy");
+		spawn_points = getstructarray(points.target, "targetname");
+		v_point = spawn_points[0].origin;
+		v_angles = spawn_points[0].angles;
+	}
+
 	self dodamage(self.health + 1000, (0, 0, 0));
 	maps\mp\_visionset_mgr::vsmgr_activate("overlay", "zm_transit_burn", self, 1, level.zm_transit_burn_max_duration);
 	wait 0.5;
 	self freezecontrols(1);
 	wait 0.25;
-	self setorigin(point.origin + vectorscale((0, 0, 1), 20.0));
-	self.angles = point.angles;
+	self setorigin(v_point + vectorscale((0, 0, 1), 20.0));
+	self.angles = v_angles;
 
 	if (in_last_stand)
 	{
@@ -573,4 +582,21 @@ offhand_weapon_overrride()
 	register_equipment_for_level("equip_turret_zm");
 	register_equipment_for_level("equip_electrictrap_zm");
 	level.zombie_equipment_player_init = undefined;
+}
+
+// insta-kill respawn spot: not in the fog (Denizens) and not in lava
+insta_kill_spawn_point_reject(node)
+{
+	zone_name = maps\mp\zombies\_zm_zonemgr::get_zone_from_position(node.origin, 1);
+
+	if (isdefined(zone_name) && is_true(level.zones[zone_name].screecher_zone))
+	{
+		return 1;
+	}
+
+	scr_org = spawn("script_origin", node.origin);
+	in_lava = scr_org maps\mp\zm_transit_lava::object_touching_lava();
+	scr_org delete();
+
+	return in_lava;
 }

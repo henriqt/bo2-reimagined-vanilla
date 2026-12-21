@@ -355,9 +355,17 @@ solo_insta_kill_respawn()
 {
 	in_last_stand = self maps\mp\zombies\_zm_laststand::player_is_in_laststand();
 	self.waiting_to_revive = 1;
-	points = getstruct("zone_green_start", "script_noteworthy");
-	spawn_points = getstructarray(points.target, "targetname");
-	point = spawn_points[0];
+	// a safe spot near where the player died (as vanilla Buried); none found: the start of the map (vanilla)
+	v_point = scripts\zm\_zm_reimagined::get_insta_kill_spawn_point(self.origin, ::insta_kill_spawn_point_reject);
+	v_angles = self.angles;
+
+	if (!isdefined(v_point))
+	{
+		points = getstruct("zone_green_start", "script_noteworthy");
+		spawn_points = getstructarray(points.target, "targetname");
+		v_point = spawn_points[0].origin;
+		v_angles = spawn_points[0].angles;
+	}
 
 	if (!in_last_stand)
 	{
@@ -367,8 +375,8 @@ solo_insta_kill_respawn()
 	wait 0.5;
 	self freezecontrols(1);
 	wait 0.25;
-	self setorigin(point.origin + vectorscale((0, 0, 1), 20.0));
-	self.angles = point.angles;
+	self setorigin(v_point + vectorscale((0, 0, 1), 20.0));
+	self.angles = v_angles;
 
 	if (in_last_stand)
 	{
@@ -439,4 +447,36 @@ highrise_pap_move_in(trigger, origin_offset, angles_offset)
 turn_off_whoswho()
 {
 	self setclientfieldtoplayer("clientfield_whos_who_filter", 0);
+}
+
+// insta-kill respawn spot: not on an elevator or in its shaft (as vanilla Who's Who), not in the escape pod
+insta_kill_spawn_point_reject(node)
+{
+	reject = 0;
+	scr_org = spawn("script_origin", node.origin);
+
+	if (isdefined(level.elevator_volumes))
+	{
+		foreach (volume in level.elevator_volumes)
+		{
+			if (scr_org istouching(volume))
+			{
+				reject = 1;
+				break;
+			}
+		}
+	}
+
+	if (!reject)
+	{
+		escape_pod = getent("zone_green_escape_pod", "targetname");
+
+		if (isdefined(escape_pod) && scr_org istouching(escape_pod))
+		{
+			reject = 1;
+		}
+	}
+
+	scr_org delete();
+	return reject;
 }

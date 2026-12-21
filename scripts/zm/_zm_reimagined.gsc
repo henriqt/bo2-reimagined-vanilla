@@ -172,7 +172,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_powerups::powerup_hud_monitor, scripts\zm\replaced\_zm_powerups::powerup_hud_monitor);
 	replaceFunc(maps\mp\zombies\_zm_pers_upgrades::is_pers_system_disabled, scripts\zm\replaced\_zm_pers_upgrades::is_pers_system_disabled);
 	replaceFunc(maps\mp\zombies\_zm_pers_upgrades_system::check_pers_upgrade, scripts\zm\replaced\_zm_pers_upgrades_system::check_pers_upgrade);
-	replaceFunc(maps\mp\zombies\_zm_traps::player_elec_damage, scripts\zm\replaced\_zm_traps::player_elec_damage);
 	replaceFunc(maps\mp\zombies\_zm_equipment::show_equipment_hint, scripts\zm\replaced\_zm_equipment::show_equipment_hint);
 	replaceFunc(maps\mp\zombies\_zm_equipment::placed_equipment_think, scripts\zm\replaced\_zm_equipment::placed_equipment_think);
 	replaceFunc(maps\mp\zombies\_zm_equipment::equipment_take, scripts\zm\replaced\_zm_equipment::equipment_take);
@@ -320,21 +319,6 @@ precache_strings()
 	precacheString(&"hud_update_other_player_team_change");
 	precacheString(&"objective_update_enemy_player_nearby");
 	precacheString(&"objective_update_tombstone_powerup");
-
-	precacheString(&"hud_update_enemy_counter");
-	precacheString(&"hud_update_total_timer");
-	precacheString(&"hud_update_round_timer");
-	precacheString(&"hud_update_round_total_timer");
-	precacheString(&"hud_update_health_bar");
-	precacheString(&"hud_update_zone_name");
-	precacheString(&"hud_update_quest_timer");
-
-	precacheString(&"hud_fade_out_zone_name");
-	precacheString(&"hud_fade_in_zone_name");
-	precacheString(&"hud_fade_out_round_total_timer");
-	precacheString(&"hud_fade_in_round_total_timer");
-	precacheString(&"hud_fade_out_quest_timer");
-	precacheString(&"hud_fade_in_quest_timer");
 
 	foreach (zone_name in level.zone_keys)
 	{
@@ -573,7 +557,6 @@ on_player_spawned()
 			self.initial_spawn = false;
 
 			self.solo_lives_given = 0;
-			self.stored_weapon_data = undefined;
 
 			self thread init_player_fx_ent();
 
@@ -598,6 +581,52 @@ on_player_spawned()
 
 		self useservervisionset(0);
 	}
+}
+
+// solo insta-kill (fall or lava pit) with a Quick Revive life: a spot near where the player died,
+// same search as vanilla Buried (400 to 2000 units, farthest first, open zone, floor below);
+// reject_func(node) leaves out the unsafe spots of the map; undefined if nothing is found
+get_insta_kill_spawn_point(v_origin, reject_func)
+{
+	a_nodes = getnodesinradiussorted(v_origin, 2000, 400, 1000, "pathnodes");
+
+	if (!isdefined(a_nodes) || a_nodes.size == 0)
+	{
+		return undefined;
+	}
+
+	a_player_volumes = getentarray("player_volume", "script_noteworthy");
+
+	for (i = a_nodes.size - 1; i >= 0; i--)
+	{
+		n_node = a_nodes[i];
+
+		if (isdefined(n_node.target) || positionwouldtelefrag(n_node.origin))
+		{
+			continue;
+		}
+
+		if (!maps\mp\zombies\_zm_utility::check_point_in_enabled_zone(n_node.origin, 1, a_player_volumes))
+		{
+			continue;
+		}
+
+		trace = bullettrace(n_node.origin + (0, 0, 30), n_node.origin - (0, 0, 30), 0, undefined);
+
+		if (trace["fraction"] >= 1)
+		{
+			continue;
+		}
+
+		if (isdefined(reject_func) && [[reject_func]](n_node))
+		{
+			continue;
+		}
+
+		return n_node.origin;
+	}
+
+	return undefined;
 }
 
 on_player_downed()
@@ -828,8 +857,6 @@ set_dvars()
 
 	setDvar("player_breath_gasp_lerp", 0);
 
-	// can't set to exactly 90 or else looking completely up or down will cause the player to move in the opposite direction
-
 	setDvar("player_sliding_velocity_cap", 80);
 	setDvar("player_sliding_wishspeed", 800);
 
@@ -966,33 +993,6 @@ lui_notify_events()
 	self endon("disconnect");
 
 	self waittill_next_snapshot();
-
-	if (isdefined(level.enemy_counter_hud_value))
-	{
-		self luinotifyevent(&"hud_update_enemy_counter", 1, level.enemy_counter_hud_value);
-	}
-
-	if (isdefined(level.total_timer_hud_value))
-	{
-		self luinotifyevent(&"hud_update_total_timer", 1, level.total_timer_hud_value);
-	}
-
-	if (isdefined(level.round_timer_hud_value))
-	{
-		self luinotifyevent(&"hud_update_round_timer", 1, level.round_timer_hud_value);
-	}
-
-	if (isdefined(level.round_total_timer_hud_value))
-	{
-		self luinotifyevent(&"hud_update_round_total_timer", 1, level.round_total_timer_hud_value);
-		self luinotifyevent(&"hud_fade_in_round_total_timer");
-	}
-
-	if (isdefined(level.quest_timer_hud_value))
-	{
-		self luinotifyevent(&"hud_update_quest_timer", 1, level.quest_timer_hud_value);
-		self luinotifyevent(&"hud_fade_in_quest_timer");
-	}
 
 	if (isdefined(level.game_mode_name_hud_value))
 	{
@@ -1740,11 +1740,6 @@ play_sound_to_nearby_players(alias, range = 500)
 			self playsoundtoplayer(alias, player);
 		}
 	}
-}
-
-disable_navcards()
-{
-	level._no_navcards = 1;
 }
 
 // Carpenter stays out of the multiplayer modes, as in Reimagined

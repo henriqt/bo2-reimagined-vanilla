@@ -10,7 +10,6 @@ main()
 	replaceFunc(clientscripts\mp\zm_tomb::player_continuous_rumble, scripts\zm\replaced\zm_tomb::player_continuous_rumble);
 	replaceFunc(clientscripts\mp\zm_tomb::player_staff_charge_rumble, scripts\zm\replaced\zm_tomb::player_staff_charge_rumble);
 	replaceFunc(clientscripts\mp\zm_tomb::staff_charger_init, scripts\zm\replaced\zm_tomb::staff_charger_init);
-	replaceFunc(clientscripts\mp\zm_tomb::zombie_soul_fx, scripts\zm\replaced\zm_tomb::zombie_soul_fx);
 	replaceFunc(clientscripts\mp\zm_tomb::foot_print_box_fx, scripts\zm\replaced\zm_tomb::foot_print_box_fx);
 	replaceFunc(clientscripts\mp\zm_tomb::loop_cooldown_fx, scripts\zm\replaced\zm_tomb::loop_cooldown_fx);
 	replaceFunc(clientscripts\mp\zm_tomb_amb::sndchargeshot, scripts\zm\replaced\zm_tomb_amb::sndchargeshot);
