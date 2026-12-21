@@ -1,7 +1,7 @@
 <h1 align="center">Black Ops 2 Zombies - Reimagined Vanilla</h1>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.3-e8822a" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.2.4-e8822a" />
   <img alt="Plutonium T6" src="https://img.shields.io/badge/Plutonium-T6-1f1f1f" />
   <img alt="Black Ops II Zombies" src="https://img.shields.io/badge/Black_Ops_II-Zombies-7a1f1f" />
   <a href="https://github.com/Jbleezy/BO2-Reimagined"><img alt="Based on BO2 Reimagined" src="https://img.shields.io/badge/based_on-BO2_Reimagined-555" /></a>
@@ -43,6 +43,7 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 - Pack-a-Punched M16 plays the right animation when switching back from the grenade launcher.
 - Solo Play counts as solo on MOTD and Origins, as in vanilla (3 afterlives on MOTD). Custom Games, even alone, uses the co-op rules.
 - EMP grenades no longer hide the crosshair while their effect lasts (TranZit).
+- Solo, instant deaths (falls, lava pit) with Quick Revive: you come back at a safe spot near where you died, as on Buried, instead of the start of the map (TranZit and Die Rise). TranZit leaves out the fog and lava; Die Rise leaves out elevators and the escape pod.
 
 ### Easter eggs
 - All easter eggs can be completed solo. Some steps made for more players keep their vanilla rules when there are enough players.
@@ -54,8 +55,10 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 - **Shared pieces (TranZit, Die Rise, Buried):** pieces go to a team inventory, shown on the HUD and in the scoreboard (TAB) by category.
 - **Open workbenches:** any equipment can be built on any equipment workbench of the map (change it with 1/2), as on MOTD and Origins.
 - All workbenches say "Hold F to build".
+- **Electric Trap and Turret (TranZit):** work without the Turbine and last 30 seconds (the Turret only counts while firing); the trap kills zombies on any round and the Turret does not hurt your team (from Reimagined). The trap hurts players as in vanilla.
 
 ### Maps
+- **Knife:** range 64, as in Black Ops 1 (from Reimagined).
 - **Prices:** on every map, solo and co-op: Remington 870 750, B23R 900, PDW-57 1200, AN-94 1500 and SVU-AS 1500.
 - **Bank and Weapon Locker (TranZit, Die Rise, Buried):** as in vanilla (saved between matches, 1000 to deposit, 100 point withdraw fee, the weapon comes back exactly as stored), but the bank holds up to 100,000 (vanilla: 250,000).
 - **Zombies:** the same standing collision height (48) on every map, as on TranZit, Die Rise, Nuketown and MOTD (Buried and Origins used 72).
