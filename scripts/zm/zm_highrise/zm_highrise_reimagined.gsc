@@ -46,7 +46,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_ai_leaper::leaper_death, scripts\zm\replaced\_zm_ai_leaper::leaper_death);
 	replaceFunc(maps\mp\zombies\_zm_equip_springpad::springpadthink, scripts\zm\replaced\_zm_equip_springpad::springpadthink);
 	replaceFunc(maps\mp\zombies\_zm_banking::bank_deposit_box, scripts\zm\replaced\_zm_banking::bank_deposit_box);
-	replaceFunc(maps\mp\zombies\_zm_weapon_locker::triggerweaponslockerisvalidweaponpromptupdate, scripts\zm\replaced\_zm_weapon_locker::triggerweaponslockerisvalidweaponpromptupdate);
 
 	register_clientfields();
 	door_changes();
@@ -1112,48 +1111,6 @@ elevator_key_hud(has_key)
 		{
 			trig setvisibletoplayer(self);
 		}
-	}
-}
-
-teleporters()
-{
-	flag_wait("initial_blackscreen_passed");
-
-	teleporters = [];
-
-	teleporter = spawnstruct();
-	teleporter.start_origin = (2866, 215, 2704);
-	teleporter.end_origin = (2830, 240, 2704);
-	teleporters[teleporters.size] = teleporter;
-
-	teleporter = spawnstruct();
-	teleporter.start_origin = (3228, 563, 1120);
-	teleporter.end_origin = (3220, 548, 1300);
-	teleporters[teleporters.size] = teleporter;
-
-	teleporter = spawnstruct();
-	teleporter.start_origin = (2730, 851, 1120);
-	teleporter.end_origin = (2721, 836, 1300);
-	teleporters[teleporters.size] = teleporter;
-
-	foreach (teleporter in teleporters)
-	{
-		level thread teleporter_think(teleporter.start_origin, teleporter.end_origin);
-	}
-}
-
-teleporter_think(teleporter_start_origin, teleporter_end_origin)
-{
-	trig = spawn("trigger_radius", teleporter_start_origin, 0, 8, 64);
-
-	while (1)
-	{
-		trig waittill("trigger", player);
-
-		height_diff = player.origin[2] - groundpos(player.origin)[2];
-
-		playsoundatposition("evt_teleport_3d", player.origin);
-		player setorigin(teleporter_end_origin + (0, 0, height_diff));
 	}
 }
 

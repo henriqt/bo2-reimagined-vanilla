@@ -168,22 +168,6 @@ local f0_local4 = function(f8_arg0, f8_arg1, f8_arg2, f8_arg3)
 end
 
 CoD.InitArchiveDvars = function()
-	if UIExpression.DvarString(nil, "ui_hud_enemy_counter") == "" then
-		Engine.Exec(nil, "seta ui_hud_enemy_counter 1")
-	end
-
-	if UIExpression.DvarString(nil, "ui_hud_timer") == "" then
-		Engine.Exec(nil, "seta ui_hud_timer 1")
-	end
-
-	if UIExpression.DvarString(nil, "ui_hud_health_bar") == "" then
-		Engine.Exec(nil, "seta ui_hud_health_bar 1")
-	end
-
-	if UIExpression.DvarString(nil, "ui_hud_zone_name") == "" then
-		Engine.Exec(nil, "seta ui_hud_zone_name 1")
-	end
-
 	if UIExpression.DvarString(nil, "ui_hud_game_mode_name") == "" then
 		Engine.Exec(nil, "seta ui_hud_game_mode_name 1")
 	end

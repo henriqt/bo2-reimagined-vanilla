@@ -210,8 +210,3 @@ toggle_vending_power_off_think(notify_str, model)
 		}
 	}
 }
-
-disable_navcards()
-{
-	level._no_navcards = 1;
-}

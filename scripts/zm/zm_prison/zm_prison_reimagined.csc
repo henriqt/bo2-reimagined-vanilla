@@ -22,18 +22,3 @@ main()
 		clientscripts\mp\zombies\_zm_perk_electric_cherry::enable_electric_cherry_perk_for_level();
 	}
 }
-
-teleporters_fx()
-{
-	teleporters_fx = [];
-
-	teleporter_fx = spawnstruct();
-	teleporter_fx.origin = (-262, 5677, -50);
-	teleporter_fx.angles = (0, 280, 0);
-	teleporters_fx[teleporters_fx.size] = teleporter_fx;
-
-	foreach (teleporter_fx in teleporters_fx)
-	{
-		playfx(0, level._effect["hell_portal"], teleporter_fx.origin, anglestoforward(teleporter_fx.angles));
-	}
-}

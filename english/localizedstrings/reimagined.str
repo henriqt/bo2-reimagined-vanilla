@@ -177,27 +177,6 @@ LANG_ENGLISH        ""
 
 // HUD
 
-REFERENCE           ZOMBIE_HUD_TOTAL_TIME
-LANG_ENGLISH        "Total: "
-
-REFERENCE           ZOMBIE_HUD_ROUND_TIME
-LANG_ENGLISH        "Round: "
-
-REFERENCE           ZOMBIE_HUD_ROUND_TOTAL_TIME
-LANG_ENGLISH        "Round Total: "
-
-REFERENCE           ZOMBIE_HUD_QUEST_COMPLETE_TIME
-LANG_ENGLISH        "Quest Complete! Time: "
-
-REFERENCE           ZOMBIE_HUD_ENEMIES_REMAINING
-LANG_ENGLISH        "Enemies Remaining: "
-
-REFERENCE           ZOMBIE_HUD_ACCOUNT_BALANCE
-LANG_ENGLISH        "Account Balance: "
-
-REFERENCE           ZOMBIE_HUD_PLACED_WEAPON
-LANG_ENGLISH        "Placed Weapon: "
-
 REFERENCE           ZOMBIE_HUD_CONTAINMENT_ZONE
 LANG_ENGLISH        "Zone: "
 
@@ -206,9 +185,6 @@ LANG_ENGLISH        "Time: "
 
 REFERENCE           ZOMBIE_HUD_VOTE_TIME
 LANG_ENGLISH        "Vote Time: "
-
-REFERENCE           ZM_TRANSIT_BUS_DEPART_TIME
-LANG_ENGLISH        "Bus departs in: "
 
 REFERENCE           ZOMBIE_POWERUP_CLIP_AMMO
 LANG_ENGLISH        "Clip Ammo!"

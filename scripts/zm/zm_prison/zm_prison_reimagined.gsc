@@ -867,38 +867,6 @@ craftablestub_update_prompt(player, unitrigger)
 	return true;
 }
 
-teleporters()
-{
-	flag_wait("initial_blackscreen_passed");
-
-	teleporters = [];
-
-	teleporter = spawnstruct();
-	teleporter.start_origin = (-253, 5660, -72);
-	teleporter.end_origin = (-265, 5699, 17);
-	teleporters[teleporters.size] = teleporter;
-
-	foreach (teleporter in teleporters)
-	{
-		level thread teleporter_think(teleporter.start_origin, teleporter.end_origin);
-	}
-}
-
-teleporter_think(teleporter_start_origin, teleporter_end_origin)
-{
-	trig = spawn("trigger_radius", teleporter_start_origin, 0, 8, 64);
-
-	while (1)
-	{
-		trig waittill("trigger", player);
-
-		height_diff = player.origin[2] - groundpos(player.origin)[2];
-
-		playsoundatposition("evt_teleport_3d", player.origin);
-		player setorigin(teleporter_end_origin + (0, 0, height_diff));
-	}
-}
-
 admin_powerhouse_puzzle_door_disconnect_paths_think()
 {
 	admin_powerhouse_puzzle_door_clip = getent("admin_powerhouse_puzzle_door_clip", "targetname");

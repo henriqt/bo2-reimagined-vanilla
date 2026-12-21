@@ -70,7 +70,6 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_weap_slowgun::player_slow_for_time, scripts\zm\replaced\_zm_weap_slowgun::player_slow_for_time);
 	replaceFunc(maps\mp\zombies\_zm_weap_slowgun::watch_reset_anim_rate, scripts\zm\replaced\_zm_weap_slowgun::watch_reset_anim_rate);
 	replaceFunc(maps\mp\zombies\_zm_banking::bank_deposit_box, scripts\zm\replaced\_zm_banking::bank_deposit_box);
-	replaceFunc(maps\mp\zombies\_zm_weapon_locker::triggerweaponslockerisvalidweaponpromptupdate, scripts\zm\replaced\_zm_weapon_locker::triggerweaponslockerisvalidweaponpromptupdate);
 }
 
 init()
@@ -445,32 +444,4 @@ move_tombstone_collision()
 			trig.clip.origin += anglestoright(trig.clip.angles) * 8;
 		}
 	}
-}
-
-dance_action()
-{
-	self endon("death");
-	self endon("stop_action");
-	self setclientfield("sloth_vomit", 0);
-	self.dance_end = gettime() + 30000;
-	level.sloth_protect = 0;
-	self.dance_action = 1;
-
-	while (true)
-	{
-		if (gettime() >= self.dance_end)
-		{
-			break;
-		}
-
-		self animscripted(self.origin, self.jail_start.angles, "zm_dance");
-		maps\mp\animscripts\zm_shared::donotetracks("dance_anim", maps\mp\zombies\_zm_ai_sloth::vomit_notetrack);
-		wait 0.1;
-	}
-
-	self notify("stop_dance");
-	self animscripted(self.origin, self.jail_start.angles, "zm_vomit");
-	maps\mp\animscripts\zm_shared::donotetracks("vomit_anim", maps\mp\zombies\_zm_ai_sloth::vomit_notetrack);
-	self.context_done = 1;
-	self.dance_action = 0;
 }
