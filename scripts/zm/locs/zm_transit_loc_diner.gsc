@@ -155,7 +155,11 @@ main()
 	level.zones["zone_trans_diner2"].is_enabled = 0;
 	treasure_chest_init();
 	init_barriers();
-	generatebuildabletarps();
+	// the multiplayer modes use this table (zm_transit_reimagined::equipment_tables)
+	if (!is_encounter())
+	{
+		generatebuildabletarps();
+	}
 	disable_zombie_spawn_locations();
 	level thread scripts\zm\locs\loc_common::init();
 }

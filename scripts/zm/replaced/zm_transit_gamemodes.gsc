@@ -31,10 +31,10 @@ init()
 	add_map_location_gamemode("zstandard", "cornfield", scripts\zm\locs\zm_transit_loc_cornfield::precache, scripts\zm\locs\zm_transit_loc_cornfield::main);
 
 	add_map_location_gamemode("zgrief", "transit", maps\mp\zm_transit_grief_station::precache, maps\mp\zm_transit_grief_station::main);
-	add_map_location_gamemode("zgrief", "farm", maps\mp\zm_transit_grief_farm::precache, maps\mp\zm_transit_grief_farm::main);
-	add_map_location_gamemode("zgrief", "town", maps\mp\zm_transit_grief_town::precache, maps\mp\zm_transit_grief_town::main);
-	add_map_location_gamemode("zgrief", "diner", scripts\zm\locs\zm_transit_loc_diner::precache, scripts\zm\locs\zm_transit_loc_diner::main);
-	add_map_location_gamemode("zgrief", "power", scripts\zm\locs\zm_transit_loc_power::precache, scripts\zm\locs\zm_transit_loc_power::main);
+	add_map_location_gamemode("zgrief", "farm", scripts\zm\zm_transit\zm_transit_reimagined::grief_farm_precache, maps\mp\zm_transit_grief_farm::main);
+	add_map_location_gamemode("zgrief", "town", scripts\zm\zm_transit\zm_transit_reimagined::grief_town_precache, maps\mp\zm_transit_grief_town::main);
+	add_map_location_gamemode("zgrief", "diner", scripts\zm\zm_transit\zm_transit_reimagined::grief_diner_precache, scripts\zm\locs\zm_transit_loc_diner::main);
+	add_map_location_gamemode("zgrief", "power", scripts\zm\zm_transit\zm_transit_reimagined::grief_power_precache, scripts\zm\locs\zm_transit_loc_power::main);
 	add_map_location_gamemode("zgrief", "tunnel", scripts\zm\locs\zm_transit_loc_tunnel::precache, scripts\zm\locs\zm_transit_loc_tunnel::main);
 	add_map_location_gamemode("zgrief", "cornfield", scripts\zm\locs\zm_transit_loc_cornfield::precache, scripts\zm\locs\zm_transit_loc_cornfield::main);
 

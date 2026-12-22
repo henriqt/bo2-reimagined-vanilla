@@ -86,7 +86,11 @@ main()
 	init_barriers();
 	show_powerswitch();
 	activate_core();
-	generatebuildabletarps();
+	// the multiplayer modes use this table (zm_transit_reimagined::equipment_tables)
+	if (!is_encounter())
+	{
+		generatebuildabletarps();
+	}
 	disable_zombie_spawn_locations();
 	disable_player_spawn_locations();
 	scripts\zm\locs\loc_common::increase_pap_collision();

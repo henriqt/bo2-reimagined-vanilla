@@ -51,10 +51,36 @@ main()
 	door_changes();
 
 	precachemodel("P6_zm_hr_key"); // elevator key
+
+	// table tarp (in mod.ff, from the MOTD zone)
+	if (!is_classic() && !is_encounter())
+	{
+		precachemodel("p6_zm_buildable_bench_tarp");
+	}
+}
+
+// Survival has no buildables: tarp on both tables
+buildable_tarps()
+{
+	// Trample Steam table
+	tarp = spawn("script_model", (1893.5, 1354, 3041));
+	tarp.angles = (0, 270, 0);
+	tarp setmodel("p6_zm_buildable_bench_tarp");
+
+	// Sliquifier table
+	tarp = spawn("script_model", (2400.25, -330.432, 1121));
+	tarp.angles = (0, 150, 0);
+	tarp setmodel("p6_zm_buildable_bench_tarp");
 }
 
 init()
 {
+	// called by _zm_reimagined::buildbuildables
+	if (!is_classic() && !is_encounter())
+	{
+		level.buildable_tarps_func = ::buildable_tarps;
+	}
+
 	precachestring(&"ZM_HIGHRISE_KEY_REQUIRED");
 
 	level.zombie_init_done = ::zombie_init_done;
@@ -79,15 +105,10 @@ init()
 }
 
 // zombies walk while on an elevator, moving or not, like zombies on the TranZit bus (vanilla);
-// when they step off, they get the normal round speed again (Classic and Survival only)
+// when they step off, they get the normal round speed again
 elevator_zombie_walk_think()
 {
 	level endon("end_game");
-
-	if (is_encounter())
-	{
-		return;
-	}
 
 	while (1)
 	{

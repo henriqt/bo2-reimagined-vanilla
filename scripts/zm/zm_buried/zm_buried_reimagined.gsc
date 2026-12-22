@@ -74,6 +74,12 @@ main()
 
 init()
 {
+	// called by _zm_reimagined::buildbuildables (Borough only)
+	if (is_encounter())
+	{
+		level.buildable_tarps_func = ::buried_street_tarps;
+	}
+
 	precachemodel("collision_wall_128x128x10_standard");
 	precachemodel("collision_wall_256x256x10_standard");
 
@@ -442,6 +448,28 @@ move_tombstone_collision()
 		if (isdefined(trig.clip))
 		{
 			trig.clip.origin += anglestoright(trig.clip.angles) * 8;
+		}
+	}
+}
+
+// tarp on every table without a buildable (vanilla Grief)
+buried_street_tarps()
+{
+	maps\mp\zm_buried_gamemodes::generatebuildabletarps();
+
+	foreach (stub in level.buildablepools["buried"].stubs)
+	{
+		if (!isdefined(stub.equipname) || stub.equipname == "turbine")
+		{
+			continue;
+		}
+
+		foreach (tarp in level.buildable_tarps)
+		{
+			if (isdefined(tarp) && distance(tarp.origin, stub.origin) < 128)
+			{
+				tarp delete();
+			}
 		}
 	}
 }

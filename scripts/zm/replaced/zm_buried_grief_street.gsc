@@ -48,7 +48,17 @@ main()
 	flag_wait("initial_blackscreen_passed");
 	flag_wait("start_zombie_round_logic");
 	builddynamicwallbuys();
-	buildbuildables();
+
+	// Survival has no buildables (tarp on every table), the multiplayer modes have some
+	if (is_encounter())
+	{
+		buildbuildables();
+	}
+	else
+	{
+		removebuildables();
+	}
+
 	turnperkon("revive");
 	turnperkon("doubletap");
 	turnperkon("marathon");
@@ -91,6 +101,15 @@ buildbuildables()
 	buildbuildable("springpad_zm");
 	buildbuildable("subwoofer_zm");
 	buildbuildable("turbine");
+}
+
+removebuildables()
+{
+	scripts\zm\_zm_reimagined::removebuildable("headchopper_zm");
+	scripts\zm\_zm_reimagined::removebuildable("springpad_zm");
+	scripts\zm\_zm_reimagined::removebuildable("subwoofer_zm");
+	scripts\zm\_zm_reimagined::removebuildable("turbine");
+	maps\mp\zm_buried_gamemodes::generatebuildabletarps();
 }
 
 disable_tunnels()

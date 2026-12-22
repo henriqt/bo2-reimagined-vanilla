@@ -201,6 +201,8 @@ main()
 	replaceFunc(maps\mp\zombies\_zm_weap_ballistic_knife::watch_use_trigger, scripts\zm\replaced\_zm_weap_ballistic_knife::watch_use_trigger);
 	replaceFunc(maps\mp\zombies\_zm_weap_ballistic_knife::pick_up, scripts\zm\replaced\_zm_weap_ballistic_knife::pick_up);
 	replaceFunc(maps\mp\zombies\_zm_weap_claymore::claymore_watch, scripts\zm\replaced\_zm_weap_claymore::claymore_watch);
+	// thrown Monkey uses the Buried/Origins model on all maps (the old model is not loaded anymore)
+	replaceFunc(maps\mp\zombies\_zm_weap_cymbal_monkey::init, scripts\zm\replaced\_zm_weap_cymbal_monkey::init);
 	replaceFunc(maps\mp\zombies\_zm_weap_cymbal_monkey::player_handle_cymbal_monkey, scripts\zm\replaced\_zm_weap_cymbal_monkey::player_handle_cymbal_monkey);
 	replaceFunc(maps\mp\zombies\_zm_perk_divetonuke::divetonuke_precache, scripts\zm\replaced\_zm_perk_divetonuke::divetonuke_precache);
 	replaceFunc(maps\mp\zombies\_zm_perk_divetonuke::divetonuke_perk_machine_setup, scripts\zm\replaced\_zm_perk_divetonuke::divetonuke_perk_machine_setup);
@@ -218,7 +220,6 @@ main()
 
 	init_dvars();
 	perk_changes();
-	powerup_changes();
 
 	if (is_encounter())
 	{
@@ -782,14 +783,64 @@ post_init()
 	level.disable_free_perks_before_power = undefined;
 	level.should_respawn_func = ::should_respawn;
 
-	disable_carpenter();
-
 	zone_changes();
 
 	jetgun_remove_forced_weapon_switch(); // Jet Gun change kept from Reimagined
 
+	box_weapon_changes();
+
 	level thread buildbuildables();
-	level thread buildcraftables();
+}
+
+// Mystery Box per mode (story mode keeps the vanilla box): Survival keeps the map's wonder weapon,
+// the multiplayer modes have no Ray Guns and no wonder weapon
+box_weapon_changes()
+{
+	if (is_classic())
+	{
+		return;
+	}
+
+	if (is_encounter())
+	{
+		remove_weapon_from_box("ray_gun_zm");
+		remove_weapon_from_box("raygun_mark2_zm");
+		remove_weapon_from_box("slipgun_zm");
+		remove_weapon_from_box("blundergat_zm");
+		remove_weapon_from_box("slowgun_zm");
+	}
+
+	if (level.script == "zm_transit")
+	{
+		// Survival has the Monkey, the multiplayer modes have the EMP
+		if (is_encounter())
+		{
+			remove_weapon_from_box("cymbal_monkey_zm");
+		}
+		else
+		{
+			remove_weapon_from_box("emp_grenade_zm");
+
+			if (isinarray(array("cornfield", "power", "town"), level.scr_zm_map_start_location) && isdefined(level.zombie_weapons["jetgun_zm"]))
+			{
+				level.zombie_include_weapons["jetgun_zm"] = 1;
+				level.zombie_weapons["jetgun_zm"].is_in_box = 1;
+			}
+		}
+	}
+	else if (level.script == "zm_tomb")
+	{
+		// the G-Strike is the only tactical in the box
+		remove_weapon_from_box("cymbal_monkey_zm");
+	}
+}
+
+remove_weapon_from_box(weapon)
+{
+	if (isdefined(level.zombie_weapons[weapon]))
+	{
+		level.zombie_weapons[weapon].is_in_box = 0;
+	}
 }
 
 add_objectives()
@@ -1347,20 +1398,6 @@ perk_changes()
 	}
 }
 
-powerup_changes()
-{
-	// the multiplayer modes keep the Reimagined lists; Classic and Survival use the vanilla lists
-	if (!is_encounter())
-	{
-		return;
-	}
-
-	if (getDvar("mapname") == "zm_transit" || getDvar("mapname") == "zm_highrise")
-	{
-		include_powerup("fire_sale");
-	}
-}
-
 weapon_changes()
 {
 	if (level.script == "zm_transit" || level.script == "zm_nuked" || level.script == "zm_highrise" || level.script == "zm_buried" || level.script == "zm_tomb")
@@ -1469,17 +1506,6 @@ weapon_changes()
 	{
 		level.zombie_weapons["svu_zm"].cost = 1500;
 		level.zombie_weapons["svu_zm"].ammo_cost = 750;
-	}
-
-	// Tranzit Zombie Shield in the alternate modes of maps without a shield
-	if (is_encounter() && (level.script == "zm_nuked" || level.script == "zm_highrise" || level.script == "zm_buried"))
-	{
-		include_equipment("riotshield_zm");
-		register_equipment_for_level("riotshield_zm");
-		include_weapon("riotshield_zm", 0);
-		add_zombie_weapon("riotshield_zm", undefined, &"ZOMBIE_WEAPON_RIOTSHIELD", 2000, "riot", "", undefined);
-		scripts\zm\reimagined\_zm_weap_riotshield::init();
-		level.zm_shield_set_health_func = scripts\zm\reimagined\_zm_weap_riotshield::player_set_shield_health;
 	}
 }
 
@@ -1742,17 +1768,6 @@ play_sound_to_nearby_players(alias, range = 500)
 	}
 }
 
-// Carpenter stays out of the multiplayer modes, as in Reimagined
-disable_carpenter()
-{
-	if (!is_encounter())
-	{
-		return;
-	}
-
-	arrayremovevalue(level.zombie_powerup_array, "carpenter");
-}
-
 buildbuildables()
 {
 	wait 1; // need a wait or else some buildables dont build
@@ -1784,18 +1799,37 @@ buildbuildables()
 	}
 	else
 	{
+		// Survival has no buildables, the multiplayer modes have some
 		if (level.script == "zm_highrise")
 		{
-			buildbuildable("springpad_zm", 1);
-			buildbuildable("slipgun_zm", 1);
+			if (is_encounter())
+			{
+				buildbuildable("springpad_zm", 1);
+			}
+			else
+			{
+				removebuildable("springpad_zm");
+			}
+
+			removebuildable("slipgun_zm");
+
+			if (isdefined(level.buildable_tarps_func))
+			{
+				[[level.buildable_tarps_func]]();
+			}
 		}
-		else if (level.script == "zm_buried" && level.scr_zm_map_start_location == "street")
+		else if (level.script == "zm_buried" && level.scr_zm_map_start_location == "street" && is_encounter())
 		{
 			flag_wait("initial_blackscreen_passed"); // wait for buildables to be built
 			wait 1;
 
 			updatebuildables();
 			removebuildable("turbine", "buried");
+
+			if (isdefined(level.buildable_tarps_func))
+			{
+				[[level.buildable_tarps_func]]();
+			}
 		}
 	}
 }
@@ -1987,27 +2021,6 @@ removebuildable(buildable, poolname)
 					return;
 				}
 			}
-		}
-	}
-}
-
-// MOTD\Origins style buildables
-buildcraftables()
-{
-	flag_wait("initial_blackscreen_passed");
-
-	if (is_true(level.zombiemode_using_afterlife))
-	{
-		flag_wait("afterlife_start_over");
-	}
-
-	if (is_classic())
-	{
-		if (level.script == "zm_prison")
-		{
-		}
-		else if (level.script == "zm_tomb")
-		{
 		}
 	}
 }

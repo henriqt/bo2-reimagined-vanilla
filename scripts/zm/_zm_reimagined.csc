@@ -22,7 +22,6 @@ main()
 	replaceFunc(clientscripts\mp\zombies\_zm_perks::perks_register_clientfield, scripts\zm\replaced\_zm_perks::perks_register_clientfield);
 
 	perk_changes();
-	powerup_changes();
 	shared_buildables_clientfields();
 
 	level thread toggle_vending_power_on_think("toggle_vending_divetonuke_power_on", "p6_zm_al_vending_nuke_on");
@@ -156,20 +155,6 @@ shared_buildables_clientfields()
 	foreach (name in names)
 	{
 		setupclientfieldcodecallbacks("world", 1, name);
-	}
-}
-
-powerup_changes()
-{
-	// the multiplayer modes keep the Reimagined lists; Classic and Survival use the vanilla lists
-	if (!is_encounter())
-	{
-		return;
-	}
-
-	if (getDvar("mapname") == "zm_transit" || getDvar("mapname") == "zm_highrise")
-	{
-		include_powerup("fire_sale");
 	}
 }
 

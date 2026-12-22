@@ -105,10 +105,147 @@ init()
 	cornfield_add_collision();
 	path_exploit_fixes();
 
+	// EMP turns perk machines off for 60 seconds (from Reimagined; vanilla 90)
+	if (isdefined(level.zombie_vars["emp_perk_off_time"]))
+	{
+		level.zombie_vars["emp_perk_off_time"] = 60;
+	}
+
+	level thread equipment_tables();
+
 	// Turbine doors need the Turbine again; with the power on they stay open forever
 	level thread local_doors_stay_open_with_power();
 	level thread attach_powerups_to_bus();
 	level thread bus_hatch_open();
+}
+
+// multiplayer modes: Turret (Diner, Farm) and Electric Trap (Power Station, Town) bought at a table
+grief_diner_precache()
+{
+	scripts\zm\locs\zm_transit_loc_diner::precache();
+	maps\mp\zombies\_zm_equip_turret::init();
+}
+
+grief_farm_precache()
+{
+	maps\mp\zm_transit_grief_farm::precache();
+	maps\mp\zombies\_zm_equip_turret::init();
+}
+
+grief_power_precache()
+{
+	scripts\zm\locs\zm_transit_loc_power::precache();
+	maps\mp\zombies\_zm_equip_electrictrap::init();
+}
+
+grief_town_precache()
+{
+	maps\mp\zm_transit_grief_town::precache();
+	maps\mp\zombies\_zm_equip_electrictrap::init();
+}
+
+equipment_tables()
+{
+	if (!is_encounter())
+	{
+		return;
+	}
+
+	// the item sits on the table like in story mode (model spots from the story mode tables)
+	switch (level.scr_zm_map_start_location)
+	{
+		case "diner":
+			// shield table
+			equipment_table("equip_turret_zm", &"ZOMBIE_GRAB_TURRET_PICKUP_HINT_STRING_COST", "p6_anim_zm_buildable_turret", (-4688, -7966, -6), (-4681.23, -7976.34, -20.37), (0, 0, 0));
+			break;
+
+		case "farm":
+			equipment_table("equip_turret_zm", &"ZOMBIE_GRAB_TURRET_PICKUP_HINT_STRING_COST", "p6_anim_zm_buildable_turret", (8251, -6524, 173), (8256.7, -6525.1, 161), (0, 30, 0));
+			break;
+
+		case "power":
+			equipment_table("equip_electrictrap_zm", &"ZOMBIE_GRAB_ELECTRICTRAP_COST", "p6_anim_zm_buildable_etrap", (11324, 8172, -432), (11332.5, 8171, -444.5), (0, 180, 0));
+			break;
+
+		case "town":
+			// Jet Gun table
+			equipment_table("equip_electrictrap_zm", &"ZOMBIE_GRAB_ELECTRICTRAP_COST", "p6_anim_zm_buildable_etrap", (1940, 670, 8), (1934, 675, -12), (0, 0, 0));
+			break;
+	}
+}
+
+equipment_table(weaponname, hint, model_name, origin, model_origin, model_angles)
+{
+	flag_wait("start_zombie_round_logic");
+
+	remove_table_tarp(origin);
+
+	model = spawn("script_model", model_origin);
+	model.angles = model_angles;
+	model setmodel(model_name);
+	model notsolid();
+
+	stub = spawnstruct();
+	stub.origin = origin;
+	stub.angles = (0, 0, 0);
+	stub.script_unitrigger_type = "unitrigger_radius_use";
+	stub.radius = 64;
+	stub.script_height = 64;
+	stub.cursor_hint = "HINT_NOICON";
+	stub.require_look_at = 1;
+	stub.weaponname = weaponname;
+	stub.hint_string = hint;
+	stub.cost = 1000;
+	maps\mp\zombies\_zm_unitrigger::register_static_unitrigger(stub, ::equipment_table_think);
+}
+
+// the Survival and Grief map entities cover this table with a tarp
+remove_table_tarp(origin)
+{
+	foreach (ent in getentarray())
+	{
+		if (isdefined(ent.model) && ent.model == "p6_zm_buildable_bench_tarp" && distance(ent.origin, origin) < 128)
+		{
+			ent delete();
+		}
+	}
+}
+
+equipment_table_think()
+{
+	self endon("kill_trigger");
+
+	self sethintstring(self.stub.hint_string, self.stub.cost);
+
+	while (1)
+	{
+		self waittill("trigger", player);
+
+		if (!is_player_valid(player))
+		{
+			player thread ignore_triggers(0.5);
+			continue;
+		}
+
+		if (player has_player_equipment(self.stub.weaponname))
+		{
+			continue;
+		}
+
+		if (player.score < self.stub.cost)
+		{
+			self play_sound_on_ent("no_purchase");
+			player maps\mp\zombies\_zm_audio::create_and_play_dialog("general", "no_money_weapon");
+			continue;
+		}
+
+		player maps\mp\zombies\_zm_score::minus_to_player_score(self.stub.cost);
+		self play_sound_on_ent("purchase");
+		player maps\mp\zombies\_zm_equipment::equipment_buy(self.stub.weaponname);
+		player giveweapon(self.stub.weaponname);
+		player setweaponammoclip(self.stub.weaponname, 1);
+		player setactionslot(1, "weapon", self.stub.weaponname);
+	}
 }
 
 // Registers Free Perk for the Denizen drop only; it never drops randomly
