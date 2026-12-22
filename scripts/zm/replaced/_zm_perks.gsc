@@ -1831,7 +1831,12 @@ give_perk(perk, bought)
 		self.perks_active = [];
 	}
 
-	self.perks_active[self.perks_active.size] = perk;
+	// a perk is listed once (the HUD order comes from this list)
+	if (!isinarray(self.perks_active, perk))
+	{
+		self.perks_active[self.perks_active.size] = perk;
+	}
+
 	self notify("perk_acquired");
 	self notify(perk + "_start");
 	self thread perk_think(perk);

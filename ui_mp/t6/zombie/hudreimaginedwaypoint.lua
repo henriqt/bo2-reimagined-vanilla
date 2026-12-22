@@ -602,7 +602,7 @@ CoD.PlayerCloneWaypoint.update = function(Menu, ClientInstance)
 		Menu.mainImage:setTopBottom(false, false, -33, 3)
 		Menu.arrowImage:setLeftRight(false, false, -12, 12)
 		Menu.arrowImage:setTopBottom(false, false, 21, 45)
-		Menu.arrowImage:setRGB(0.25, 0.25, 1)
+		Menu.arrowImage:setRGB(1, 1, 1)
 		Menu.zOffset = 30
 	end
 

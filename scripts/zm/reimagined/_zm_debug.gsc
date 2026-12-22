@@ -175,6 +175,10 @@ debug_command(command_str)
 			self debug_pos();
 			break;
 
+		case "tarp":
+			self debug_tarp(args);
+			break;
+
 		// teleport in front of a perk machine (or pap)
 		case "goto":
 			self debug_goto_perk(arg1);
@@ -275,6 +279,7 @@ debug_help()
 
 	lines = [];
 	lines[lines.size] = "god / notarget / noclip (enables console /noclip) / fly (mod flying) / tp / pos / hud (hides the HUD)";
+	lines[lines.size] = "tarp (closest tarp position) / tarp <forward> <right> <up> [yaw] (moves it, right = toward the back)";
 	lines[lines.size] = "box (lists box locations) / box <location> (moves the box and you there, e.g. box cabin)";
 	lines[lines.size] = "money <amount> / infmoney / give <weapon> / pap / ammo / infammo";
 	lines[lines.size] = "ww (lists wonder weapons) / ww <name>, e.g. ww jetgun, ww acidgat, ww fire_pap";
@@ -834,6 +839,50 @@ debug_pos()
 {
 	text = "Position: " + self.origin + "  Angles: " + self getplayerangles();
 	self debug_print(text);
+}
+
+// moves the closest script tarp in its own axes: tarp <forward> <right> <up> [yaw]
+debug_tarp(args)
+{
+	tarp = undefined;
+	best = 400;
+
+	foreach (ent in getentarray())
+	{
+		if (!isdefined(ent.model) || (ent.model != "p6_zm_buildable_bench_tarp" && ent.model != "p6_zm_bu_buildable_bench_tarp"))
+		{
+			continue;
+		}
+
+		dist = distance(self.origin, ent.origin);
+
+		if (dist < best)
+		{
+			tarp = ent;
+			best = dist;
+		}
+	}
+
+	if (!isdefined(tarp))
+	{
+		self debug_print("No tarp within 400 units");
+		return;
+	}
+
+	if (args.size >= 4)
+	{
+		move = vectorscale(anglestoforward(tarp.angles), float(args[1]));
+		move += vectorscale(anglestoright(tarp.angles), float(args[2]));
+		move += (0, 0, float(args[3]));
+		tarp.origin += move;
+
+		if (args.size >= 5)
+		{
+			tarp.angles += (0, float(args[4]), 0);
+		}
+	}
+
+	self debug_print("Tarp: " + tarp.origin + "  Angles: " + tarp.angles);
 }
 
 debug_money(amount_str)
@@ -1465,7 +1514,8 @@ debug_perk(name)
 		return;
 	}
 
-	if (self hasperk(perk))
+	// a paused perk (machine without power) is still owned
+	if (self hasperk(perk) || self maps\mp\zombies\_zm_perks::has_perk_paused(perk))
 	{
 		self debug_print("You already have " + perk);
 		return;
@@ -1479,7 +1529,7 @@ debug_all_perks()
 {
 	foreach (perk in debug_map_perks())
 	{
-		if (!self hasperk(perk))
+		if (!self hasperk(perk) && !self maps\mp\zombies\_zm_perks::has_perk_paused(perk))
 		{
 			self maps\mp\zombies\_zm_perks::give_perk(perk, 0);
 			wait 0.1;
