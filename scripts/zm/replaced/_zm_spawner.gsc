@@ -64,12 +64,7 @@ zombie_damage(mod, hit_location, hit_origin, player, amount, team)
 	if (is_placeable_mine(self.damageweapon) && mod != "MOD_IMPACT")
 	{
 		// vanilla mine damage (random, uncapped)
-		damage = level.round_number * randomintrange(100, 200);
-
-		if (is_encounter())
-		{
-			damage = 2000;
-		}
+		damage = get_explosive_round_number() * randomintrange(100, 200);
 
 		if (isDefined(self.zombie_damage_claymore_func))
 		{
@@ -87,12 +82,7 @@ zombie_damage(mod, hit_location, hit_origin, player, amount, team)
 	else if (mod == "MOD_GRENADE" || mod == "MOD_GRENADE_SPLASH")
 	{
 		// vanilla grenade damage
-		damage = level.round_number + randomintrange(100, 200);
-
-		if (is_encounter())
-		{
-			damage = 500;
-		}
+		damage = get_explosive_round_number() + randomintrange(100, 200);
 
 		if (isDefined(player) && isalive(player))
 		{
@@ -108,12 +98,7 @@ zombie_damage(mod, hit_location, hit_origin, player, amount, team)
 	else if (mod == "MOD_PROJECTILE" || mod == "MOD_PROJECTILE_SPLASH" || mod == "MOD_EXPLOSIVE")
 	{
 		// vanilla projectile damage
-		damage = level.round_number * randomintrange(0, 100);
-
-		if (is_encounter())
-		{
-			damage = 1000;
-		}
+		damage = get_explosive_round_number() * randomintrange(0, 100);
 
 		if (isDefined(player) && isalive(player))
 		{
@@ -459,6 +444,17 @@ melee_watcher()
 
 		self.bleedout_time = getTime();
 	}
+}
+
+// the multiplayer modes play like a fixed round
+get_explosive_round_number()
+{
+	if (is_encounter() && isdefined(level.grief_round_number))
+	{
+		return level.grief_round_number;
+	}
+
+	return level.round_number;
 }
 
 head_should_gib(attacker, type, point)

@@ -59,7 +59,7 @@ init_level_specific_wall_buy_fx()
 	level._effect["svu_zm_fx"] = loadfx("maps/zombie/fx_zmb_wall_buy_svuas");
 }
 
-// Reimagined list for the multiplayer modes; Classic and Survival use the vanilla list
+// list for the multiplayer modes, no Carpenter as in vanilla Grief; Classic and Survival use the vanilla list
 include_powerups_encounter()
 {
 	include_powerup("nuke");
@@ -67,6 +67,5 @@ include_powerups_encounter()
 	include_powerup("double_points");
 	include_powerup("full_ammo");
 	include_powerup("insta_kill_ug");
-	include_powerup("carpenter");
 	include_powerup("teller_withdrawl");
 }

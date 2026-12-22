@@ -271,7 +271,6 @@ player_damage_shield(idamage, bheld)
 			playsoundatposition("zmb_riotshield_destroy", shield_origin);
 		}
 
-		self.shield_broken = 1; // only comes back with Max Ammo in multiplayer modes
 		self thread player_take_riotshield();
 	}
 	else
@@ -305,7 +304,6 @@ deployed_damage_shield(idamage)
 
 		if (isdefined(self.original_owner))
 		{
-			self.original_owner.shield_broken = 1; // only comes back with Max Ammo in multiplayer modes
 			self.original_owner maps\mp\zombies\_zm_equipment::equipment_take("riotshield_zm");
 		}
 

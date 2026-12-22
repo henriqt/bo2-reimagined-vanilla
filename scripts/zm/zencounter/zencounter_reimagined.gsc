@@ -224,22 +224,9 @@ grief_score_hud_set_scoring_team(team)
 
 enemy_powerup_hud()
 {
+	// unused, kept to match the client fields
 	registerclientfield("toplayer", "powerup_instant_kill_enemy", 1, 2, "int");
 	registerclientfield("toplayer", "powerup_double_points_enemy", 1, 2, "int");
-
-	powerup = level.zombie_powerups["insta_kill"];
-
-	if (isdefined(powerup))
-	{
-		powerup.enemy_client_field_name = powerup.client_field_name + "_enemy";
-	}
-
-	powerup = level.zombie_powerups["double_points"];
-
-	if (isdefined(powerup))
-	{
-		powerup.enemy_client_field_name = powerup.client_field_name + "_enemy";
-	}
 }
 
 obj_waypoint()
@@ -287,16 +274,6 @@ set_grief_vars()
 	level.zombie_vars["allies"]["zombie_powerup_insta_kill_time"] = 15;
 	level.zombie_vars["axis"]["zombie_powerup_point_doubler_time"] = 15;
 	level.zombie_vars["allies"]["zombie_powerup_point_doubler_time"] = 15;
-	level.zombie_vars["axis"]["zombie_powerup_point_halfer_on"] = 0;
-	level.zombie_vars["axis"]["zombie_powerup_point_halfer_time"] = 15;
-	level.zombie_vars["allies"]["zombie_powerup_point_halfer_on"] = 0;
-	level.zombie_vars["allies"]["zombie_powerup_point_halfer_time"] = 15;
-	level.zombie_vars["axis"]["zombie_half_damage"] = 0;
-	level.zombie_vars["axis"]["zombie_powerup_half_damage_on"] = 0;
-	level.zombie_vars["axis"]["zombie_powerup_half_damage_time"] = 15;
-	level.zombie_vars["allies"]["zombie_half_damage"] = 0;
-	level.zombie_vars["allies"]["zombie_powerup_half_damage_on"] = 0;
-	level.zombie_vars["allies"]["zombie_powerup_half_damage_time"] = 15;
 
 	level.player_starting_points = 10000;
 
@@ -308,20 +285,38 @@ set_grief_vars()
 
 	level.gamemode_winning_score = getDvarInt("ui_zm_scorelimit");
 
+	// the zombies play like vanilla round 20 the whole match
+	level.grief_round_number = 20;
+
 	level.zombie_move_speed = 100;
-	level.zombie_vars["zombie_health_start"] = 2500;
+
+	// vanilla health and spawn delay for that round
+	health = 150;
+	spawn_delay = 2.0;
+
+	for (i = 2; i <= level.grief_round_number; i++)
+	{
+		if (i >= 10)
+		{
+			health += int(health * 0.1);
+		}
+		else
+		{
+			health += 100;
+		}
+
+		spawn_delay *= 0.95;
+	}
+
+	level.zombie_vars["zombie_health_start"] = health;
 	level.zombie_vars["zombie_health_increase"] = 0;
 	level.zombie_vars["zombie_health_increase_multiplier"] = 0;
-	level.zombie_vars["zombie_spawn_delay"] = 0.5;
+	level.zombie_vars["zombie_spawn_delay"] = spawn_delay;
 
-	// up to 5 walkers alive at once, like vanilla from round 19 on (the zombies here have round 19-20 health);
+	// up to 5 walkers alive at once, like vanilla from round 19 on;
 	// vanilla reaches the full amount 4 rounds after speed_change_round, and the round number stays the same here
 	level.speed_change_max = 5;
 	level.speed_change_round = level.round_number - 4;
-
-	level.brutus_health = 20000;
-	level.brutus_expl_dmg_req = 18000;
-	level.mechz_health = 22500;
 
 	if (level.item_meat_name == "item_head_zm")
 	{
@@ -349,7 +344,6 @@ grief_onplayerconnect()
 
 	self thread stun_fx();
 	self thread headstomp_watcher();
-	self thread decrease_weapon_ammo();
 	self thread maps\mp\gametypes_zm\zmeat::create_item_meat_watcher();
 
 	self.killsconfirmed = 0;
@@ -518,9 +512,6 @@ on_player_spawned()
 
 		self thread scripts\zm\replaced\_zm::player_spawn_protection();
 
-		// in the alternative modes humans spawn with the map's shield on their back
-		self give_spawn_shield();
-
 		if (self.grief_initial_spawn)
 		{
 			self.grief_initial_spawn = false;
@@ -549,68 +540,6 @@ on_player_spawned()
 			self thread player_spawn();
 		}
 	}
-}
-
-give_spawn_shield()
-{
-	if (!isdefined(level.riotshield_name))
-	{
-		return;
-	}
-
-	if (!isdefined(level.zombie_equipment) || !isdefined(level.zombie_equipment[level.riotshield_name]))
-	{
-		return;
-	}
-
-	// a broken shield does not come back on respawn (only with Max Ammo, like ammo)
-	if (is_true(self.shield_broken))
-	{
-		return;
-	}
-
-	// keep the equipment the player already had (e.g. given back on Grief reset)
-	if (isdefined(self.current_equipment) && self hasweapon(self.current_equipment))
-	{
-		return;
-	}
-
-	if (!isdefined(self.shielddamagetaken))
-	{
-		self.shielddamagetaken = 0;
-	}
-
-	if (isdefined(self.player_shield_reset_health))
-	{
-		self [[self.player_shield_reset_health]]();
-	}
-
-	self.do_not_display_equipment_pickup_hint = 1;
-	self maps\mp\zombies\_zm_equipment::equipment_give(level.riotshield_name);
-	self.do_not_display_equipment_pickup_hint = undefined;
-
-	if (isdefined(self.player_shield_reset_location))
-	{
-		self [[self.player_shield_reset_location]]();
-	}
-}
-
-// Max Ammo gives back a broken shield
-restore_broken_shield()
-{
-	if (!is_true(self.shield_broken))
-	{
-		return;
-	}
-
-	if (is_true(self.is_zombie) || self.sessionstate != "playing")
-	{
-		return;
-	}
-
-	self.shield_broken = undefined;
-	self.shielddamagetaken = 0;
-	self give_spawn_shield();
 }
 
 turned_deployed_shield_damage_watcher()
@@ -1104,37 +1033,6 @@ headstomp_watcher()
 		}
 
 		wait 0.05;
-	}
-}
-
-decrease_weapon_ammo()
-{
-	self endon("disconnect");
-
-	flag_wait("initial_blackscreen_passed");
-
-	decreased_ammo_weapons = array(level.zombie_weapons[level.start_weapon].upgrade_name, "ray_gun_zm", "ray_gun_upgraded_zm", "raygun_mark2_zm", "raygun_mark2_upgraded_zm");
-
-	while (1)
-	{
-		self waittill("weapon_ammo_change");
-
-		foreach (weapon in self getweaponslistprimaries())
-		{
-			if (!isinarray(decreased_ammo_weapons, weapon))
-			{
-				continue;
-			}
-
-			max_ammo = int(weaponmaxammo(weapon) / 2);
-
-			ammo = self getweaponammostock(weapon);
-
-			if (ammo > max_ammo)
-			{
-				self setweaponammostock(weapon, max_ammo);
-			}
-		}
 	}
 }
 
@@ -2097,7 +1995,6 @@ grief_laststand_weapon_save(einflictor, attacker, idamage, smeansofdeath, sweapo
 	self.grief_savedweapon_mine = self get_player_placeable_mine();
 	self.grief_savedweapon_equipment = self get_player_equipment();
 	self.grief_hasriotshield = undefined;
-	self.grief_hastimebomb = undefined;
 	self.grief_savedperks = [];
 
 	for (i = 0; i < self.grief_savedweapon_weapons.size; i++)
@@ -2168,20 +2065,6 @@ grief_laststand_weapon_save(einflictor, attacker, idamage, smeansofdeath, sweapo
 	{
 		self.grief_hasriotshield = 1;
 		self.grief_shielddamage = self.shielddamagetaken; // how damaged the shield was
-	}
-
-	if (self hasweapon("time_bomb_zm") || self hasweapon("time_bomb_detonator_zm"))
-	{
-		self.grief_hastimebomb = 1;
-
-		if (self hasweapon("time_bomb_detonator_zm"))
-		{
-			self.grief_savedweapon_timebomb_clip = 0;
-		}
-		else
-		{
-			self.grief_savedweapon_timebomb_clip = 1;
-		}
 	}
 
 	// a perk paused by a machine without power (EMP) is lost like on a vanilla down
@@ -2373,22 +2256,6 @@ grief_laststand_weapons_return()
 
 		self scripts\zm\replaced\_zm_tombstone::shield_restore_damage(self.grief_shielddamage); // keep the shield damage from before dying
 		self.grief_shielddamage = undefined;
-	}
-
-	if (is_true(self.grief_hastimebomb))
-	{
-		if (self.grief_savedweapon_timebomb_clip == 1)
-		{
-			self giveweapon("time_bomb_zm");
-			self setactionslot(2, "weapon", "time_bomb_zm");
-		}
-		else
-		{
-			self giveweapon("time_bomb_detonator_zm");
-			self setweaponammoclip("time_bomb_detonator_zm", 0);
-			self setweaponammostock("time_bomb_detonator_zm", 0);
-			self setactionslot(2, "weapon", "time_bomb_detonator_zm");
-		}
 	}
 
 	self.grief_savedweapon_weapons = undefined;
@@ -3858,8 +3725,6 @@ turned_zombie_init()
 	self scripts\zm\_zm_reimagined::delete_placeable_mines();
 
 	self notify("zmb_lost_knife");
-
-	self notify("player_lost_time_bomb");
 
 	self scripts\zm\_zm_reimagined::set_team(level.zombie_team);
 

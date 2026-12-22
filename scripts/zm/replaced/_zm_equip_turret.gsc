@@ -54,7 +54,8 @@ startturretdeploy(weapon)
 		turret setconvergencetime(0.3);
 		turret setturretteam(self.team);
 		turret.team = self.team;
-		turret.damage_own_team = 0;
+		// hurts any player in the line of fire, owner included (vanilla)
+		turret.damage_own_team = 1;
 		turret.turret_active = 1;
 		weapon.turret = turret;
 		self.turret = turret;

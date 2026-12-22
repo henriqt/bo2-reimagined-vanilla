@@ -22,6 +22,25 @@
 
 mechz_set_starting_health()
 {
+	// multiplayer modes: vanilla health at round 20 (its 5th round), set on every spawn
+	if (is_encounter())
+	{
+		players = getplayers();
+		n_player_modifier = 1;
+
+		if (players.size > 1)
+		{
+			n_player_modifier = players.size * 0.75;
+		}
+
+		level.mechz_health = int(n_player_modifier * (level.mechz_base_health + level.mechz_health_increase * 4));
+
+		if (level.mechz_health >= (22500 * n_player_modifier))
+		{
+			level.mechz_health = int(22500 * n_player_modifier);
+		}
+	}
+
 	self.maxhealth = level.mechz_health;
 	self.helmet_dmg = 0;
 	self.helmet_dmg_for_removal = self.maxhealth * level.mechz_helmet_health_percentage;

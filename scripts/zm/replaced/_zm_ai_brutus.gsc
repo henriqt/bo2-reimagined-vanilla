@@ -812,8 +812,30 @@ brutus_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon,
 
 brutus_health_increases()
 {
+	// multiplayer modes: vanilla health at round 20 (3 Brutus rounds), set on every spawn
 	if (is_encounter())
 	{
+		players = getplayers();
+		n_player_modifier = 1;
+
+		if (players.size > 1)
+		{
+			n_player_modifier = players.size * 0.75;
+		}
+
+		level.brutus_health = int(level.brutus_health_increase * n_player_modifier * 3);
+		level.brutus_expl_dmg_req = int(level.brutus_explosive_damage_increase * n_player_modifier * 3);
+
+		if (level.brutus_health >= (5000 * n_player_modifier))
+		{
+			level.brutus_health = int(5000 * n_player_modifier);
+		}
+
+		if (level.brutus_expl_dmg_req >= (4500 * n_player_modifier))
+		{
+			level.brutus_expl_dmg_req = int(4500 * n_player_modifier);
+		}
+
 		return;
 	}
 

@@ -1579,11 +1579,6 @@ actor_damage_override(inflictor, attacker, damage, flags, meansofdeath, weapon, 
 			final_damage *= 2;
 		}
 
-		if (is_true(level.zombie_vars[attacker.team]["zombie_half_damage"]) && !is_true(self.marked_for_death) && !issubstr(weapon, "one_inch_punch"))
-		{
-			final_damage /= 2;
-		}
-
 		if (is_true(level.headshots_only))
 		{
 			if (meansofdeath == "MOD_MELEE" && shitloc == "head" || meansofdeath == "MOD_MELEE" && shitloc == "helmet")
@@ -2185,17 +2180,18 @@ player_damage_override(einflictor, eattacker, idamage, idflags, smeansofdeath, s
 		return 0;
 	}
 
-	if (sweapon == "zombie_bullet_crouch_zm")
-	{
-		return 0;
-	}
-
 	if (sweapon == "tower_trap_zm")
 	{
 		if (is_encounter())
 		{
 			idamage = 50;
 		}
+	}
+
+	// turret bullets deal a fixed 50 to players
+	if (sweapon == "zombie_bullet_crouch_zm")
+	{
+		idamage = 50;
 	}
 
 	if (isDefined(self.player_damage_override))

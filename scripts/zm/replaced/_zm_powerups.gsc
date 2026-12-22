@@ -54,7 +54,7 @@ init()
 	thread watch_for_drop();
 	thread setup_firesale_audio();
 	thread setup_bonfiresale_audio();
-	level.use_new_carpenter_func = ::start_carpenter_new;
+	level.use_new_carpenter_func = ::start_carpenter_board_points;
 	level.board_repair_distance_squared = 562500;
 }
 
@@ -592,12 +592,6 @@ full_ammo_powerup(drop_item, player)
 		primary_weapons = players[i] getweaponslist(1);
 
 		players[i] notify("zmb_max_ammo");
-
-		// in multiplayer modes Max Ammo gives back a broken shield
-		if (is_encounter())
-		{
-			players[i] scripts\zm\zencounter\zencounter_reimagined::restore_broken_shield();
-		}
 		players[i] notify("zmb_lost_knife");
 		players[i] notify("zmb_disable_claymore_prompt");
 		players[i] notify("zmb_disable_spikemore_prompt");
@@ -606,19 +600,6 @@ full_ammo_powerup(drop_item, player)
 
 		while (x < primary_weapons.size)
 		{
-			// heat weapons cool down only in the multiplayer modes; Classic and Survival keep the heat (vanilla)
-			if (is_encounter())
-			{
-				base_weapon = maps\mp\zombies\_zm_weapons::get_base_weapon_name(primary_weapons[x], 1);
-
-				if (scripts\zm\_zm_reimagined::is_overheat_weapon(base_weapon))
-				{
-					players[i] setweaponoverheating(0, 0, primary_weapons[x]);
-					x++;
-					continue;
-				}
-			}
-
 			if (level.headshots_only && is_lethal_grenade(primary_weapons[x]))
 			{
 				x++;
@@ -849,7 +830,6 @@ empty_clip_switch_to_primary_weapon()
 nuke_powerup(drop_item, player_team)
 {
 	location = drop_item.origin;
-	player = drop_item.power_up_grab_player;
 	playfx(drop_item.fx, location);
 	level thread maps\mp\zombies\_zm_powerups::nuke_flash(player_team);
 	wait 0.5;
@@ -925,40 +905,16 @@ nuke_powerup(drop_item, player_team)
 		players[i] maps\mp\zombies\_zm_score::player_add_points("nuke_powerup", 400);
 	}
 
+	// Turned: the Nuke also kills the other team's zombie players
 	if (is_encounter())
 	{
 		players = get_players(getOtherTeam(player_team));
 
 		for (i = 0; i < players.size; i++)
 		{
-			if (is_true(players[i].is_zombie))
+			if (is_true(players[i].is_zombie) && players[i].sessionstate == "playing")
 			{
-				if (players[i].sessionstate == "playing")
-				{
-					players[i] dodamage(players[i].health, players[i].origin);
-				}
-			}
-			else
-			{
-				if (is_player_valid(players[i]))
-				{
-					score = 400 * maps\mp\zombies\_zm_score::get_points_multiplier(player);
-
-					if (players[i].score < score)
-					{
-						players[i] maps\mp\zombies\_zm_score::minus_to_player_score(players[i].score);
-					}
-					else
-					{
-						players[i] maps\mp\zombies\_zm_score::minus_to_player_score(score);
-					}
-
-					radiusDamage(players[i].origin + (0, 0, 5), 10, 75, 75, undefined, "MOD_EXPLOSIVE");
-				}
-				else if (players[i] maps\mp\zombies\_zm_laststand::player_is_in_laststand())
-				{
-					players[i] thread scripts\zm\_zm_reimagined::player_suicide();
-				}
+				players[i] dodamage(players[i].health, players[i].origin);
 			}
 		}
 	}
@@ -984,12 +940,11 @@ insta_kill_powerup(drop_item, player)
 	if (is_encounter())
 	{
 		time = 15;
-		level thread half_damage_powerup(drop_item, player);
 	}
 
 	if (level.zombie_vars[team]["zombie_powerup_insta_kill_on"])
 	{
-		// another Insta-Kill resets the timer to 30 s (vanilla); Reimagined added to it
+		// another Insta-Kill resets the timer (vanilla); Reimagined added to it
 		level.zombie_vars[team]["zombie_powerup_insta_kill_time"] = time;
 		return;
 	}
@@ -997,9 +952,7 @@ insta_kill_powerup(drop_item, player)
 	temp_enta = spawn("script_origin", (0, 0, 0));
 	temp_enta playloopsound("zmb_insta_kill_loop");
 
-	level.zombie_vars[team]["zombie_half_damage"] = 0;
-	level.zombie_vars[team]["zombie_insta_kill"] = !is_true(level.zombie_vars[team]["zombie_powerup_half_damage_on"]);
-
+	level.zombie_vars[team]["zombie_insta_kill"] = 1;
 	level.zombie_vars[team]["zombie_powerup_insta_kill_on"] = 1;
 
 	while (level.zombie_vars[team]["zombie_powerup_insta_kill_time"] >= 0)
@@ -1008,9 +961,7 @@ insta_kill_powerup(drop_item, player)
 		level.zombie_vars[team]["zombie_powerup_insta_kill_time"] -= 0.05;
 	}
 
-	level.zombie_vars[team]["zombie_half_damage"] = is_true(level.zombie_vars[team]["zombie_powerup_half_damage_on"]);
 	level.zombie_vars[team]["zombie_insta_kill"] = 0;
-
 	level.zombie_vars[team]["zombie_powerup_insta_kill_on"] = 0;
 	level.zombie_vars[team]["zombie_powerup_insta_kill_time"] = time;
 
@@ -1032,36 +983,6 @@ insta_kill_powerup(drop_item, player)
 	}
 }
 
-half_damage_powerup(drop_item, player)
-{
-	team = getOtherTeam(player.team);
-
-	time = 15;
-
-	if (level.zombie_vars[team]["zombie_powerup_half_damage_on"])
-	{
-		level.zombie_vars[team]["zombie_powerup_half_damage_time"] += time;
-		return;
-	}
-
-	level.zombie_vars[team]["zombie_insta_kill"] = 0;
-	level.zombie_vars[team]["zombie_half_damage"] = !is_true(level.zombie_vars[team]["zombie_powerup_insta_kill_on"]);
-
-	level.zombie_vars[team]["zombie_powerup_half_damage_on"] = 1;
-
-	while (level.zombie_vars[team]["zombie_powerup_half_damage_time"] >= 0)
-	{
-		wait 0.05;
-		level.zombie_vars[team]["zombie_powerup_half_damage_time"] -= 0.05;
-	}
-
-	level.zombie_vars[team]["zombie_insta_kill"] = is_true(level.zombie_vars[team]["zombie_powerup_insta_kill_on"]);
-	level.zombie_vars[team]["zombie_half_damage"] = 0;
-
-	level.zombie_vars[team]["zombie_powerup_half_damage_on"] = 0;
-	level.zombie_vars[team]["zombie_powerup_half_damage_time"] = time;
-}
-
 double_points_powerup(drop_item, player)
 {
 	team = player.team;
@@ -1071,12 +992,11 @@ double_points_powerup(drop_item, player)
 	if (is_encounter())
 	{
 		time = 15;
-		level thread half_points_powerup(drop_item, player);
 	}
 
 	if (level.zombie_vars[team]["zombie_powerup_point_doubler_on"])
 	{
-		// another Double Points resets the timer to 30 s (vanilla); Reimagined added to it
+		// another Double Points resets the timer (vanilla); Reimagined added to it
 		level.zombie_vars[team]["zombie_powerup_point_doubler_time"] = time;
 		return;
 	}
@@ -1138,30 +1058,150 @@ double_points_powerup(drop_item, player)
 	level._race_team_double_points = undefined;
 }
 
-half_points_powerup(drop_item, player)
+// vanilla Carpenter, but points come from the boards repaired: 10 each, rounded to 50, 300 to 500
+start_carpenter_board_points(origin)
 {
-	team = getOtherTeam(player.team);
+	level.carpenter_powerup_active = 1;
+	window_boards = getstructarray("exterior_goal", "targetname");
 
-	time = 15;
-
-	if (level.zombie_vars[team]["zombie_powerup_point_halfer_on"])
+	if (isdefined(level._additional_carpenter_nodes))
 	{
-		level.zombie_vars[team]["zombie_powerup_point_halfer_time"] += time;
-		return;
+		window_boards = arraycombine(window_boards, level._additional_carpenter_nodes, 0, 0);
 	}
 
-	level.zombie_vars[team]["zombie_point_scalar"] /= 2;
-	level.zombie_vars[team]["zombie_powerup_point_halfer_on"] = 1;
+	points = carpenter_board_points(carpenter_destroyed_board_count(window_boards));
 
-	while (level.zombie_vars[team]["zombie_powerup_point_halfer_time"] >= 0)
+	carp_ent = spawn("script_origin", (0, 0, 0));
+	carp_ent playloopsound("evt_carpenter");
+	boards_near_players = maps\mp\zombies\_zm_powerups::get_near_boards(window_boards);
+	boards_far_from_players = maps\mp\zombies\_zm_powerups::get_far_boards(window_boards);
+	level maps\mp\zombies\_zm_powerups::repair_far_boards(boards_far_from_players, maps\mp\zombies\_zm_powerups::is_carpenter_boards_upgraded());
+
+	for (i = 0; i < boards_near_players.size; i++)
 	{
-		wait 0.05;
-		level.zombie_vars[team]["zombie_powerup_point_halfer_time"] -= 0.05;
+		window = boards_near_players[i];
+		num_chunks_checked = 0;
+		last_repaired_chunk = undefined;
+
+		while (true)
+		{
+			if (all_chunks_intact(window, window.barrier_chunks))
+			{
+				break;
+			}
+
+			chunk = get_random_destroyed_chunk(window, window.barrier_chunks);
+
+			if (!isdefined(chunk))
+			{
+				break;
+			}
+
+			window thread maps\mp\zombies\_zm_blockers::replace_chunk(window, chunk, undefined, maps\mp\zombies\_zm_powerups::is_carpenter_boards_upgraded(), 1);
+			last_repaired_chunk = chunk;
+
+			if (isdefined(window.clip))
+			{
+				window.clip enable_trigger();
+				window.clip disconnectpaths();
+			}
+			else
+			{
+				maps\mp\zombies\_zm_blockers::blocker_disconnect_paths(window.neg_start, window.neg_end);
+			}
+
+			wait_network_frame();
+			num_chunks_checked++;
+
+			if (num_chunks_checked >= 20)
+			{
+				break;
+			}
+		}
+
+		if (isdefined(window.zbarrier))
+		{
+			if (isdefined(last_repaired_chunk))
+			{
+				while (window.zbarrier getzbarrierpiecestate(last_repaired_chunk) == "closing")
+				{
+					wait 0.05;
+				}
+
+				if (isdefined(window._post_carpenter_callback))
+				{
+					window [[window._post_carpenter_callback]]();
+				}
+			}
+
+			continue;
+		}
+
+		while (isdefined(last_repaired_chunk) && last_repaired_chunk.state == "mid_repair")
+		{
+			wait 0.05;
+		}
 	}
 
-	level.zombie_vars[team]["zombie_point_scalar"] *= 2;
-	level.zombie_vars[team]["zombie_powerup_point_halfer_on"] = 0;
-	level.zombie_vars[team]["zombie_powerup_point_halfer_time"] = time;
+	carp_ent stoploopsound(1);
+	carp_ent playsoundwithnotify("evt_carpenter_end", "sound_done");
+	carp_ent waittill("sound_done");
+	players = get_players();
+
+	for (i = 0; i < players.size; i++)
+	{
+		players[i] maps\mp\zombies\_zm_score::player_add_points("carpenter_powerup", points);
+	}
+
+	carp_ent delete();
+	level notify("carpenter_finished");
+	level.carpenter_powerup_active = undefined;
+}
+
+carpenter_destroyed_board_count(windows)
+{
+	count = 0;
+
+	foreach (window in windows)
+	{
+		if (isdefined(window.zbarrier))
+		{
+			pieces = window.zbarrier getzbarrierpieceindicesinstate("open");
+
+			if (isdefined(pieces))
+			{
+				count += pieces.size;
+			}
+		}
+		else if (isdefined(window.barrier_chunks))
+		{
+			chunks = get_destroyed_chunks(window.barrier_chunks);
+
+			if (isdefined(chunks))
+			{
+				count += chunks.size;
+			}
+		}
+	}
+
+	return count;
+}
+
+carpenter_board_points(boards)
+{
+	points = int((boards * 10 + 25) / 50) * 50;
+
+	if (points < 300)
+	{
+		points = 300;
+	}
+
+	if (points > 500)
+	{
+		points = 500;
+	}
+
+	return points;
 }
 
 start_fire_sale(item)
@@ -1242,7 +1282,6 @@ powerup_hud_monitor()
 			powerup_name = powerup_keys[powerup_key_index];
 			client_fields[powerup_name] = spawnstruct();
 			client_fields[powerup_name].client_field_name = level.zombie_powerups[powerup_name].client_field_name;
-			client_fields[powerup_name].enemy_client_field_name = level.zombie_powerups[powerup_name].enemy_client_field_name;
 			client_fields[powerup_name].solo = level.zombie_powerups[powerup_name].solo;
 			client_fields[powerup_name].time_name = level.zombie_powerups[powerup_name].time_name;
 			client_fields[powerup_name].on_name = level.zombie_powerups[powerup_name].on_name;
@@ -1277,10 +1316,6 @@ powerup_hud_monitor()
 				powerup_timer = undefined;
 				powerup_on = undefined;
 
-				enemy_client_field_name = client_fields[client_field_keys[client_field_key_index]].enemy_client_field_name;
-				enemy_powerup_timer = undefined;
-				enemy_powerup_on = undefined;
-
 				if (client_fields[client_field_keys[client_field_key_index]].solo)
 				{
 					if (isdefined(player._show_solo_hud) && player._show_solo_hud == 1)
@@ -1293,14 +1328,6 @@ powerup_hud_monitor()
 				{
 					powerup_timer = level.zombie_vars[player.team][time_name];
 					powerup_on = level.zombie_vars[player.team][on_name];
-
-					enemy_team = getotherteam(player.team);
-
-					if (isdefined(level.zombie_vars[enemy_team][time_name]))
-					{
-						enemy_powerup_timer = level.zombie_vars[enemy_team][time_name];
-						enemy_powerup_on = level.zombie_vars[enemy_team][on_name];
-					}
 				}
 				else if (isdefined(level.zombie_vars[time_name]))
 				{
@@ -1311,12 +1338,6 @@ powerup_hud_monitor()
 				if (isdefined(powerup_timer) && isdefined(powerup_on))
 				{
 					player set_clientfield_powerups(client_field_name, powerup_timer, powerup_on, flashing_timers, flashing_values);
-
-					if (isdefined(enemy_client_field_name) && isdefined(enemy_powerup_timer) && isdefined(enemy_powerup_on))
-					{
-						player set_clientfield_powerups(enemy_client_field_name, enemy_powerup_timer, enemy_powerup_on, flashing_timers, flashing_values);
-					}
-
 					continue;
 				}
 
