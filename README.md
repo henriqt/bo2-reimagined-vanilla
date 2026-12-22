@@ -1,7 +1,7 @@
 <h1 align="center">Black Ops 2 Zombies - Reimagined Vanilla</h1>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.2.4-e8822a" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.3.0-e8822a" />
   <img alt="Plutonium T6" src="https://img.shields.io/badge/Plutonium-T6-1f1f1f" />
   <img alt="Black Ops II Zombies" src="https://img.shields.io/badge/Black_Ops_II-Zombies-7a1f1f" />
   <a href="https://github.com/Jbleezy/BO2-Reimagined"><img alt="Based on BO2 Reimagined" src="https://img.shields.io/badge/based_on-BO2_Reimagined-555" /></a>
@@ -55,14 +55,15 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 - **Shared pieces (TranZit, Die Rise, Buried):** pieces go to a team inventory, shown on the HUD and in the scoreboard (TAB) by category.
 - **Open workbenches:** any equipment can be built on any equipment workbench of the map (change it with 1/2), as on MOTD and Origins.
 - All workbenches say "Hold F to build".
-- **Electric Trap and Turret (TranZit):** work without the Turbine and last 30 seconds (the Turret only counts while firing); the trap kills zombies on any round and the Turret does not hurt your team (from Reimagined). The trap hurts players as in vanilla.
+- **Electric Trap and Turret (TranZit):** work without the Turbine and last 30 seconds (the Turret only counts while firing); the trap kills zombies on any round (from Reimagined). The trap hurts players as in vanilla, and Turret bullets hit any player in their path, as in vanilla, for 50 damage each.
 
 ### Maps
 - **Knife:** range 64, as in Black Ops 1 (from Reimagined).
+- **Carpenter:** gives 10 points per board it repairs, rounded to 50, from 300 to 500 (vanilla: 200).
 - **Prices:** on every map, solo and co-op: Remington 870 750, B23R 900, PDW-57 1200, AN-94 1500 and SVU-AS 1500.
-- **Bank and Weapon Locker (TranZit, Die Rise, Buried):** as in vanilla (saved between matches, 1000 to deposit, 100 point withdraw fee, the weapon comes back exactly as stored), but the bank holds up to 100,000 (vanilla: 250,000).
+- **Bank and Weapon Locker (TranZit, Die Rise, Buried, story mode only):** as in vanilla (saved between matches, 1000 to deposit, 100 point withdraw fee, the weapon comes back exactly as stored), but the bank holds up to 100,000 (vanilla: 250,000).
 - **Zombies:** the same standing collision height (48) on every map, as on TranZit, Die Rise, Nuketown and MOTD (Buried and Origins used 72).
-- **TranZit:** the bus is 1.75x faster. The Jet Gun is a weapon: once taken from the workbench it can also come from the Mystery Box (1 per map), gives 50 points per kill and cools down 1.5x faster. Extra Mystery Box location in the Cabin. A door opened by the Turbine while the power is on stays open. Denizens have a rare (2%) chance to drop a free perk when shot down mid-jump, still away from the players. Denizens hold on from the first attack (solo too) and show no hint, as in Reimagined.
+- **TranZit:** the bus is 1.75x faster. The Jet Gun is a weapon: once taken from the workbench it can also come from the Mystery Box (1 per map) and gives 50 points per kill. EMP grenades turn machines off for 60 seconds (vanilla: 90). Extra Mystery Box location in the Cabin. A door opened by the Turbine while the power is on stays open. Denizens have a rare (2%) chance to drop a free perk when shot down mid-jump, still away from the players. Denizens hold on from the first attack (solo too) and show no hint, as in Reimagined.
 - **Die Rise:** each player has their own elevator key, which respawns after use. The spawn escape pod returns by itself after the power is on, with an alarm before it rises. Zombies walk instead of running while on an elevator. Extra Mystery Box locations. Doors that open the same zone open together (Dragon Rooftop and Sweatshop, from Reimagined).
 - **Mob of the Dead:** all barriers start built (the map has no Carpenter). Stamin-Up in the Cafeteria, with a perk machine in the map's style. The afterlife counter sits in the held item slots.
 - **Origins:** all barriers start built (the map has no Carpenter). The One Inch Punch tablet sits in the held item slots, and the gramophone square shows next to the records. In solo, the B23R keeps the price of every other map (doors still get the vanilla solo discount).
@@ -84,7 +85,15 @@ Most of Reimagined's gameplay changes were reverted to how the original game wor
 - Power-ups stick to moving vehicles (bus, tank, elevators, gondola).
 
 ### Game modes
-Reimagined's multiplayer modes (Grief, Race, Meat, Turned and more) are kept, with Reimagined's own rules. Extra Custom Games options: score to win, starting points and Magic with a Pro level.
+- **Survival:** no buildables (every workbench has a tarp). The Mystery Box has the Ray Gun, the Ray Gun Mark II and the map's wonder weapon: the Jet Gun on TranZit (Cornfield, Power Station and Town), the Sliquifier on Die Rise, the Blundergat on Mob of the Dead and the Paralyzer on Buried. Tacticals: Monkey Bomb on TranZit (no EMP) and G-Strike on Origins (no Monkey Bomb).
+- **Multiplayer modes (Grief, Search & Rezurrect, Race, Containment, Meat and Turned):** Reimagined's modes and rules are kept (how to win, score, respawn, kept perks, starting points and player vs player), with mechanics closer to vanilla:
+  - Zombies play like round 20 of vanilla (health, spawn rate and explosive damage). Brutus and the Panzer have vanilla round 20 health, scaled by the number of players. Crawlers bleed out after 30 seconds without attacking or taking damage, as in Reimagined.
+  - No shield, no reduced reserve ammo, and Max Ammo no longer cools heat weapons.
+  - Power-ups: drops and Max Ammo as in Reimagined. Insta-Kill and Double Points last 15 seconds and only help the team that picks them up (another one resets the timer). Nuke gives 400 points to your team and no longer hurts the other team (on Turned it still kills the other team's zombie players). Carpenter and Fire Sale follow each map's vanilla list (neither on TranZit, no Fire Sale on Die Rise).
+  - Mystery Box without Ray Guns or wonder weapons. Tacticals: EMP on TranZit (no Monkey Bomb) and G-Strike on Origins (no Monkey Bomb).
+  - Workbenches: Turret on TranZit's Diner and Farm and Electric Trap on Power Station and Town (1000 each), Trample Steam on Die Rise's Shopping Mall and Sweatshop, and Trample Steam, Subsurface Resonator and Head Chopper on Buried's Borough. Every other workbench has a tarp.
+  - Zombies walk on Die Rise's elevators, as in the other modes.
+- Extra Custom Games options: score to win, starting points and Magic with a Pro level.
 
 ## Installation
 
